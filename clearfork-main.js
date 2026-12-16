@@ -1,6 +1,6 @@
 
 (function(){
-const CF_APPLICATION_BUILD_12OA='12QE';
+const CF_APPLICATION_BUILD_12OA='12QF';
 var cfPayload12PJ=window.CFContent12PJ;
 var cfContentCheck12QC=window.CFContentCompatibility12QC?window.CFContentCompatibility12QC.inspect(cfPayload12PJ):{compatible:!!(cfPayload12PJ&&cfPayload12PJ.build===CF_APPLICATION_BUILD_12OA&&cfPayload12PJ.count===193&&typeof cfPayload12PJ.create==='function'&&typeof cfPayload12PJ.trainer==='function')};
 if(!cfContentCheck12QC.compatible){
@@ -9014,223 +9014,427 @@ document.getElementById('officialTestUpload').addEventListener('change',function
  zone.addEventListener('drop',function(e){handleOfficialTestFiles(e.dataTransfer.files);});
 })();
 function openOfficialTest(){if(document.getElementById('officialtest').style.display!=='block')OFF_PAUSE_12PP=window._pauseRender;window._pauseRender=true;document.getElementById('officialtest').style.display='block';officialTestRenderBody();}
-/* ===== C2 Calculator =====
-   Two clearly-separated engines, both real math, kept honest about what each can
-   and can't tell you:
-   1) MASS-BALANCE ENGINE -- an exact reproduction of Ryan's own Demeth_Cryo_C2_Calculator
-      spreadsheet (Inputs / Recovery Calc / Dashboard / Sensitivity tabs). Given a feed
-      rate, feed C2 mol%, a GPM factor, and an overall C2 recovery FRACTION (what
-      fraction of the ethane entering in the feed ends up in the liquid product), it
-      computes recovered/rejected bbl/d -- and can be run in reverse: given a target
-      bbl/d (or target recovery %), it solves for the recovery fraction required. This
-      part is exact arithmetic, identical to the spreadsheet's own formulas.
-   2) THIS SIMULATOR'S LIVE C2-IN-NGL MODEL -- a separate, genuinely different number:
-      the mol% of C2 actually IN the NGL liquid stream (V.c2ngl), which is what this
-      simulator's tick() physics reacts to (TIC-1225 bottoms temp, IGV, JT bypass).
-      Translating an overall recovery FRACTION into a live C2-in-NGL mol% target isn't
-      a clean 1:1 conversion without also knowing the NGL liquid rate, so rather than
-      fake a false-precision joint solve, this section gives an exact answer for ITS
-      OWN target (a directly-specified C2-in-NGL mol% goal) using the plant's own
-      tuned coefficients, and clearly-labeled rule-of-thumb guidance connecting the two. */
+/* ===== C2 Calculator / CF-01 =====
+   Preserve the user's feed-balance arithmetic and manual inputs. Feed C2 is mol%;
+   overall recovery is percent of feed ethane, not product composition.
+   Production V.c2ngl is modeled product liquid-volume percent (LV%). The delayed
+   GC sample is a separate existing presentation of that state.
+   Product BPD uses compatible same-stream liquid flow and LV% with 1440/42.
+   A fixed-flow comparison is not a forecast or an inverse process/setpoint solver.
+   No process equation, stored history, operating command or protection is changed.
+   CF-01/02/03/04 are staged; time-aligned observations are context, never setpoint advice.
+*/
 var C2CALC_STATE={flow:210,c2mol:13.1474,gpm:0.2674,curRecPct:0.1136,targetMode:'bpd',targetBPD:5000,targetPct:5.0,targetC2ngl:''};
+/* CF-02: calculator-only input validation. No plant command or saved-data writes. */
+function c2number12QF(raw){
+ if(raw===null||raw===undefined||(typeof raw==='string'&&raw.trim()===''))return {value:null,missing:true,valid:false};
+ if(typeof raw==='number')return {value:Number.isFinite(raw)?raw:null,missing:false,valid:Number.isFinite(raw)};
+ if(typeof raw!=='string'||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(raw.trim()))return {value:null,missing:false,valid:false};
+ var value=Number(raw),underflow=value===0&&/[1-9]/.test(raw.trim().split(/[eE]/)[0]);
+ return {value:Number.isFinite(value)&&!underflow?value:null,missing:false,valid:Number.isFinite(value)&&!underflow};
+}
+function c2escape12QF(raw){return String(raw==null?'':raw).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function c2sample12QF(raw,min,max){
+ // Simulator channels must be actual finite numbers. Do not coerce null, strings or booleans.
+ var missing=raw===null||raw===undefined||(typeof raw==='string'&&raw.trim()==='');
+ var finite=typeof raw==='number'&&Number.isFinite(raw),valid=finite&&(min===null||raw>=min)&&(max===null||raw<=max);
+ return {value:valid?raw:null,status:valid?'available':missing?'missing':'invalid'};
+}
+function c2signedBpd12QF(value){return c2finite12QF(value)===null?'Unavailable':(value>=0?'+':'')+Math.round(value).toLocaleString();}
+function c2fieldIssue12QF(result,field){return result.errors.filter(function(e){return e.field===field;}).map(function(e){return e.message;}).join(' ');}
+function c2validationHtml12QF(result){
+ var rows=result.errors.map(function(e){return '<div>'+c2escape12QF(e.message)+'</div>';});
+ var notes=result.notes.map(function(n){return '<div>'+c2escape12QF(n)+'</div>';});
+ return '<div id="c2Validation12QF" role="status" aria-live="polite" style="margin-bottom:8px;font-size:12px;line-height:1.45;color:'+(rows.length?'#ffcfb0':'#b8d6c6')+';">'+
+  (rows.length?'<b>Check calculator inputs. Dependent results are unavailable.</b>'+rows.join(''):'<b>Entered balance inputs are valid.</b>')+notes.join('')+'</div>';
+}
+function c2snapshotNotice12QF(){
+ var s=C2CALC_STATE,rows=s._snapshotStatus12QF||{},issues=Object.keys(rows).filter(function(k){return rows[k].status!=='available';});
+ return '<div id="c2SnapshotStatus12QF" role="status" style="margin-top:8px;color:#d9c99a;font-size:11px;">'+
+  (issues.length?'Unavailable captured readings: '+issues.map(function(k){return c2escape12QF(rows[k].label)+' ('+rows[k].status+')';}).join('; ')+'. No default or previous reading is substituted.':'Captured values are numeric simulator readings, not field telemetry.')+'</div>';
+}
+
 function c2calcLoadLive(){
- var V=PLANT.v,L=PLANT.L;
- C2CALC_STATE.flow=+((PLANT.in&&PLANT.in.flow)||210).toFixed(1);
- C2CALC_STATE._liveBottomTemp=L.TIC1225?L.TIC1225.pv:175;
- C2CALC_STATE._livePressure=L.PIC1521?L.PIC1521.pv:500;
- C2CALC_STATE._liveC2ngl=(V.c2ngl!=null)?V.c2ngl:1.0;
- C2CALC_STATE._liveJT=(PLANT.valves&&PLANT.valves.pcv1121a_bypass)||0;
- C2CALC_STATE._liveIGV=(EXP?EXP.igv:92);
- C2CALC_STATE._liveMode=PLANT.mode||'FULL REJECTION';
- C2CALC_STATE._liveNglRate=(V.nglRate!=null)?V.nglRate:17;
- C2CALC_STATE._liveGpm=(V.fit8000a!=null)?V.fit8000a:258; /* real GPM-equivalent NGL flow, same quantity the FT-8000A custody popup shows -- added this session so the BPD advisor below uses an actual live number, not an assumed default */
+ var P=typeof PLANT==='object'&&PLANT?PLANT:{},V=P.v||{},L=P.L||{},E=typeof EXP==='object'&&EXP?EXP:{},s=C2CALC_STATE;
+ var rows={};
+ function take(key,raw,label,min,max){var v=c2sample12QF(raw,min,max);v.label=label;rows[key]=v;s[key]=v.value;}
+ take('_liveFlow',P.in&&P.in.flow,'Plant inlet flow',0,null);
+ take('_liveBottomTemp',L.TIC1225&&L.TIC1225.pv,'TIC-1225 temperature',null,null);
+ take('_livePressure',L.PIC1521&&L.PIC1521.pv,'PIC-1521 pressure',null,null);
+ take('_liveC2ngl',V.c2ngl,'NGL C2 LV%',0,100);
+ take('_liveJT',P.valves&&P.valves.pcv1121a_bypass,'JT bypass opening',0,100);
+ take('_liveIGV',E.igv,'Expander IGV position',0,100);
+ take('_liveNglRate',V.nglRate,'NGL gas-equivalent rate',0,null);
+ take('_liveGpm',V.fit8000a,'FIT-8000A liquid sales flow',0,null);
+ s._liveMode=typeof P.mode==='string'&&P.mode.trim()?P.mode:null;
+ rows._liveMode={value:s._liveMode,status:s._liveMode===null?'missing':'available',label:'Operating mode'};
+ s._snapshotStatus12QF=rows;
+ s.flow=s._liveFlow; // Exact source value, including zero; never a rounded or 210-MMSCFD fallback.
+ s._flowInputBasis12QF='captured simulator flow';
+ // Feed composition, liquid-content factor, recovery and targets remain explicit user assumptions.
 }
 function c2calcCompute(){
- var s=C2CALC_STATE;
- var theoGPM=s.c2mol*s.gpm; /* matches spreadsheet Recovery Calc!D7: mol% (as a plain number, not fraction) * GPM factor */
- var feed100=s.flow*1000*theoGPM/42; /* bbl/d if 100% of feed C2 were recovered -- Recovery Calc!B19 */
- var curRecFrac=s.curRecPct/100;
- var curBPD=feed100*curRecFrac;
- var targetRecFrac,targetBPD;
- if(s.targetMode==='bpd'){targetBPD=+s.targetBPD||0; targetRecFrac=feed100>0?targetBPD/feed100:0;}
- else{targetRecFrac=(+s.targetPct||0)/100; targetBPD=feed100*targetRecFrac;}
- var incremental=targetBPD-curBPD;
- var rejectedBPD=feed100*(1-targetRecFrac);
- var ethaneRejPct=(1-targetRecFrac)*100;
- return {theoGPM:theoGPM,feed100:feed100,curBPD:curBPD,curRecFrac:curRecFrac,targetBPD:targetBPD,targetRecFrac:targetRecFrac,incremental:incremental,rejectedBPD:rejectedBPD,ethaneRejPct:ethaneRejPct};
+ var s=C2CALC_STATE,r={valid:false,errors:[],notes:[],noFeedEthane:false,theoGPM:null,feed100:null,curBPD:null,curRecFrac:null,targetBPD:null,targetRecFrac:null,incremental:null,rejectedBPD:null,ethaneRejPct:null};
+ function error(field,code,message){r.errors.push({field:field,code:code,message:message});}
+ function input(field,label,min,max,positive){
+  var p=c2number12QF(s[field]);
+  if(!p.valid){error(field,p.missing?'missing':'invalid',label+(p.missing?' is missing.':' must be a finite decimal number.'));return null;}
+  if((positive&&p.value<=0)||p.value<min||(max!==null&&p.value>max)){
+   error(field,'range',label+(positive?' must be greater than zero.':max!==null?' must be between '+min+' and '+max+'.':' must be zero or greater.'));return null;
+  }
+  return p.value;
+ }
+ function arithmetic(value,positive,field){
+  if(!Number.isFinite(value)||(positive&&value===0)){
+   error(field,'numeric-range','The '+field+' calculation exceeds the supported numeric precision/range. No clipped result is used.');return null;
+  }
+  return value;
+ }
+ var flow=input('flow','Inlet flow (MMSCFD)',0,null,false),composition=input('c2mol','Feed C2 (mol%)',0,100,false),factor=input('gpm','C2 liquid-content factor',0,null,true),current=input('curRecPct','Entered C2 recovery (%)',0,100,false);
+ if(composition!==null&&factor!==null)r.theoGPM=arithmetic(composition*factor,composition>0,'feed content');
+ if(flow!==null&&r.theoGPM!==null)r.feed100=arithmetic(flow===0||r.theoGPM===0?0:flow*1000*r.theoGPM/42,flow>0&&r.theoGPM>0,'feed capacity');
+ if(current!==null)r.curRecFrac=arithmetic(current/100,current>0,'current recovery');
+ if(r.feed100!==null&&r.curRecFrac!==null)r.curBPD=arithmetic(r.feed100*r.curRecFrac,r.feed100>0&&r.curRecFrac>0,'current C2 volume');
+ var mode=s.targetMode,requested=null;
+ if(mode==='bpd')requested=input('targetBPD','Target C2 (bbl/d)',0,null,false);
+ else if(mode==='pct')requested=input('targetPct','Target C2 recovery (%)',0,100,false);
+ else error('targetMode','invalid-mode','Choose target C2 barrels per day or target C2 recovery percent.');
+ if(r.feed100!==null&&requested!==null&&(mode==='bpd'||mode==='pct')){
+  if(r.feed100===0){
+   r.noFeedEthane=true;
+   r.notes.push('No feed ethane is available in this balance. Zero volume is valid; calculated recovery/rejection percentages are not applicable (zero feed denominator).');
+   if(mode==='bpd'&&requested>0)error('targetBPD','unattainable','A positive target C2 volume cannot be recovered from zero feed ethane. Enter zero BPD or valid nonzero feed assumptions.');
+   else {r.targetBPD=0;r.rejectedBPD=0;}
+  }else if(mode==='bpd'){
+   if(requested>r.feed100)error('targetBPD','unattainable','Target C2 volume exceeds the available feed ethane at 100% recovery ('+r.feed100.toLocaleString(undefined,{maximumFractionDigits:6})+' bbl/d). The target was not clamped.');
+   else {r.targetRecFrac=arithmetic(requested/r.feed100,requested>0,'target recovery');if(r.targetRecFrac!==null)r.targetBPD=requested;}
+  }else {
+   r.targetRecFrac=arithmetic(requested/100,requested>0,'target recovery');
+   if(r.targetRecFrac!==null)r.targetBPD=arithmetic(r.feed100*r.targetRecFrac,r.targetRecFrac>0,'target C2 volume');
+  }
+  if(!r.noFeedEthane&&r.targetRecFrac!==null&&r.targetBPD!==null){
+   r.rejectedBPD=arithmetic(r.feed100*(1-r.targetRecFrac),r.targetRecFrac<1,'rejected C2 volume');
+   r.ethaneRejPct=arithmetic((1-r.targetRecFrac)*100,r.targetRecFrac<1,'ethane rejection');
+  }
+  if(r.targetBPD!==null&&r.curBPD!==null)r.incremental=arithmetic(r.targetBPD-r.curBPD,false,'C2 difference');
+ }
+ if(r.noFeedEthane)r.curRecFrac=null;
+ r.valid=r.errors.length===0;
+ return r;
 }
-function c2calcNum(id){var e=document.getElementById(id);return e?parseFloat(e.value):NaN;}
-/* ═══ C2 Advisor add-on (added this session, from Ryan's "Demeth_Cryo_C2_Advisor_v19"
-   spreadsheet): a genuinely different calculation from the mass-balance engine above --
-   that one works in overall recovery FRACTION; this one works in barrels-per-day of
-   liquid ethane, straight off NGL flow and C2 content, which is the number that
-   actually shows up on a production report. Formula, unchanged from the spreadsheet:
-   C2 BPD = NGL GPM x (C2 % / 100) x 34.2857 (bbl/d per GPM, i.e. 1440 gal/day / 42 gal/bbl).
-   HONEST UNIT CAVEAT, stated here once rather than buried: Ryan's spreadsheet defines
-   that % as LIQUID VOLUME % (LV%), but this simulator's own live C2-in-NGL model
-   (V.c2ngl) is MOL%, the same distinction already called out in the mass-balance
-   section above. Converting mol% to LV% needs stream density/composition data this
-   sim doesn't model, so the BPD figures below are a reasonable approximation using
-   the same formula and the sim's live mol% number directly -- not a rigorous LV%
-   conversion. Flagged in the UI, not just here.
-   "Trended info" per Ryan's request: instead of a manually-typed Historical Database
-   tab (the spreadsheet only had 2 real rows anyway), this reads the simulator's OWN
-   TREND_LOG -- the same timestamped rolling 72-hour history every trend chart in this file
-   already uses -- for c2ngl, tic1225_pv (bottoms temp), and pic1521_pv (tower
-   pressure, newly trended this session). Nearest-neighbor match + confidence bands
-   are a direct port of the spreadsheet's Model Engine logic (distance <=0.15 mol% =
-   High confidence, <=0.5 = Medium, otherwise Low/Educated Estimate -- same numbers
-   Ryan's spreadsheet used for LV%, reapplied here to mol% since this sim has no
-   better basis and the spreadsheet's own thresholds are already just as arbitrary
-   as any other reasonable default). */
-var C2_BPD_PER_GPM=34.2857; /* bbl/d per GPM -- 1440 gal/day / 42 gal/bbl, exact, from the spreadsheet's Settings & Limits!B14 */
-function c2bpd(gpm,pct){return (gpm||0)*((pct||0)/100)*C2_BPD_PER_GPM;}
+function c2calcNum(id){
+ var e=document.getElementById(id);if(!e)return null;
+ if(e.validity&&e.validity.badInput)return NaN;
+ var p=c2number12QF(e.value);return p.valid?p.value:p.missing?null:NaN;
+}
+/* Product-side liquid-volume arithmetic. The gas-content factor above and this
+   liquid GPM conversion have different dimensions; neither converts mol% to LV%. */
+var C2_BPD_PER_GPM=1440/42;
+function c2bpd(gpm,pct){
+ if(typeof gpm!=='number'||!Number.isFinite(gpm)||gpm<0||typeof pct!=='number'||!Number.isFinite(pct)||pct<0||pct>100)return NaN;
+ var value=gpm*(pct/100)*C2_BPD_PER_GPM;
+ return Number.isFinite(value)&&!(value===0&&gpm>0&&pct>0)?value:NaN;
+}
+/* CF-01 / 12QF working batch. Read-only presentation math; not a process solver. */
+var C2_TARGET_RANGE_12QF=Object.freeze({min:0.10,max:20.00});
+function c2finite12QF(value){return typeof value==='number'&&Number.isFinite(value)?value:null;}
+function c2display12QF(value,digits){return c2finite12QF(value)===null?'Unavailable':value.toFixed(digits);}
+function c2bpdText12QF(value){return c2finite12QF(value)===null?'Unavailable':Math.round(value).toLocaleString();}
+function c2target12QF(raw){
+ var p=c2number12QF(raw);
+ return {empty:p.missing,value:p.value,valid:p.valid&&p.value>=C2_TARGET_RANGE_12QF.min&&p.value<=C2_TARGET_RANGE_12QF.max};
+}
+/* CF-04: provenance for only the three existing advisor histories. The original
+   numeric arrays and minute-bucket timestamps stay unchanged for all consumers.
+   A bucket value is refreshed during its minute: observedAt records that actual
+   observation time, not the bucket-start time. Never backdate old samples. */
+var CF_C2_HISTORY_POLICY_12QF=Object.freeze({revision:'CF-04',toleranceMs:1000,retentionMs:72*60*60*1000,minPairs:2,keys:['c2ngl','tic1225_pv','pic1521_pv']});
+var CF_C2_HISTORY_12QF={channels:Object.create(null),session:null,segment:0,lastTime:null};
+function c2historyContext12QF(){
+ var c=null;
+ try{if(typeof cfSimulationClockStatus12OO==='function')c=cfSimulationClockStatus12OO();}catch(e){}
+ var valid=!!c&&typeof c.session==='string'&&c.session.length>0&&c.session!=='not-started'&&!c.fault&&c2finite12QF(c.historyEpochMs)!==null&&c.historyEpochMs>=0&&c.historyEpochMs<=8640000000000000;
+ return {valid:valid,session:valid?c.session:null,now:valid?c.historyEpochMs:null};
+}
+function c2recordTrendProvenance12QF(key,now,arr,ta,pruned){
+ var state=CF_C2_HISTORY_12QF,policy=CF_C2_HISTORY_POLICY_12QF;
+ if(!state||!policy||policy.keys.indexOf(key)<0)return;
+ var ctx=c2historyContext12QF();
+ if(!ctx.valid||now!==ctx.now||!Array.isArray(arr)||!Array.isArray(ta)||!arr.length||arr.length!==ta.length)return;
+ if(ctx.session!==state.session){state.session=ctx.session;state.segment=0;state.lastTime=null;}
+ if(state.lastTime!==null&&now<state.lastTime)state.segment++;
+ state.lastTime=now;
+ var ch=state.channels[key];
+ // Replaced arrays have no inherited identity, even if their values happen to match.
+ if(!ch||ch.values!==arr||ch.times!==ta)ch=state.channels[key]={values:arr,times:ta,samples:Array(arr.length).fill(null)};
+ else {
+  if(pruned>0)ch.samples.splice(0,pruned);
+  while(ch.samples.length<arr.length)ch.samples.push(null);
+  if(ch.samples.length!==arr.length)ch.samples=Array(arr.length).fill(null);
+ }
+ var i=arr.length-1,bucket=ta[i],value=arr[i],period=typeof TREND_MIN_SAMPLE_MS==='number'?TREND_MIN_SAMPLE_MS:60000;
+ // A backward clock must not turn the old future bucket into a new historical fact.
+ ch.samples[i]=c2finite12QF(bucket)!==null&&c2finite12QF(value)!==null&&now>=bucket&&now-bucket<period?
+  {session:ctx.session,segment:state.segment,bucketStart:bucket,observedAt:now,value:value}:null;
+}
+function c2joinHistory12QF(logs,times,state,ctx){
+ var policy=CF_C2_HISTORY_POLICY_12QF,counts={},out={revision:'CF-04',session:ctx&&ctx.session||null,now:ctx&&ctx.now,clockAvailable:!!(ctx&&ctx.valid),toleranceMs:policy.toleranceMs,retentionMs:policy.retentionMs,channels:counts,pairs:[],c2Range:{n:0,lo:null,hi:null}};
+ var hasEpoch=!!state&&state.session===out.session&&c2finite12QF(state.lastTime)!==null&&ctx&&ctx.now>=state.lastTime;
+ function rows(key){
+  var a=logs&&logs[key],t=times&&times[key],meta=state&&state.channels&&state.channels[key],list=[];
+  var c=counts[key]={retained:Array.isArray(a)?a.length:0,eligible:0,excluded:0,unmatched:0,reasons:{}};
+  function reject(reason,n){c.excluded+=n||1;c.reasons[reason]=(c.reasons[reason]||0)+(n||1);}
+  if(!Array.isArray(a))return list;
+  if(!out.clockAvailable){if(a.length)reject('clock unavailable',a.length);return list;}
+  if(!Array.isArray(t)||a.length!==t.length){if(a.length)reject('value/timestamp length mismatch',a.length);return list;}
+  if(!meta||meta.values!==a||meta.times!==t||!Array.isArray(meta.samples)||meta.samples.length!==a.length){if(a.length)reject('unverified observation time/session',a.length);return list;}
+  a.forEach(function(value,i){
+   var p=meta.samples[i],bucket=t[i];
+   if(c2finite12QF(value)===null||(key==='c2ngl'&&(value<0||value>100))){reject('invalid reading');return;}
+   if(!p||p.value!==value||p.bucketStart!==bucket||c2finite12QF(bucket)===null||c2finite12QF(p.observedAt)===null||p.observedAt<bucket){reject('unverified observation time/session');return;}
+   if(!hasEpoch||p.session!==ctx.session||p.segment!==state.segment){reject('different session or clock segment');return;}
+   if(p.observedAt>ctx.now){reject('future observation');return;}
+   if(p.observedAt<ctx.now-policy.retentionMs){reject('outside 72-hour window');return;}
+   list.push({value:value,time:p.observedAt,bucketStart:bucket,index:i});
+  });
+  list.sort(function(a,b){return a.time-b.time||a.index-b.index;});
+  // Ambiguous duplicate observations are excluded, not resolved by first-match.
+  var unique=[];
+  for(var i=0;i<list.length;){var end=i+1;while(end<list.length&&list[end].time===list[i].time)end++;
+   if(end-i>1)reject('duplicate observation timestamp',end-i);else unique.push(list[i]);i=end;
+  }
+  c.eligible=unique.length;return unique;
+ }
+ var c2=rows('c2ngl'),temp=rows('tic1225_pv'),pressure=rows('pic1521_pv');
+ if(c2.length)out.c2Range={n:c2.length,lo:Math.min.apply(null,c2.map(function(x){return x.value;})),hi:Math.max.apply(null,c2.map(function(x){return x.value;}))};
+ // Chronological three-way join. Each sample is used at most once. All three
+ // observation times must fit ONE 1000-ms window, not +/-1000 ms per leg.
+ var i=0,j=0,k=0;
+ while(i<c2.length&&j<temp.length&&k<pressure.length){
+  var a=c2[i],b=temp[j],c=pressure[k],lo=Math.min(a.time,b.time,c.time),hi=Math.max(a.time,b.time,c.time);
+  if(hi-lo<=policy.toleranceMs){out.pairs.push({c2:a.value,temperature:b.value,pressure:c.value,c2Time:a.time,temperatureTime:b.time,pressureTime:c.time,firstTime:lo,lastTime:hi,spanMs:hi-lo,indices:{c2:a.index,temperature:b.index,pressure:c.index},bucketStarts:{c2:a.bucketStart,temperature:b.bucketStart,pressure:c.bucketStart}});i++;j++;k++;}
+  else {if(a.time===lo)i++;if(b.time===lo)j++;if(c.time===lo)k++;}
+ }
+ policy.keys.forEach(function(key){counts[key].unmatched=counts[key].eligible-out.pairs.length;});
+ return out;
+}
+function c2historySnapshot12QF(){
+ return c2joinHistory12QF(typeof TREND_LOG==='undefined'?{}:TREND_LOG,typeof TREND_TIME==='undefined'?{}:TREND_TIME,CF_C2_HISTORY_12QF,c2historyContext12QF());
+}
+function c2trendRange12QF(){return c2historySnapshot12QF().c2Range;}
 function c2advisorTrendMatch(targetC2){
- var c2arr=TREND_LOG['c2ngl']||[], tbArr=TREND_LOG['tic1225_pv']||[], pArr=TREND_LOG['pic1521_pv']||[];
- var n=Math.min(c2arr.length,tbArr.length,pArr.length);
- if(n<2)return null;
- var bestI=0,bestD=Infinity,hi=-Infinity,lo=Infinity;
- for(var i=0;i<n;i++){
-  var v=c2arr[i]; if(v>hi)hi=v; if(v<lo)lo=v;
-  var d=Math.abs(v-targetC2); if(d<bestD){bestD=d;bestI=i;}
+ var joined=c2historySnapshot12QF(),target=c2target12QF(targetC2),pairs=joined.pairs;
+ var result={revision:'CF-04',status:!joined.clockAvailable?'clock-unavailable':pairs.length<CF_C2_HISTORY_POLICY_12QF.minPairs?'insufficient-matched-history':!target.valid?'target-required':'matched',session:joined.session,asOf:joined.now,toleranceMs:joined.toleranceMs,n:pairs.length,minPairs:CF_C2_HISTORY_POLICY_12QF.minPairs,channels:joined.channels,c2Range:joined.c2Range,lo:null,hi:null,windowStart:null,windowEnd:null,nearest:null,outsideRange:null};
+ if(pairs.length){
+  result.lo=Math.min.apply(null,pairs.map(function(x){return x.c2;}));result.hi=Math.max.apply(null,pairs.map(function(x){return x.c2;}));
+  result.windowStart=pairs[0].firstTime;result.windowEnd=pairs[pairs.length-1].lastTime;
  }
- var confidence=(targetC2<lo||targetC2>hi)?'Low / Educated Estimate (target outside observed trend range)':(bestD<=0.15?'High':(bestD<=0.5?'Medium':'Low / Educated Estimate'));
- return {n:n,dist:bestD,bottomsAtMatch:tbArr[bestI],pressureAtMatch:pArr[bestI],c2AtMatch:c2arr[bestI],hi:hi,lo:lo,confidence:confidence,outsideRange:(targetC2<lo||targetC2>hi)};
+ if(result.status!=='matched')return result;
+ var best=null,bestD=Infinity;
+ pairs.forEach(function(p){var d=Math.abs(p.c2-target.value);if(d<bestD||(d===bestD&&(!best||p.c2Time>best.c2Time))){best=p;bestD=d;}});
+ result.nearest=Object.assign({},best,{differenceLVPoints:bestD,ageMs:joined.now-best.lastTime});
+ result.outsideRange=target.value<result.lo||target.value>result.hi;
+ if(result.outsideRange)result.status='outside-observed-range';
+ return result;
 }
-function c2calcSync(){
+function c2historyTime12QF(value){return c2finite12QF(value)!==null&&value>=0&&value<=8640000000000000?new Date(value).toISOString():'Unavailable';}
+function c2historyHtml12QF(target){
+ var r=c2advisorTrendMatch(target),esc=c2escape12QF,paired=r.n>=r.minPairs;
+ var status=r.status==='clock-unavailable'?'Simulation clock/session unavailable; historical comparison is unavailable.':!paired?'Insufficient matched history: at least two time-aligned C2 / temperature / pressure observations are required.':r.status==='target-required'?'Enter a valid product C2 target to compare with the aligned history.':r.outsideRange?'Target is outside the aligned observed C2 range. The nearest observation is context only; no extrapolation is made.':'Target is inside the aligned observed C2 range. Numerical proximity does not establish the same operating conditions.';
+ var html='<section id="c2History12QF" data-history-revision="CF-04" style="overflow-wrap:anywhere;min-width:0;">'+
+  '<div role="status" data-c2-history-status="'+r.status+'" style="padding:8px;border:1px solid #5c4a1c;border-radius:4px;color:#d9c99a;">'+status+'</div>'+
+  '<p style="font-size:11px;color:#a9bdc8;">Same simulation session; maximum spread across all three observation times: '+(r.toleranceMs/1000).toFixed(3)+' second. Current 72-hour simulation window only. Samples are paired once, without interpolation or backfilling. Minute-bucket start times are not treated as observation times.</p>'+
+  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;font-size:12px;">'+
+  c2calcResult('Aligned observations',String(r.n),'')+
+  c2calcResult('Aligned C2 minimum',c2display12QF(r.lo,2),'LV%')+c2calcResult('Aligned C2 maximum',c2display12QF(r.hi,2),'LV%')+'</div>';
+ if(r.n)html+='<p style="font-size:11px;">Aligned window: '+esc(c2historyTime12QF(r.windowStart))+' to '+esc(c2historyTime12QF(r.windowEnd))+'</p>';
+ if(r.nearest){var p=r.nearest;
+  html+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;font-size:12px;">'+
+   c2calcResult('Nearest recorded model C2',c2display12QF(p.c2,3),'LV%')+c2calcResult('Difference from target',p.differenceLVPoints.toFixed(3),'LV percentage points')+
+   c2calcResult('Associated TIC-1225 PV',c2display12QF(p.temperature,2),'\u00b0F')+c2calcResult('Associated PIC-1521 PV',c2display12QF(p.pressure,2),'psig')+
+   c2calcResult('Observation-time spread',String(p.spanMs),'ms')+c2calcResult('Age in simulation time',(p.ageMs/60000).toFixed(2),'min')+'</div>'+
+   '<div style="font:11px/1.6 Consolas,monospace;margin:8px 0;">C2: '+esc(c2historyTime12QF(p.c2Time))+'<br>TIC-1225 PV: '+esc(c2historyTime12QF(p.temperatureTime))+'<br>PIC-1521 PV: '+esc(c2historyTime12QF(p.pressureTime))+'</div>';
+ }
+ html+='<div style="font-size:11px;color:#a9bdc8;">Simulation session: '+esc(r.session||'Unavailable')+'<br>As of '+esc(c2historyTime12QF(r.asOf))+' (UTC labels on the simulation timeline, not real-plant event times).</div>'+
+  '<div style="font-size:11px;margin:8px 0;">';
+ [['c2ngl','C2 LV%'],['tic1225_pv','TIC-1225 PV'],['pic1521_pv','PIC-1521 PV']].forEach(function(a){var c=r.channels[a[0]],why=Object.keys(c.reasons).map(function(k){return k+': '+c.reasons[k];}).join('; ');
+  html+='<div>'+a[1]+': '+c.retained+' retained; '+c.eligible+' timing-eligible; '+c.excluded+' excluded; '+c.unmatched+' eligible but unmatched.'+(why?' '+esc(why):'')+'</div>';
+ });
+ html+='</div><p style="font-size:11px;color:#d9c99a;margin-bottom:0;">Historical association only, not a confidence score, a TIC-1225 setpoint recommendation, or proof of causation. This uses the existing modeled C2 channel, not the delayed GC sample or real-plant telemetry. Mode, flow, composition and analyzer/transport lag are not matched or inferred. Untimestamped or unproven-session history stays retained but is excluded from this comparison. No old samples are rewritten.</p></section>';
+ return html;
+}
+
+/* CF-03: mount inputs once. Editing updates result-only regions, never the
+   active editor, its browser-native draft/caret, or the process clock. */
+var C2_FIELDS_12QF=[['flow','c2iFlow'],['c2mol','c2iC2mol'],['gpm','c2iGpm'],['curRecPct','c2iCurRec'],['targetBPD','c2iTargetBPD'],['targetPct','c2iTargetPct'],['targetC2ngl','c2iTargetC2ngl']];
+function c2calcSync(changedId){
  var s=C2CALC_STATE;
- s.flow=c2calcNum('c2iFlow'); s.c2mol=c2calcNum('c2iC2mol'); s.gpm=c2calcNum('c2iGpm'); s.curRecPct=c2calcNum('c2iCurRec');
- var modeSel=document.getElementById('c2iTargetMode'); s.targetMode=modeSel?modeSel.value:'bpd';
- s.targetBPD=c2calcNum('c2iTargetBPD'); s.targetPct=c2calcNum('c2iTargetPct');
- var tc2=document.getElementById('c2iTargetC2ngl'); s.targetC2ngl=tc2?tc2.value:'';
+ C2_FIELDS_12QF.forEach(function(a){
+  var e=document.getElementById(a[1]);
+  // Both target controls remain mounted; a hidden/inactive target is not an edit.
+  if(!e||e.disabled||e._c2Composing12QF||(changedId&&changedId!==a[1]))return;
+  s[a[0]]=a[0]==='targetC2ngl'?(e.validity&&e.validity.badInput?NaN:e.value):c2calcNum(a[1]);
+ });
+ if(changedId==='c2iFlow')s._flowInputBasis12QF='manual entry';
+ var mode=document.getElementById('c2iTargetMode');
+ if(mode&&(!changedId||changedId==='c2iTargetMode'))s.targetMode=mode.value;
 }
-function c2calcRender(){
- var body=document.getElementById('c2calcBody'); if(!body)return;
- var s=C2CALC_STATE, r=c2calcCompute();
- var bottomsSlopeNote='TIC-1225 bottoms temp: this simulator\u2019s own tuned model moves C2-in-NGL by about 0.06 mol% for every 1\u00b0F change (colder = more ethane retained), plus roughly +0.018 mol% per IGV count once the expander is pushed past 92%, and a JT-bypass penalty of up to ~5 mol% if the JT valve is doing the cooling instead of the expander.';
- var tgtC2ngl=parseFloat(s.targetC2ngl);
- var deltaF=null;
- if(!isNaN(tgtC2ngl)){
-  deltaF=-(tgtC2ngl-C2CALC_STATE._liveC2ngl)/0.06; /* solving the sim's own c2ngl formula for \u0394TIC1225 */
- }
+function c2calcReplaceResult12QF(id,html){
+ var e=document.getElementById(id);if(!e)return;
+ if(e._c2ResultHtml12QF!==html){e.innerHTML=html;e._c2ResultHtml12QF=html;}
+}
+function c2calcSnapshotHtml12QF(){
+ var s=C2CALC_STATE;
+ return '<div>Plant flow: <b style="color:#eef2f7;">'+c2display12QF(s._liveFlow,1)+'</b> MMSCFD</div>'+
+  '<div>TIC-1225 bottoms: <b style="color:#eef2f7;">'+c2display12QF(s._liveBottomTemp,1)+'</b> \u00b0F</div>'+
+  '<div>PIC-1521 tower P: <b style="color:#eef2f7;">'+c2display12QF(s._livePressure,0)+'</b> psig</div>'+
+  '<div>C2 in NGL (model): <b style="color:#eef2f7;">'+c2display12QF(s._liveC2ngl,2)+'</b> LV%</div>'+
+  '<div>JT bypass (PCV-1121A): <b style="color:#eef2f7;">'+c2display12QF(s._liveJT,0)+'</b> % open</div>'+
+  '<div>Expander IGV: <b style="color:#eef2f7;">'+c2display12QF(s._liveIGV,0)+'</b> %</div>'+
+  '<div>Mode: <b style="color:#eef2f7;">'+c2escape12QF(s._liveMode===null?'Unavailable':s._liveMode)+'</b></div>'+
+  '<div>NGL gas-equivalent model rate: <b style="color:#eef2f7;">'+c2display12QF(s._liveNglRate,1)+'</b> MMSCFD-eq</div>'+
+  '<div>NGL net sales / FIT-8000A: <b style="color:#eef2f7;">'+c2display12QF(s._liveGpm,2)+'</b> GPM</div>';
+}
+function c2calcBalanceHtml12QF(r){
+ return '<div style="font-weight:700;color:#9ff0b6;margin-bottom:8px;">Feed-balance results \u2014 arithmetic from entered assumptions</div>'+c2validationHtml12QF(r)+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;font-size:12.5px;">'+
+   c2calcResult('C2 liquid-equivalent content in feed',c2display12QF(r.theoGPM,3),'gal/Mscf')+
+   c2calcResult('C2 in feed if 100% recovered',c2bpdText12QF(r.feed100),'bbl/d')+
+   c2calcResult('C2 recovered at entered recovery',c2bpdText12QF(r.curBPD),'bbl/d')+
+   c2calcResult('Target C2 recovered',c2bpdText12QF(r.targetBPD),'bbl/d')+
+   c2calcResult('Incremental vs. entered recovery',c2signedBpd12QF(r.incremental),'bbl/d')+
+   c2calcResult('Required overall recovery',(r.noFeedEthane?'Not applicable':c2display12QF(r.targetRecFrac===null?null:r.targetRecFrac*100,3)),'% of feed C2')+
+   c2calcResult('Ethane rejection at target',(r.noFeedEthane?'Not applicable':c2display12QF(r.ethaneRejPct,2)),'% of feed C2')+
+   c2calcResult('C2 rejected at target',c2bpdText12QF(r.rejectedBPD),'bbl/d')+'</div>';
+}
+function c2calcTargetHtml12QF(target){
+ return target.valid?'Target <b>'+target.value.toFixed(2)+' LV%</b>. The BPD comparison below holds the captured sales flow constant. <b>No temperature-setpoint recommendation is calculated.</b>':
+  target.empty?'Enter a product-C2 target to compare liquid ethane BPD at the captured flow.':'Enter a target from 0.10 to 20.00 LV%. The supplied target is not used and has not been clamped.';
+}
+function c2calcUpdateOutputs12QF(){
+ var s=C2CALC_STATE,r=c2calcCompute(),target=c2target12QF(s.targetC2ngl);
+ c2calcReplaceResult12QF('c2CapturedValues12QF',c2calcSnapshotHtml12QF());
+ c2calcReplaceResult12QF('c2SnapshotNoticeHost12QF',c2snapshotNotice12QF());
+ c2calcReplaceResult12QF('c2FlowBasis12QF',c2escape12QF(s._flowInputBasis12QF||'retained editable assumption'));
+ c2calcReplaceResult12QF('c2BalanceResults12QF',c2calcBalanceHtml12QF(r));
+ c2calcReplaceResult12QF('c2TargetStatus12QF',c2calcTargetHtml12QF(target));
+ c2calcReplaceResult12QF('c2ProductResults12QF',c2advisorSectionHtml(target.valid?target.value:NaN));
+ var status=document.getElementById('c2TargetStatus12QF');
+ status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ status.style.cssText=target.valid?'background:#0a0e13;border:1px solid #2c3844;border-radius:4px;padding:8px 10px;font-size:13px;':'color:#d9c99a;font-size:12px;';
+ [['bpd','c2TargetBPDHost12QF','c2iTargetBPD'],['pct','c2TargetPctHost12QF','c2iTargetPct']].forEach(function(a){
+  var active=s.targetMode===a[0],host=document.getElementById(a[1]),input=document.getElementById(a[2]);
+  host.hidden=!active;host.style.display=active?'':'none';input.disabled=!active;
+ });
+ C2_FIELDS_12QF.forEach(function(a){
+  var e=document.getElementById(a[1]),product=a[0]==='targetC2ngl';if(!e)return;
+  var invalid=product?!target.empty&&!target.valid:!e.disabled&&!!c2fieldIssue12QF(r,a[0]);
+  e.setAttribute('aria-invalid',String(invalid));e.style.borderColor=invalid?'#bc704d':'#2c3844';
+  if(invalid)e.setAttribute('aria-describedby',product?'c2TargetStatus12QF':'c2Validation12QF');else e.removeAttribute('aria-describedby');
+ });
+}
+function c2calcEdit12QF(event){
+ var e=event.currentTarget;
+ if(event.type==='compositionstart'){e._c2Composing12QF=true;return;}
+ if(event.type==='compositionend')e._c2Composing12QF=false;
+ if(e._c2Composing12QF||event.isComposing)return;
+ c2calcSync(e.id);c2calcUpdateOutputs12QF();
+}
+function c2calcMount12QF(body){
+ if(body._c2Mounted12QF)return;
+ var s=C2CALC_STATE;
  body.innerHTML=
   '<div style="background:#141a22;border:1px solid #2a3542;border-radius:6px;padding:10px 12px;margin-bottom:14px;">'+
-   '<div style="font-weight:700;color:#dce6ee;margin-bottom:6px;">Live plant snapshot <button id="c2calcRefresh" style="margin-left:8px;background:#243140;border:1px solid #3a4a5c;color:#cfe6ff;border-radius:4px;padding:3px 10px;cursor:pointer;font:700 11px inherit;">\u21bb Refresh from live plant</button></div>'+
-   '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px 16px;font-size:12px;color:#9fb0c0;">'+
-    '<div>Plant flow: <b style="color:#eef2f7;">'+((PLANT.in&&PLANT.in.flow)||0).toFixed(1)+'</b> MMSCFD</div>'+
-    '<div>TIC-1225 bottoms: <b style="color:#eef2f7;">'+C2CALC_STATE._liveBottomTemp.toFixed(1)+'</b> \u00b0F</div>'+
-    '<div>PIC-1521 tower P: <b style="color:#eef2f7;">'+C2CALC_STATE._livePressure.toFixed(0)+'</b> psig</div>'+
-    '<div>C2 in NGL (live): <b style="color:#eef2f7;">'+C2CALC_STATE._liveC2ngl.toFixed(2)+'</b> mol%</div>'+
-    '<div>JT bypass (PCV-1121A): <b style="color:#eef2f7;">'+C2CALC_STATE._liveJT.toFixed(0)+'</b> % open</div>'+
-    '<div>Expander IGV: <b style="color:#eef2f7;">'+C2CALC_STATE._liveIGV.toFixed(0)+'</b> %</div>'+
-    '<div>Mode: <b style="color:#eef2f7;">'+C2CALC_STATE._liveMode+'</b></div>'+
-    '<div>NGL rate: <b style="color:#eef2f7;">'+C2CALC_STATE._liveNglRate.toFixed(1)+'</b> MMSCFD-eq</div>'+
-   '</div></div>'+
+   '<div style="font-weight:700;color:#dce6ee;margin-bottom:6px;">Captured simulator snapshot <button id="c2calcRefresh" style="margin-left:8px;background:#243140;border:1px solid #3a4a5c;color:#cfe6ff;border-radius:4px;padding:3px 10px;cursor:pointer;font:700 11px inherit;">\u21bb Refresh from simulator</button></div>'+
+   '<div id="c2CapturedValues12QF" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px 16px;font-size:12px;color:#9fb0c0;"></div>'+
+   '<div style="margin-top:8px;color:#9fb0c0;font-size:11px;">Read-only snapshot, not field telemetry. Product composition is LV%; feed composition is mol%; component recovery is a separate fraction of feed ethane. The existing GC analyzer sample can lag the model value. MMSCFD-eq is not liquid GPM.</div><div id="c2SnapshotNoticeHost12QF"></div></div>'+
   '<div style="background:#141a22;border:1px solid #2a3542;border-radius:6px;padding:10px 12px;margin-bottom:14px;">'+
-   '<div style="font-weight:700;color:#dce6ee;margin-bottom:8px;">1) Mass-balance inputs (from Ryan\u2019s Demeth_Cryo_C2_Calculator spreadsheet \u2014 type over any value)</div>'+
+   '<div style="font-weight:700;color:#dce6ee;margin-bottom:8px;">1) Feed-C2 balance inputs (retained spreadsheet method \u2014 editable assumptions)</div>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;">'+
     c2calcField('c2iFlow','Plant inlet flow (MMSCFD)',s.flow)+
     c2calcField('c2iC2mol','Feed C2 (GC mol %)',s.c2mol)+
-    c2calcField('c2iGpm','C2 GPM factor (gal/Mcf per mol%)',s.gpm)+
-    c2calcField('c2iCurRec','Current overall C2 recovery (%)',s.curRecPct)+
+    c2calcField('c2iGpm','C2 factor (gal/Mscf per feed mol%-point)',s.gpm)+
+    c2calcField('c2iCurRec','Entered overall C2 recovery (%)',s.curRecPct)+
    '</div>'+
+   '<div style="margin-top:8px;font-size:11px;color:#9fb0c0;">Mscf here means one thousand standard cubic feet. The entered factor carries the standard-gas and liquid-volume assumptions. Feed mol% and recovery % are not product LV%. Feed-flow input: <span id="c2FlowBasis12QF"></span>. The other balance inputs are retained editable assumptions, not live measurements. Refresh replaces only the flow input and captured context; manual composition, factor, recovery and targets remain. No product-composition reading is substituted.</div>'+
    '<div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'+
-    '<label style="color:#9fb0c0;">Solve for:</label>'+
+    '<label for="c2iTargetMode" style="color:#9fb0c0;">Solve for:</label>'+
     '<select id="c2iTargetMode" style="background:#0a0e13;border:1px solid #2c3844;border-radius:4px;color:#dce6ee;padding:4px 8px;">'+
      '<option value="bpd"'+(s.targetMode==='bpd'?' selected':'')+'>Target C2 recovered (bbl/d)</option>'+
      '<option value="pct"'+(s.targetMode==='pct'?' selected':'')+'>Target C2 recovery (%)</option>'+
     '</select>'+
-    (s.targetMode==='bpd'?c2calcField('c2iTargetBPD','Target C2 (bbl/d)',s.targetBPD,true):c2calcField('c2iTargetPct','Target C2 recovery (%)',s.targetPct,true))+
+    '<div id="c2TargetBPDHost12QF">'+c2calcField('c2iTargetBPD','Target C2 (bbl/d)',s.targetBPD)+'</div>'+
+    '<div id="c2TargetPctHost12QF">'+c2calcField('c2iTargetPct','Target C2 recovery (%)',s.targetPct)+'</div>'+
    '</div></div>'+
-  '<div style="background:#0f1a24;border:1px solid #2a4a3a;border-radius:6px;padding:10px 12px;margin-bottom:14px;">'+
-   '<div style="font-weight:700;color:#9ff0b6;margin-bottom:8px;">Mass-balance results (exact, per the spreadsheet\u2019s own formulas)</div>'+
-   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;font-size:12.5px;">'+
-    c2calcResult('C2 theoretical GPM',r.theoGPM.toFixed(3),'gal/Mcf')+
-    c2calcResult('C2 in feed if 100% recovered',Math.round(r.feed100).toLocaleString(),'bbl/d')+
-    c2calcResult('Current C2 recovered',Math.round(r.curBPD).toLocaleString(),'bbl/d')+
-    c2calcResult('Target C2 recovered',Math.round(r.targetBPD).toLocaleString(),'bbl/d')+
-    c2calcResult('Incremental vs. current',(r.incremental>=0?'+':'')+Math.round(r.incremental).toLocaleString(),'bbl/d')+
-    c2calcResult('Required overall recovery',(r.targetRecFrac*100).toFixed(3),'%')+
-    c2calcResult('Ethane rejection at target',r.ethaneRejPct.toFixed(2),'%')+
-    c2calcResult('C2 rejected at target',Math.round(r.rejectedBPD).toLocaleString(),'bbl/d')+
-   '</div></div>'+
+  '<div id="c2BalanceResults12QF" style="background:#0f1a24;border:1px solid #2a4a3a;border-radius:6px;padding:10px 12px;margin-bottom:14px;"></div>'+
   '<div style="background:#1a1710;border:1px solid #5c4a1c;border-radius:6px;padding:10px 12px;margin-bottom:14px;">'+
-   '<div style="font-weight:700;color:#ffd98a;margin-bottom:8px;">2) What to actually change \u2014 this simulator\u2019s live C2-in-NGL model</div>'+
-   '<div style="font-size:12px;color:#c9b98a;margin-bottom:8px;">'+bottomsSlopeNote+'</div>'+
+   '<div style="font-weight:700;color:#ffd98a;margin-bottom:8px;">2) Product C2 target \u2014 liquid-volume percent</div>'+
+   '<div style="font-size:12px;color:#c9b98a;margin-bottom:8px;">The current simulator uses a coupled recovery/thermal model, not a fixed temperature-to-C2 slope. A product target alone does not establish an achievable operating point or a TIC-1225 setpoint. This calculator does not move any valve or controller.</div>'+
    '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">'+
-    c2calcField('c2iTargetC2ngl','Optional: target C2-in-NGL (mol%) for an exact TIC-1225 answer',s.targetC2ngl,true)+
-   '</div>'+
-   (deltaF!=null?
-    '<div style="background:#0a0e13;border:1px solid #2c3844;border-radius:4px;padding:8px 10px;font-size:13px;">'+
-     'To move live C2-in-NGL from <b style="color:#eef2f7;">'+C2CALC_STATE._liveC2ngl.toFixed(2)+'</b> to <b style="color:#eef2f7;">'+tgtC2ngl.toFixed(2)+'</b> mol%, '+
-     '<b style="color:#ffd98a;">'+(deltaF<0?'lower':'raise')+' TIC-1225 bottoms setpoint by about '+Math.abs(deltaF).toFixed(0)+'\u00b0F</b> '+
-     '(from '+C2CALC_STATE._liveBottomTemp.toFixed(0)+'\u00b0F to roughly '+(C2CALC_STATE._liveBottomTemp+deltaF).toFixed(0)+'\u00b0F), all else held constant. '+
-     (C2CALC_STATE._liveJT>5?'Also note the JT bypass is currently '+C2CALC_STATE._liveJT.toFixed(0)+'% open \u2014 closing it (getting the expander doing the cooling instead) is worth roughly another '+(C2CALC_STATE._liveJT/100*5).toFixed(1)+' mol% on its own.':'')+
-    '</div>':
-    '<div style="color:#8a7a5a;font-size:12px;">Type a target C2-in-NGL mol% above for an exact suggested TIC-1225 setpoint change, calculated from this simulator\u2019s own tuned response curve.</div>')+
-   '<div style="margin-top:10px;font-size:12px;color:#8a97a4;">Reminder: moving into deeper recovery (colder bottoms, harder-running expander, JT bypass closed) raises C2 in the NGL heading to the V-1422 surge tank. The P-1619/1620 booster VFD speed (Product Pumps screen) auto-ramps with C2-in-NGL for exactly this reason \u2014 check the Product Pump screen if the surge tank level starts climbing during a recovery push.</div>'+
-  '</div>'+
-  c2advisorSectionHtml(tgtC2ngl);
- var inputs=body.querySelectorAll('input,select');
- inputs.forEach(function(el){el.addEventListener('input',function(){c2calcSync();c2calcRender();});el.addEventListener('change',function(){c2calcSync();c2calcRender();});});
- var rb=document.getElementById('c2calcRefresh'); if(rb)rb.addEventListener('click',function(){c2calcLoadLive();c2calcRender();});
+    c2calcField('c2iTargetC2ngl','Target C2 in NGL (0.10\u201320.00 LV%)',s.targetC2ngl,true)+
+   '</div><div id="c2TargetStatus12QF"></div>'+
+   '<div style="margin-top:10px;font-size:11px;color:#9fb0c0;">This requested target range is a calculator input range, not an approved operating envelope. Any real temperature-response calibration is separate work. Pump and surge responses remain governed by their existing controls.</div>'+
+  '</div><div id="c2ProductResults12QF"></div>';
+ body.querySelectorAll('input,select').forEach(function(e){
+  ['input','change','compositionstart','compositionend'].forEach(function(type){e.addEventListener(type,c2calcEdit12QF);});
+ });
+ document.getElementById('c2calcRefresh').addEventListener('click',function(){c2calcLoadLive();c2calcRender({refreshFlow:true});});
+ body._c2Mounted12QF=true;body.setAttribute('data-c2-editing-revision','CF-03');
 }
+function c2calcRender(options){
+ var body=document.getElementById('c2calcBody');if(!body)return;
+ c2calcMount12QF(body);var s=C2CALC_STATE;
+ // This path handles opening, explicit refresh and programmatic redraw only.
+ // Numeric equality preserves trailing zeros, decimal drafts and incomplete text.
+ // Input/change events never call this synchronizer or assign any input value.
+ C2_FIELDS_12QF.forEach(function(a){
+  var e=document.getElementById(a[1]);if(!e||e._c2Composing12QF)return;
+  var refreshFlow=!!(options&&options.refreshFlow&&a[0]==='flow');
+  if(document.activeElement===e&&!refreshFlow)return;
+  var desired=c2number12QF(s[a[0]]),current=c2calcNum(a[1]);
+  var same=desired.valid?current===desired.value:desired.missing?current===null:Number.isNaN(current);
+  if(refreshFlow||!same){var text=desired.valid?String(s[a[0]]):'';if(e.value!==text||(refreshFlow&&e.validity&&e.validity.badInput))e.value=text;}
+ });
+ var mode=document.getElementById('c2iTargetMode');if(mode.value!==s.targetMode)mode.value=s.targetMode;
+ c2calcUpdateOutputs12QF();
+}
+
 function c2advisorSectionHtml(tgtC2ngl){
- var s=C2CALC_STATE, gpm=s._liveGpm, curC2=s._liveC2ngl;
- var curBPD=c2bpd(gpm,curC2);
- var haveTarget=!isNaN(tgtC2ngl);
- var targetBPD=haveTarget?c2bpd(gpm,tgtC2ngl):null;
- var stdTargets=[0.5,1,2,3,5,8,10,15,20];
+ var s=C2CALC_STATE,gpm=s._liveGpm,curC2=s._liveC2ngl,curBPD=c2bpd(gpm,curC2);
+ var target=c2target12QF(tgtC2ngl),haveTarget=target.valid,targetBPD=haveTarget?c2bpd(gpm,tgtC2ngl):NaN;
+ function deltaText(v){return c2finite12QF(v)===null?'Unavailable':(v>=0?'+':'')+Math.round(v).toLocaleString();}
+ var stdTargets=[0.10,0.5,1,2,3,5,8,10,15,20];
  var tableRows=stdTargets.map(function(p){
   var bpd=c2bpd(gpm,p),delta=bpd-curBPD;
-  return '<tr'+(haveTarget&&Math.abs(p-tgtC2ngl)<0.001?' style="background:#1c2a1c;"':'')+'>'+
-   '<td style="padding:3px 8px;color:#9fb0c0;">'+p.toFixed(2)+'%</td>'+
-   '<td style="padding:3px 8px;color:#eef2f7;font-family:Consolas,monospace;">'+Math.round(bpd).toLocaleString()+'</td>'+
-   '<td style="padding:3px 8px;color:'+(delta>=0?'#9fe6c0':'#ffb0a0')+';font-family:Consolas,monospace;">'+(delta>=0?'+':'')+Math.round(delta).toLocaleString()+'</td>'+
+  return '<tr'+(haveTarget&&Math.abs(p-tgtC2ngl)<0.001?' style="background:#1c2a1c;"':'')+'>'+ 
+   '<td style="padding:3px 8px;color:#9fb0c0;">'+p.toFixed(2)+' LV%</td>'+
+   '<td style="padding:3px 8px;color:#eef2f7;font-family:Consolas,monospace;">'+c2bpdText12QF(bpd)+'</td>'+
+   '<td style="padding:3px 8px;color:'+(delta>=0?'#9fe6c0':'#ffb0a0')+';font-family:Consolas,monospace;">'+deltaText(delta)+'</td>'+
   '</tr>';
  }).join('');
- var match=haveTarget?c2advisorTrendMatch(tgtC2ngl):null;
- var trendHtml;
- if(!haveTarget){
-  trendHtml='<div style="color:#8a7a5a;font-size:12px;">Enter a target C2-in-NGL above (section 2) to see barrels-per-day and a trend-based confidence check.</div>';
- } else if(!match){
-  trendHtml='<div style="color:#8a7a5a;font-size:12px;">Not enough trend history yet to check confidence (need at least 2 samples of C2-in-NGL/bottoms-temp/tower-pressure recorded together \u2014 open the EQT board and let the plant run a bit; trend history is only recorded while that board is open).</div>';
- } else {
-  var confColor=match.confidence.indexOf('High')===0?'#9fe6c0':(match.confidence.indexOf('Medium')===0?'#ffd98a':'#ffb0a0');
-  trendHtml='<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;font-size:12.5px;margin-bottom:8px;">'+
-   c2calcResult('Confidence',match.confidence,'')+
-   c2calcResult('Nearest trend sample distance',match.dist.toFixed(3),'mol% C2')+
-   c2calcResult('Bottoms temp at nearest match',match.bottomsAtMatch.toFixed(1),'\u00b0F')+
-   c2calcResult('Tower pressure at nearest match',match.pressureAtMatch.toFixed(0),'psig')+
-   c2calcResult('Best C2 seen in current trend window',match.hi.toFixed(2),'mol%')+
-   c2calcResult('Lowest C2 seen in current trend window',match.lo.toFixed(2),'mol%')+
-   c2calcResult('Trend samples available',match.n+' / '+TREND_MAX,'(rolling window)')+
-  '</div>'+
-  '<div style="background:#0a0e13;border:1px solid '+confColor+';border-radius:4px;padding:6px 10px;font-size:11.5px;color:'+confColor+';">'+
-   (match.outsideRange?'Target is outside anything this plant has actually shown in its recent trend window \u2014 treat the bottoms/top-temp suggestion in section 2 as an educated estimate, capped by real operating limits, not a confirmed operating point.':
-   'Target falls within the range this plant has actually shown recently \u2014 the nearest real trend sample above is a reasonable cross-check for the section-2 suggestion.')+
-  '</div>';
- }
+ var trendHtml=c2historyHtml12QF(tgtC2ngl);
  return '<div style="background:#14201a;border:1px solid #2a5a3a;border-radius:6px;padding:10px 12px;margin-bottom:14px;">'+
-  '<div style="font-weight:700;color:#9ff0b6;margin-bottom:4px;">3) C2 Barrels-Per-Day + trend-based confidence (Ryan\u2019s C2 Advisor v19 spreadsheet)</div>'+
-  '<div style="font-size:11px;color:#8a97a4;margin-bottom:8px;">Formula: C2 BPD = NGL GPM \u00d7 (C2% \u00f7 100) \u00d7 34.2857. Uses live GPM ('+gpm.toFixed(0)+' GPM, same number as the FT-8000A custody meter) and live C2-in-NGL ('+curC2.toFixed(2)+' mol%). Unit note: the spreadsheet defines this in LIQUID VOLUME %, this sim tracks MOL% \u2014 treat BPD here as an approximation using the same formula, not a rigorous LV% conversion.</div>'+
-  c2calcResult('Current C2 BPD',Math.round(curBPD).toLocaleString(),'bbl/d')+
-  (haveTarget?c2calcResult('Target C2 BPD (from section 2 input)',Math.round(targetBPD).toLocaleString(),'bbl/d'):'')+
-  (haveTarget?c2calcResult('Additional BPD vs. current',(targetBPD-curBPD>=0?'+':'')+Math.round(targetBPD-curBPD).toLocaleString(),'bbl/d'):'')+
-  '<div style="margin:10px 0 4px;font-weight:700;color:#dce6ee;font-size:12px;">Quick lookup table (live GPM held constant)</div>'+
-  '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;"><thead><tr style="color:#6a7684;text-align:left;"><th style="padding:3px 8px;">Target C2</th><th style="padding:3px 8px;">BPD</th><th style="padding:3px 8px;">vs. current</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
-  '<div style="font-weight:700;color:#dce6ee;margin-bottom:6px;font-size:12px;">Trend-based confidence check</div>'+
+  '<div style="font-weight:700;color:#9ff0b6;margin-bottom:4px;">3) Product-side C2 BPD \u2014 fixed-flow comparison</div>'+
+  '<div style="font-size:11px;color:#9fb0c0;margin-bottom:8px;">C2 BPD = NGL liquid GPM \u00d7 (C2 LV% \u00f7 100) \u00d7 (1440 \u00f7 42). The time/barrel conversion is exact; the process estimate is conditional. Uses captured FIT-8000A modeled net sales ('+c2display12QF(gpm,2)+' GPM) and modeled product C2 ('+c2display12QF(curC2,2)+' LV%), assuming they describe the same liquid stream on a compatible volume basis. No base-condition, blend, or transport-delay correction is solved here; this is not a certified custody calculation or a forecast of additional plant yield.</div>'+
+  c2calcResult('Estimated C2 at captured sales flow',c2bpdText12QF(curBPD),'bbl/d')+
+  (haveTarget?c2calcResult('C2 at target, same flow',c2bpdText12QF(targetBPD),'bbl/d'):'')+
+  (haveTarget?c2calcResult('Fixed-flow difference vs. snapshot',deltaText(targetBPD-curBPD),'bbl/d'):'')+
+  '<div style="margin:10px 0 4px;font-weight:700;color:#dce6ee;font-size:12px;">Quick lookup table (captured GPM held constant)</div>'+
+  '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;"><thead><tr style="color:#9fb0c0;text-align:left;"><th style="padding:3px 8px;">Target C2 (LV%)</th><th style="padding:3px 8px;">BPD</th><th style="padding:3px 8px;">vs. snapshot</th></tr></thead><tbody>'+tableRows+'</tbody></table>'+
+  '<div style="font-weight:700;color:#dce6ee;margin-bottom:6px;font-size:12px;">Time-aligned C2 history \u2014 observations, not setpoints</div>'+
   trendHtml+
  '</div>';
 }
-function c2calcField(id,label,val,optional){
- return '<div><label style="display:block;color:#9fb0c0;font-size:11px;margin-bottom:2px;">'+label+(optional?' <i style="color:#5a6b7c;">(optional)</i>':'')+'</label>'+
-  '<input id="'+id+'" type="number" step="any" value="'+(val===''?'':val)+'" style="width:100%;background:#0a0e13;border:1px solid #2c3844;border-radius:4px;color:#dce6ee;padding:6px 8px;font:13px Consolas,monospace;box-sizing:border-box;"></div>';
+function c2calcField(id,label,val,optional,issue){
+ var bounds={c2iFlow:'min="0" step="any"',c2iC2mol:'min="0" max="100" step="any"',c2iGpm:'min="0" step="any"',c2iCurRec:'min="0" max="100" step="any"',c2iTargetBPD:'min="0" step="any"',c2iTargetPct:'min="0" max="100" step="any"',c2iTargetC2ngl:'min="0.10" max="20.00" step="0.01"'};
+ var p=c2number12QF(val),shown=p.valid?String(p.value):'',error=issue||'';
+ return '<div><label for="'+id+'" style="display:block;color:#9fb0c0;font-size:11px;margin-bottom:2px;">'+label+(optional?' <i style="color:#5a6b7c;">(optional)</i>':'')+'</label>'+
+  '<input id="'+id+'" type="number" inputmode="decimal" autocomplete="off" '+(bounds[id]||'step="any"')+' value="'+c2escape12QF(shown)+'"'+(error?' aria-invalid="true" aria-describedby="c2Validation12QF"':'')+' style="width:100%;background:#0a0e13;border:1px solid '+(error?'#bc704d':'#2c3844')+';border-radius:4px;color:#dce6ee;padding:6px 8px;font:13px Consolas,monospace;box-sizing:border-box;"></div>';
 }
 function c2calcResult(label,val,unit){
  return '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #1c2530;padding:2px 0;"><span style="color:#8a97a4;">'+label+'</span><span style="color:#eef2f7;font-weight:700;font-family:Consolas,monospace;">'+val+' <span style="color:#5a6b7c;font-weight:400;">'+unit+'</span></span></div>';
 }
-function openC2Calc(){c2calcLoadLive();document.getElementById('c2calc').style.display='block';c2calcRender();}
+function openC2Calc(){c2calcLoadLive();document.getElementById('c2calc').style.display='block';c2calcRender({refreshFlow:true});}
 function closeC2Calc(){document.getElementById('c2calc').style.display='none';}
 document.getElementById('c2calcbtn').addEventListener('click',openC2Calc);
 document.getElementById('c2calcClose').addEventListener('click',closeC2Calc);
@@ -9274,10 +9478,10 @@ var RYAN_CACHE_LAST_REFRESH=0;
    file and the Netlify function are deployed on the SAME site, this just
    works once the function is deployed, with no URL or API key ever typed
    into this file. */
-var RYAN_BUILD_ID='RYAN-2026-11-18-12QE';
+var RYAN_BUILD_ID='RYAN-2026-12-16-12QF';
 var CLEAR_FORK_FRONTEND_BUILD='12ND'; /* Preserves 12FW library stability and Questions Asked. */
 /* 12BL: researched second-pass correlation fixes: Ryan client/backend build mismatch removed; C-5700 PIC-5700A restored to latest 176 psig / 0% direct-above-SP behavior; TE-1222D/K, PT/PDT-1521 and TE-1422 now share central process state across screens. */
-var RYAN_EXPECTED_SIGNATURE='CF-RYAN-UTILITY-INVENTORY-12QE-20261118';
+var RYAN_EXPECTED_SIGNATURE='CF-RYAN-BATCH01-12QF-20261216';
 var RYAN_LEARN_FACT_CAP=5000;
 var RYANFN_URL='/.netlify/functions/ryan?v='+encodeURIComponent(RYAN_BUILD_ID);
 var RYAN_AI_HISTORY=[];
@@ -9624,7 +9828,7 @@ function cmdFgTab(){
 if(!window.CMD_LEAD_STATE)window.CMD_LEAD_STATE={active:null,startedAt:0,startFlow:0,startC2:0};
 var CMD_LEAD_SCENARIOS=[
  {id:'rateDown',title:'Reduce inlet rate',desc:'System Lead requests an inlet-rate reduction toward 190 MMSCFD. The control boards continue to show the true live rate while you make the change.',check:function(V){return {target:190,metric:'flow',value:(PLANT.in&&PLANT.in.flow)||0,tolerance:4,unit:'MMSCFD'};}},
- {id:'c2Up',title:'Increase C2 recovery',desc:'System Lead requests deeper recovery toward 5.0 mol% C2 in NGL. The live Demeth/Expander indications remain the grading source.',check:function(V){return {target:5.0,metric:'c2ngl',value:V.c2ngl||1,tolerance:0.5,unit:'mol%'};}},
+ {id:'c2Up',title:'Increase product C2',desc:'System Lead requests a product target of 5.0 LV% C2 in NGL, not 5% overall recovery. The live Demeth/Expander indications remain the grading source.',check:function(V){return {target:5.0,metric:'c2ngl',value:V.c2ngl||1,tolerance:0.5,unit:'LV%'};}},
  {id:'unitDown',title:'Take a compressor offline',desc:'System Lead requests one assigned inlet or residue compressor be safely removed from service while the rest of the plant remains stable.',check:function(V){var C=PLANT.cmp;var down=[C.c41,C.c42,C.c61,C.c62,C.c63].filter(function(c){return !c.run;}).length;return {target:1,metric:'unitsDown',value:down,tolerance:0,unit:'units offline'};}},
 ];
 
@@ -12029,7 +12233,7 @@ function cfRefrigEffectsPanel12GA(){
  '<div class="eb"><span>PIC-1441C SP / PV (PSIG)</span><b>'+QHD.capSP.toFixed(2)+' / '+QHD.actual.toFixed(2)+'</b></div>'+
  '<div class="eb"><span>R-290 saturation / gas outlet (F)</span><b>'+QHD.tevap.toFixed(1)+' / '+Number(V.te1241c||0).toFixed(1)+'</b></div>'+
  '<div class="eb"><span>Slide / total power estimate</span><b>'+QHD.capSlide.toFixed(1)+'% / '+Number(QHD.totalKw||0).toFixed(0)+' kW</b></div>'+
- '<div class="eb"><span>Simulated C3 recovery / NGL C2</span><b>'+Number(V.c3MaterialRecoveryPct||0).toFixed(2)+'% / '+Number(V.c2ngl||0).toFixed(2)+'%</b></div></div>'+
+ '<div class="eb"><span>Simulated C3 recovery / NGL C2</span><b>'+Number(V.c3MaterialRecoveryPct||0).toFixed(2)+'% recovery / '+Number(V.c2ngl||0).toFixed(2)+' LV%</b></div></div>'+
  '<div class="note"><b>'+ryanEscape(V.refrigSuctionAuthority12GA||'Initializing')+'</b>. Lower suction SP in AUTO loads the slide, then lowers propane boiling temperature when capacity permits. Higher SP unloads and warms it. In MAN, output controls the slide; changing SP alone does not control pressure. Cooler feed tends to retain more C3+ and can increase ethane stripping/reboil duty in FULL REJECTION. Watch TIC-1225 output and the delayed GC; the operating mode and tower-pressure SP do not change automatically. More cold is not automatically better. Head pressure, wetting, moisture, capacity and heat availability still constrain performance.</div>'+
  '<div class="note">Source physics: NIST propane data; FRICK Quantum capacity-control manual; Campbell refrigeration study; UOP rejection overview. Model gains, 3.2 F approach, capacity and energy estimates are empirical training assumptions, not guaranteed plant performance. See Reference Library: Refrigeration Suction - Full Rejection (12GA).</div>';
 }
@@ -12157,6 +12361,7 @@ var CTRL={open:false,timer:null,L:{},meta:[
  ['FIC7100A','FIC-7100A','Hot oil circulation flow',20],
  ['PIC5700A','PIC-5700A','Overhead source header to C-5700 suction',5]
 ]};
+function cfControlTableAction12QF(action,id,d){var L=PLANT.L[id],meta=CTRL.meta.find(function(m){return m[0]===id;});if(!L||!meta)return false;var step=meta[3];if(action==='step'){if(id==='PIC1521DEX'||id==='PIC1521DJT'){expDispatch(L.man?(id==='PIC1521DEX'?'boardDemand':'jtCV'):(id==='PIC1521DEX'?'exSP':'jtSP'),(L.man?L.out:L.sp)+d*step,'CONTROLS TABLE');}else if(L.man){L.out=Math.max(0,Math.min(100,L.out+d*5));}else{L.sp+=d*step;}}else if(action==='mode'){if(id==='PIC1521DEX'||id==='PIC1521DJT')expDispatch(id==='PIC1521DEX'?'mode':'jtMode',null,'CONTROLS TABLE');else L.man=!L.man;}else return false;ctRender();return true;}
 function ctBuild(){var b=document.getElementById('ctbody');if(!b)return;var html='';
   CTRL.meta.forEach(function(m){var id=m[0];CTRL.L[id]=PLANT.L[id];var L=CTRL.L[id];
   html+='<tr><td><b>'+m[1]+'</b></td><td>'+m[2]+'</td>'+
@@ -12165,8 +12370,8 @@ function ctBuild(){var b=document.getElementById('ctbody');if(!b)return;var html
   '<td><span class="obar"><i id="ob_'+id+'"></i></span><span id="ov_'+id+'"></span></td>'+
   '<td><button class="modebtn auto" id="md_'+id+'" data-md="'+id+'">AUTO</button></td></tr>';});
   b.innerHTML=html;
-  b.querySelectorAll('[data-sp]').forEach(function(btn){btn.addEventListener('click',function(){var id=this.getAttribute('data-sp'),d=parseFloat(this.getAttribute('data-d')),L=CTRL.L[id],step=CTRL.meta.filter(function(m){return m[0]===id;})[0][3];if(id==='PIC1521DEX'||id==='PIC1521DJT'){expDispatch(L.man?(id==='PIC1521DEX'?'boardDemand':'jtCV'):(id==='PIC1521DEX'?'exSP':'jtSP'),(L.man?L.out:L.sp)+d*step,'CONTROLS TABLE');}else if(L.man){L.out=Math.max(0,Math.min(100,L.out+d*5));}else{L.sp+=d*step;}ctRender();});});
-  b.querySelectorAll('[data-md]').forEach(function(btn){btn.addEventListener('click',function(){var id=this.getAttribute('data-md'),L=CTRL.L[id];if(id==='PIC1521DEX'||id==='PIC1521DJT')expDispatch(id==='PIC1521DEX'?'mode':'jtMode',null,'CONTROLS TABLE');else L.man=!L.man;ctRender();});});
+  b.querySelectorAll('[data-sp]').forEach(function(btn){btn.addEventListener('click',function(){cfControlTableAction12QF('step',this.getAttribute('data-sp'),parseFloat(this.getAttribute('data-d')));});});
+  b.querySelectorAll('[data-md]').forEach(function(btn){btn.addEventListener('click',function(){cfControlTableAction12QF('mode',this.getAttribute('data-md'),0);});});
 }
 function ctRender(){CTRL.meta.forEach(function(m){var id=m[0];var L=CTRL.L[id];if(!L)return;var uu=(L.u||'').toUpperCase();
   qS('pv_'+id,L.pv.toFixed(uu==='PSIG'||uu==='GPM'?0:1)+' '+L.u);qS('sp_'+id,L.sp.toFixed(0)+(L.man?'':' '+L.u));var ob=document.getElementById('ob_'+id);if(ob)ob.style.width=L.out.toFixed(0)+'%';qS('ov_'+id,L.out.toFixed(0)+'%');var md=document.getElementById('md_'+id);if(md){md.textContent=L.man?'MAN':'AUTO';md.className='modebtn '+(L.man?'man':'auto');}});
@@ -12184,7 +12389,7 @@ function ctRender(){CTRL.meta.forEach(function(m){var id=m[0];var L=CTRL.L[id];i
   var ind=[['PT-1521','Demethanizer pressure',PLANT.L.PIC1521.pv.toFixed(0)+' psig'],
    ['TI-1521A','Column overhead temp',(-130+PLANT.L.PIC1521.pv*0.06).toFixed(0)+' \u00B0F'],
    ['TI-1521B','Column bottom temp',CTRL.L.TIC1225.pv.toFixed(0)+' \u00B0F'],
-   ['AI-1521','C2 in NGL (bottoms)',(V.c2ngl!=null?V.c2ngl:Math.max(0.2,(8-(CTRL.L.TIC1225.pv-50)*0.16))).toFixed(1)+' mol%'],
+   ['AI-1521','C2 in NGL (bottoms)',(V.c2ngl!=null?V.c2ngl:Math.max(0.2,(8-(CTRL.L.TIC1225.pv-50)*0.16))).toFixed(1)+' LV%'],
    ['TI-1241','Chiller gas outlet (E-1241)',chill.toFixed(1)+' \u00B0F  \u2190 refrig'],
    ['TI-1201','Demethanizer feed temp',(chill-10).toFixed(1)+' \u00B0F'],
    ['PT-1141','Propane suction header',suct.toFixed(1)+' psig  \u2190 Quantum HD'],
@@ -12466,12 +12671,7 @@ function expExecuteCommand(action,value,source){
  expRender();if(typeof cfBroadcastSnapshot==='function'&&!EXP_CONTROL_DRAG)cfBroadcastSnapshot();return ok;
 }
 function expDispatch(action,value,source){
- /* Use commands, not replayed DOM clicks: a second-screen operator must still be
-    able to hand over when the host is looking at a different screen. */
- if(typeof IS_CLIENT!=='undefined'&&IS_CLIENT){
-  if(!window.opener||window.opener.closed){expControlMessage('Primary window is unavailable; command was not applied.');expRender();return false;}
-  window.opener.postMessage({kind:'cfExpanderCommand12FX',action:action,value:value,source:source||'SECOND SCREEN'},location.origin==='null'?'*':location.origin);return true;
- }
+ if(typeof IS_CLIENT!=='undefined'&&IS_CLIENT)return cfSendOperatorCommand12QF({group:'expander',action:action,args:value==null?{}:{value:value}});
  return expExecuteCommand(action,value,source);
 }
 function setExpanderControlManual(manual,source){return expDispatch(manual?'manual':'auto',null,source);}
@@ -12544,7 +12744,7 @@ function expBindControlUI(){
  document.addEventListener('pointerdown',function(e){if(e.target&&e.target.matches('[data-exp-range],#aSlider'))EXP_CONTROL_DRAG=true;},true);
  function release(){if(!EXP_CONTROL_DRAG)return;EXP_CONTROL_DRAG=false;if(typeof renderScreen==='function'&&document.getElementById('eqt').style.display!=='none')renderScreen();if(typeof cfBroadcastSnapshot==='function')cfBroadcastSnapshot();}
  document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);window.addEventListener('blur',release);
- window.addEventListener('message',function(e){if(!e.data||e.data.kind!=='cfExpanderCommand12FX'||IS_CLIENT||!CF.child||e.source!==CF.child)return;if(location.origin!=='null'&&e.origin!==location.origin)return;expExecuteCommand(e.data.action,e.data.value,'SECOND SCREEN');if(!EXP_CONTROL_DRAG&&document.getElementById('eqt').style.display!=='none')renderScreen();cfBroadcastSnapshot();});
+ /*12QF: expander commands use the same acknowledged primary-window transport; executor unchanged.*/
 }
 expBindControlUI();
 
@@ -16883,7 +17083,7 @@ cfTrendRegister12OQ("ft1422","FT-1422","GPM",function(){if(!cfTrendDependencies1
 cfTrendRegister12OQ("pic1623","PIC-1623","PSIG",function(){if(!cfTrendDependencies12OQ([["PLANT","L","PIC1623","pv"]]))return null;return ((((PLANT).L)).PIC1623).pv;},"Existing shared simulator channel.","prodpump");
 cfTrendRegister12OQ("pic1624","PIC-1624","PSIG",function(){if(!cfTrendDependencies12OQ([["PLANT","L","PIC1624","pv"]]))return null;return ((((PLANT).L)).PIC1624).pv;},"Existing shared simulator channel.","prodpump");
 cfTrendRegister12OQ("lt1422","LT-1422","%",function(){if(!cfTrendDependencies12OQ([["PLANT","L","LIC1422","pv"]]))return null;return ((((PLANT).L)).LIC1422).pv;},"Existing shared simulator channel.","prodpump");
-cfTrendRegister12OQ("c2inngl","C2 in NGL","mol%",function(){if(!cfTrendDependencies12OQ([["PLANT","v","c2ngl"]]))return null;return (((PLANT).v)).c2ngl;},"Existing shared simulator channel.","prodpump");
+cfTrendRegister12OQ("c2inngl","C2 in NGL","LV%",function(){if(!cfTrendDependencies12OQ([["PLANT","v","c2ngl"]]))return null;return (((PLANT).v)).c2ngl;},"Existing shared simulator channel.","prodpump");
 cfTrendRegister12OQ("boostervfd","Booster VFD","% spd",function(){if(!cfTrendDependencies12OQ([["PLANT","v","nglPumpSpd"]]))return null;return (((PLANT).v)).nglPumpSpd;},"Existing shared simulator channel.","prodpump");
 cfTrendRegister12OQ("pt1441c","PT-1441C","PSIG",function(){if(!cfTrendDependencies12OQ([["PLANT","L","PIC1441C","pv"]]))return null;return ((((PLANT).L)).PIC1441C).pv;},"Existing shared simulator channel.","refsys");
 cfTrendRegister12OQ("te1241d","TE-1241D","DEGF",function(){if(!cfTrendDependencies12OQ([["PLANT","v","te1241d"]]))return null;return (((PLANT).v)).te1241d;},"Existing shared simulator channel.","refsys");
@@ -16935,10 +17135,11 @@ function recordTrend(key, value){
  var ta=TREND_TIME[key];if(!ta){ta=[];TREND_TIME[key]=ta;}
  /* Keep long trends readable and browser-friendly: one point every 60 s, but update
     the newest point in between so CURRENT remains live. */
- if(ta.length && now-ta[ta.length-1] < TREND_MIN_SAMPLE_MS){arr[arr.length-1]=value;return; /* retain bucket start; moving it every tick prevented all later 60-second samples */}
+ if(ta.length && now-ta[ta.length-1] < TREND_MIN_SAMPLE_MS){arr[arr.length-1]=value;c2recordTrendProvenance12QF(key,now,arr,ta,0);return; /* numeric bucket behavior retained; actual observation time recorded separately for CF-04 */}
  arr.push(value);ta.push(now);
- var cutoff=now-TREND_RETENTION_MS;
- while(ta.length && (ta[0]<cutoff || arr.length>TREND_MAX)){ta.shift();arr.shift();}
+ var cutoff=now-TREND_RETENTION_MS,pruned=0;
+ while(ta.length && (ta[0]<cutoff || arr.length>TREND_MAX)){ta.shift();arr.shift();pruned++;}
+ c2recordTrendProvenance12QF(key,now,arr,ta,pruned);
 }
 function recordAllTrends(){
  CF_TREND_RECORDING_12OQ=true;try{
@@ -17479,17 +17680,20 @@ document.getElementById('shiftDashBtn').addEventListener('click',function(){PLAN
 document.getElementById('notifBellBtn').addEventListener('click',function(){PLANT.popup='notifbell';renderScreen();});
 document.getElementById('scheduleBtn').addEventListener('click',function(){PLANT.popup='schedule';schedEnsureLoaded(function(){renderScreen();});});
 cfInstallMobileSchedule12NB();
+function cfAlarmAck12QF(){alarmHistAck();alarm('Alarms ACKNOWLEDGED by operator');SCEN.acked=true;renderScreen();}
+function cfAlarmReset12QF(){alarmHistClear();SCEN.log=[];SCEN.acked=false;/*12OT: alarm RESET does not silently end a drill or clear its fault input.*/if(PLANT.esd){if(PLANT.esdCause==='V1422_HH'&&PLANT.L&&PLANT.L.LIC1422&&PLANT.L.LIC1422.pv>76){alarm('ESD RESET BLOCKED \u2014 V-1422 remains above 76%; keep the NGL product train available and pump level down before reset');}else{PLANT.esd=false;PLANT.esdCause=null;if(PLANT.in.esd1000dState==='TRIPPED'){PLANT.in.esd1000dState='CLOSED';PLANT.valves.esd1000d=0;}alarm('ESD RESET \u2014 facility cleared to restart (compressors remain stopped); ESD-1000D remains CLOSED until OPEN command');}}if(PLANT.v&&PLANT.v.refrigESD){if(PLANT.v.lt1444<75){PLANT.v.refrigESD=false;PLANT.v.refrigHighHighTrip=false;alarm('REFRIGERATION ESD RESET — V-1444 below 75%; compressors remain stopped until START command');}else{alarm('REFRIGERATION ESD RESET BLOCKED — V-1444 must be below 75%');}}renderScreen();}
+function cfAlarmESD12QF(confirmed){if(confirmed!==true&&!confirm('Activate EMERGENCY SHUTDOWN \u2014 trip the entire facility?\n\nOnly the regen heater, hot oil heater, and inlet/residue compressors have a LOCAL ESD. Every other ESD in this plant puts a BLOCK & HOLD on the whole facility.'))return;PLANT.esd=true;PLANT.esdCause='MANUAL';['c41','c42','c61','c62','c63','c57'].forEach(function(kk){if(PLANT.cmp[kk])(PLANT.cmp[kk].run=false,cfResetInletStopped12MF(PLANT.cmp[kk]));});if(EXP)EXP.run=false;PLANT.in.esd1000dState='TRIPPED';PLANT.in.xv1040aState='CLOSING';PLANT.in.xv1040aStateTicks=0;if(PLANT.valves){['esd8000','esd8207','esd8220','esd1000d','xv1040a','xv1040b'].forEach(function(vk){if(vk in PLANT.valves)PLANT.valves[vk]=0;});}['PIC1441','PCV1441B','PCV1442','LCV1241','LCV1442'].forEach(function(lk){if(PLANT.L[lk]){PLANT.L[lk].man=true;PLANT.L[lk].out=0;}});if(PLANT.L.PCV1444){PLANT.L.PCV1444.man=true;PLANT.L.PCV1444.out=100;}alarm('*** ESD ACTIVATED \u2014 TOTAL FACILITY SHUTDOWN *** \u2014 Refrig FC valves closed, PCV-1444 failed open');renderScreen();}
 (function(){var ab=document.querySelector('#eqt .ack'),tb=document.querySelector('#eqt .atrend'),rb=document.querySelector('#eqt .rst'),eb=document.querySelector('#eqt .esd');
- if(ab)ab.addEventListener('click',function(){alarmHistAck();alarm('Alarms ACKNOWLEDGED by operator');SCEN.acked=true;renderScreen();});
+ if(ab)ab.addEventListener('click',cfAlarmAck12QF);
  if(tb)tb.addEventListener('click',openAlarmTrend);
- if(rb)rb.addEventListener('click',function(){alarmHistClear();SCEN.log=[];SCEN.acked=false;/*12OT: alarm RESET does not silently end a drill or clear its fault input.*/if(PLANT.esd){if(PLANT.esdCause==='V1422_HH'&&PLANT.L&&PLANT.L.LIC1422&&PLANT.L.LIC1422.pv>76){alarm('ESD RESET BLOCKED \u2014 V-1422 remains above 76%; keep the NGL product train available and pump level down before reset');}else{PLANT.esd=false;PLANT.esdCause=null;if(PLANT.in.esd1000dState==='TRIPPED'){PLANT.in.esd1000dState='CLOSED';PLANT.valves.esd1000d=0;}alarm('ESD RESET \u2014 facility cleared to restart (compressors remain stopped); ESD-1000D remains CLOSED until OPEN command');}}if(PLANT.v&&PLANT.v.refrigESD){if(PLANT.v.lt1444<75){PLANT.v.refrigESD=false;PLANT.v.refrigHighHighTrip=false;alarm('REFRIGERATION ESD RESET — V-1444 below 75%; compressors remain stopped until START command');}else{alarm('REFRIGERATION ESD RESET BLOCKED — V-1444 must be below 75%');}}renderScreen();});
- if(eb)eb.addEventListener('click',function(){if(!confirm('Activate EMERGENCY SHUTDOWN \u2014 trip the entire facility?\n\nOnly the regen heater, hot oil heater, and inlet/residue compressors have a LOCAL ESD. Every other ESD in this plant puts a BLOCK & HOLD on the whole facility.'))return;PLANT.esd=true;PLANT.esdCause='MANUAL';['c41','c42','c61','c62','c63','c57'].forEach(function(kk){if(PLANT.cmp[kk])(PLANT.cmp[kk].run=false,cfResetInletStopped12MF(PLANT.cmp[kk]));});if(EXP)EXP.run=false;PLANT.in.esd1000dState='TRIPPED';PLANT.in.xv1040aState='CLOSING';PLANT.in.xv1040aStateTicks=0;if(PLANT.valves){['esd8000','esd8207','esd8220','esd1000d','xv1040a','xv1040b'].forEach(function(vk){if(vk in PLANT.valves)PLANT.valves[vk]=0;});}['PIC1441','PCV1441B','PCV1442','LCV1241','LCV1442'].forEach(function(lk){if(PLANT.L[lk]){PLANT.L[lk].man=true;PLANT.L[lk].out=0;}});if(PLANT.L.PCV1444){PLANT.L.PCV1444.man=true;PLANT.L.PCV1444.out=100;}alarm('*** ESD ACTIVATED \u2014 TOTAL FACILITY SHUTDOWN *** \u2014 Refrig FC valves closed, PCV-1444 failed open');renderScreen();});
+ if(rb)rb.addEventListener('click',cfAlarmReset12QF);
+ if(eb)eb.addEventListener('click',function(){cfAlarmESD12QF(false);});
 })();
 document.getElementById('eqtnav').addEventListener('click',function(e){var t=e.target.closest('[data-s]');if(t)openScreen(t.getAttribute('data-s'));});
 /* 12CF operator actions change commanded state and re-render immediately; they do NOT call
    PLANT.tick() synchronously. Physics advances only on the master runtime clock, so clicking a
    valve/mode/reset cannot secretly advance inventories, temperatures, or weather by an extra step. */
-document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t)return;var a=t.getAttribute('data-act');
+function cfBoardAction12QF(t){if(!t)return;var a=t.getAttribute('data-act');
  if(a==='mode'){var _lk=t.getAttribute('data-l'),L=PLANT.L[_lk];if(_lk==='PIC1521DEX'){expDispatch('mode',null,'DCS FACEPLATE');}else if(_lk==='PIC1521DJT'){expDispatch('jtMode',null,'DCS FACEPLATE');}else L.man=!L.man;}
  else if(a==='hsmode'){PLANT.mode=(PLANT.mode==='FULL REJECTION')?'RECOVERY':'FULL REJECTION';}
  else if(a==='trend'){cfOpenControlTrend12PS(t,eqtCur);return;}
@@ -17581,7 +17785,8 @@ document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.t
  }
 
  else if(a==='flowpath'){/* handled by the main toolbar's per-system flow legend now */}
- renderScreen();});
+ renderScreen();}
+document.getElementById('eqtscr').addEventListener('click',function(e){cfBoardAction12QF(e.target.closest('[data-act]'));});
 /* 12CO PERMANENT CONTROL-BOARD LOCK: TCV-1221/TCV-1223 verified logic.
    Current operating point = TCV-1221 100% open, TCV-1223 25% open.
    100/25 valve travel corresponds to roughly 60/40 actual inlet-gas branch flow because
@@ -18045,7 +18250,7 @@ SCR.pdc=function(){return '<div class="etitle">PDC - POWER - PANELS</div><div cl
 
 
 /* scenario action handler */
-document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t)return;var a=t.getAttribute('data-act');
+function cfAuxBoardAction12QF(t){if(!t)return;var a=t.getAttribute('data-act');
  if(a==='schide'){SCEN.hidden=true;} else if(a==='scshow'){SCEN.hidden=false;} else if(a==='sctgl'){cfScenarioEnsure12OT().command('auto');}
  else if(a==='scfire'){fireEvent(t.getAttribute('data-e'));}
  else if(a==='scrand'){cfScenarioEnsure12OT().command('random');}
@@ -18123,7 +18328,7 @@ document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.t
  else if(a==='truckpop'){PLANT.popup='truck:'+t.getAttribute('data-truck');}
  else if(a==='truckcall'||a==='truckarrive'||a==='truckstart'||a==='truckstop'||a==='truckcancel'){
   var tk=t.getAttribute('data-truck');
-  if(a!=='truckstart'||window.confirm('Start this SIMULATED tank transfer? This is not a real dispatch or field-lineup authorization. Existing valve commands will not be changed.'))cfTruckAction12PC(a.slice(5),tk);
+  if(a!=='truckstart'||t._confirmed12QF===true||window.confirm('Start this SIMULATED tank transfer? This is not a real dispatch or field-lineup authorization. Existing valve commands will not be changed.'))cfTruckAction12PC(a.slice(5),tk);
  }
  else if(a==='shiftnote'){var inp=document.getElementById('shiftNoteInput');if(inp&&inp.value.trim()){if(PLANT.shiftNotes==null)PLANT.shiftNotes=[];PLANT.shiftNotes.unshift({t:Date.now(),m:inp.value.trim()});inp.value='';}}
  else if(a==='wpadd'){
@@ -18224,7 +18429,8 @@ document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.t
  else if(a==='lpunload'){var lc=PLANT.cmp[t.getAttribute('data-c')];lc.step=clmp(lc.step-1,0,lc.maxstep);}
  else if(a==='lpload'){var lc=PLANT.cmp[t.getAttribute('data-c')];lc.step=clmp(lc.step+1,0,lc.maxstep);}
  else return;
- renderScreen();});
+ renderScreen();}
+document.getElementById('eqtscr').addEventListener('click',function(e){cfAuxBoardAction12QF(e.target.closest('[data-act]'));});
 /* Keeps the Schedule popup's Bulk-Edit and Notes form fields in PLANT state on every
    keystroke/selection, not just at Apply/Add-click time -- the fix for the tick-wipe
    bug (see schedulePopup()'s bulk-edit block comment for the full story). This listener
@@ -19170,7 +19376,8 @@ function cfTickDiscreteValve(vk){
   if(tk>=3){PLANT.in[key]=(st==='OPENING'?'OPEN':'CLOSED');PLANT.valves[vk]=(st==='OPENING'?1:0);}
  }
 }
-document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.target.closest('[data-act="valve"]');if(!t)return;var vk=t.getAttribute('data-v');if(/^xv141[345][abcd]$/.test(vk)){showValveInfo(vk,!!PLANT.valves[vk]);return;}if(cfDiscreteValveCommand(vk)){showValveInfo(vk,!!PLANT.valves[vk]);renderScreen();return;}if(vk==='pcv1121a_bypass'){PLANT.valves[vk]=PLANT.valves[vk]?0:100;}else{PLANT.valves[vk]=PLANT.valves[vk]?0:1;}showValveInfo(vk,!!PLANT.valves[vk]);renderScreen();});
+function cfValveAction12QF(t){if(!t)return;var vk=t.getAttribute('data-v');if(/^xv141[345][abcd]$/.test(vk)){showValveInfo(vk,!!PLANT.valves[vk]);return;}if(cfDiscreteValveCommand(vk)){showValveInfo(vk,!!PLANT.valves[vk]);renderScreen();return;}if(vk==='pcv1121a_bypass'){PLANT.valves[vk]=PLANT.valves[vk]?0:100;}else{PLANT.valves[vk]=PLANT.valves[vk]?0:1;}showValveInfo(vk,!!PLANT.valves[vk]);renderScreen();}
+document.getElementById('eqtscr').addEventListener('click',function(e){cfValveAction12QF(e.target.closest('[data-act="valve"]'));});
 document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.target.closest('[data-act="cvinfo"]');if(!t)return;var vk=t.getAttribute('data-v');var op=t.getAttribute('data-o')==="1";showValveInfo(vk,op);});
 document.getElementById('eqtscr').addEventListener('click',function(e){var t=e.target.closest('[data-act="ilk"]');if(!t)return;ilkRenderPopup(t.getAttribute('data-k'));});
 /* ===== more mimics: 60/40 split (TCVs), demeth fix, inlet/dehy/stab/hot-oil ===== */
@@ -20995,8 +21202,9 @@ function buildGC(){
  var dTcold=Math.max(0,175-Tb);         /* degrees below setpoint */
  /* Display the delayed analyzer sample of the SAME process-quality state used by the
     plant model. This removes the old duplicate GC formula that could disagree with the
-    tower/RSV/refrigeration physics. LV% remains an approximation because rigorous
-    mol%-to-liquid-volume conversion needs liquid density/composition data not modeled. */
+    tower/RSV/refrigeration physics. V.c2ngl is calibrated directly in LV% and this
+    delayed sample is also LV%. The empirical quality model is not an EOS or a
+    rigorous conversion of a mole fraction; no unit equality is assumed. */
  var nglC2=gcC2SampleLV();
  /* C3 recovery drops if expander unloaded or tower off-pressure */
  var jtPct=clmp((PLANT.valves&&PLANT.valves.pcv1121a_bypass)||0,0,100);
@@ -22898,7 +23106,7 @@ SCR.prodpump=function(){var V=PLANT.v;var L=PLANT.L;var s=mTitle('NGL PRODUCT PU
  s+=mPipe('M930 150 V205 H970')+mTCV(985,205,'PCV-1624',L.PIC1624.out)+mPipe('M1000 205 H1020');
  s+=mPipe('M1020 100 V205')+mPipe('M1020 150 H1030')+mArr(1030,150,'TO NGL CUSTODY / PLANT OUTLET',false);
  s+='<text x="935" y="82" fill="#26303a" font-size="6.8">PCV-1623: LIC-1422B / PIC-1623</text><text x="935" y="230" fill="#26303a" font-size="6.8">PCV-1624: LIC-1422C / PIC-1624</text>';
- s+=tg(235,370,'PIC-1623',L.PIC1623.pv.toFixed(0),'PSIG')+tg(350,370,'PIC-1624',L.PIC1624.pv.toFixed(0),'PSIG')+tg(465,370,'LT-1422',L.LIC1422.pv.toFixed(1),'%')+tg(580,370,'C2 in NGL',(V.c2ngl||1).toFixed(2),'mol%')+tg(695,370,'Booster VFD',(V.nglPumpSpd||70).toFixed(0),'% spd');
+ s+=tg(235,370,'PIC-1623',L.PIC1623.pv.toFixed(0),'PSIG')+tg(350,370,'PIC-1624',L.PIC1624.pv.toFixed(0),'PSIG')+tg(465,370,'LT-1422',L.LIC1422.pv.toFixed(1),'%')+tg(580,370,'C2 in NGL',(V.c2ngl||1).toFixed(2),'LV%')+tg(695,370,'Booster VFD',(V.nglPumpSpd||70).toFixed(0),'% spd');
  s+='<rect x="800" y="350" width="132" height="50" fill="#f2e31b" stroke="#1b1f24"/>'
   +'<text x="866" y="361" fill="#10151b" font-size="6.5" text-anchor="middle" font-weight="700">FLOW PERMIT PY-1623</text>'
   +'<text x="866" y="371" fill="#10151b" font-size="6.1" text-anchor="middle">OPEN INITIALLY: FT-1422 &gt; 291.50 GPM</text>'
@@ -22915,7 +23123,7 @@ SCR.prodpump=function(){var V=PLANT.v;var L=PLANT.L;var s=mTitle('NGL PRODUCT PU
  +'<div class="sect">Pump speed / V-1422 level control</div>'
  +'<div class="erow">'+LP('LIC1422A')+LP('FIC1422')+LP('FIC1422A')+'</div>'
  +'<div class="sect">P-1619/1620 Booster VFD Speed — tracks C2 in the surge tank</div>'
- +'<div class="erow"><div class="lp"><div class="lpt">Booster VFD <span class="'+(V.nglPumpAuto?'maut':'mman')+'" data-act="nglpumpmode" style="cursor:pointer;padding:1px 6px;border-radius:3px;">'+(V.nglPumpAuto?'LEVEL':'MANUAL')+'</span></div><div class="lpr"><span>Speed</span><button data-act="nglpumpspd" data-d="-5">−</button> <b class="pv">'+(V.nglPumpSpd||70).toFixed(0)+'</b> % <button data-act="nglpumpspd" data-d="5">+</button></div><div class="lpr"><span>C2 in NGL</span><b class="pv">'+(V.c2ngl||1).toFixed(2)+'</b> mol%</div><div class="lpr"><i style="color:#6a7682;font-size:9px;">LEVEL mode paces the running NGL train from the shared LIC-1422/LIC-1422A level target; MANUAL holds operator-selected speed.</i></div></div></div>'
+ +'<div class="erow"><div class="lp"><div class="lpt">Booster VFD <span class="'+(V.nglPumpAuto?'maut':'mman')+'" data-act="nglpumpmode" style="cursor:pointer;padding:1px 6px;border-radius:3px;">'+(V.nglPumpAuto?'LEVEL':'MANUAL')+'</span></div><div class="lpr"><span>Speed</span><button data-act="nglpumpspd" data-d="-5">−</button> <b class="pv">'+(V.nglPumpSpd||70).toFixed(0)+'</b> % <button data-act="nglpumpspd" data-d="5">+</button></div><div class="lpr"><span>C2 in NGL</span><b class="pv">'+(V.c2ngl||1).toFixed(2)+'</b> LV%</div><div class="lpr"><i style="color:#6a7682;font-size:9px;">LEVEL mode paces the running NGL train from the shared LIC-1422/LIC-1422A level target; MANUAL holds operator-selected speed.</i></div></div></div>'
  +'<div class="sect">Surge tank level — LIC-1422</div><div class="note" style="font-size:11px;margin-top:3px">LIC-1422 is shared on the Demeth and Product Pump boards. Above SP, the running NGL train accelerates, recycle closes to 0%, PCV-1624 opens from the current ~90% toward 100%, and PCV-1623 progressively joins as a true second export path, approaching near-wide-open before the 80% HH limit. Near SP, PCV-1624 remains the primary sales path and FCV-1422 recycle is governed by FT-1422/FIC-1422A rather than level alone. Below SP, both sales PCVs close and the running train goes to recycle-only service; downstream NGL/Cameron Ridge sales flow can therefore be a real 0 GPM while FT-1422 still reflects internal pump circulation. A small hysteresis around SP prevents chatter. The flow controller continues to protect the observed 385-GPM common-header ceiling. LSHH-1422 is operator-confirmed at 80% and activates the facility ESD, but the NGL booster/pipeline pumps remain available to pump V-1422 down after that HH trip; the low-low (~5%) level permissive is what stops and inhibits those pumps. Healthy operation should run the level down well before 80% unless there is a real downstream restriction, pump/permit loss, or outlet-acceptance problem.</div><div class="erow">'+LP('LIC1422')+'</div>';};
 SCR.refsys=function(){
  var L=PLANT.L,V=PLANT.v;
@@ -23113,51 +23321,42 @@ function startHelp(k){var c=PLANT.cmp[k];var lm=cfCompressorLimits12MG(c,k)||{su
  window.CLEARFORK_HEALTH={checkedAt:new Date().toISOString(),screenCount:(typeof SCR==='object')?Object.keys(SCR).length:0,missingScreens:missing,status:missing.length?'ATTENTION':'READY'};
 })();
 
-/* ===== Multi-window live sync ("Open on 2nd Screen") =====
-   Placed at the very end of the file on purpose -- everything it wraps (PLANT.tick,
-   qhdTick, expTick, renderScreen, qhdRender, expRender, ctRender, renderNav) must
-   already be its REAL, final definition (this file has several places where an
-   earlier duplicate is silently dead code; putting this block last guarantees it
-   only ever touches the live one).
-
-   Design: exactly one window is ever authoritative. The window you open normally
-   (double-click the file, or paste the URL) is always the HOST and runs physics
-   exactly as this file always has. Clicking "Open on 2nd Screen" spawns a CLIENT
-   window (via window.open, so it has window.opener) that never runs its own
-   physics -- it only (a) mirrors real clicks to/from the host so a shared popup
-   feels interactive in both windows, and (b) receives a full state snapshot from
-   the host once a second so its OWN screens/3D view stay correct even when it's
-   looking at something the host isn't. Nothing about how any click already
-   mutates PLANT/QHD/EXP/CTRL was changed -- this only adds a sync layer on top. */
+/* ===== 12QF / CF-05: primary-owned operator commands, not DOM click replay =====
+ * Only the primary evaluates existing commands/guards. The secondary owns its
+ * navigation, never a second physics clock. No saved-data or field-control API.
+ */
 function cfSafeClone(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return null;}}
 function cfDeepMerge(dst,src){
  if(!src||typeof src!=='object')return;
  Object.keys(src).forEach(function(k){
+  if(k==='__proto__'||k==='prototype'||k==='constructor')return;
   var sv=src[k];
-  if(sv&&typeof sv==='object'&&!Array.isArray(sv)){
-   if(!dst[k]||typeof dst[k]!=='object')dst[k]={};
-   cfDeepMerge(dst[k],sv);
-  } else dst[k]=sv;
+  if(sv&&typeof sv==='object'&&!Array.isArray(sv)){if(!dst[k]||typeof dst[k]!=='object')dst[k]={};cfDeepMerge(dst[k],sv);}else dst[k]=sv;
  });
 }
+function cfLocalViewKey12QF(k){return k==='popup'||k==='lpTab'||/^sched/.test(k)||/^(wpDraft|shiftNotes|shiftReports|workPermits|custodyLog|shiftHistory|shiftStart|lastHandover|shiftSigned|shiftAcked)$/.test(k);}
 function cfSnapshot(){
- return {PLANT:cfSafeClone(PLANT),QHD:cfSafeClone(QHD),EXP:cfSafeClone(EXP),SCEN:cfSafeClone(SCEN)};
+ var p=cfSafeClone(PLANT),q=cfSafeClone(QHD),sc=cfSafeClone(SCEN);
+ Object.keys(p||{}).forEach(function(k){if(cfLocalViewKey12QF(k))delete p[k];});
+ ['curKey','tag','timer'].forEach(function(k){if(q)delete q[k];});if(sc)delete sc.hidden;
+ return {PLANT:p,QHD:q,EXP:cfSafeClone(EXP),SCEN:sc};
 }
 function cfApplySnapshot(state){
- if(!state)return;
- if(state.PLANT)cfDeepMerge(PLANT,state.PLANT);
- if(state.QHD)cfDeepMerge(QHD,state.QHD);
+ if(!state||typeof state!=='object')return;
+ if(state.PLANT){var p={};Object.keys(state.PLANT).forEach(function(k){if(!cfLocalViewKey12QF(k))p[k]=state.PLANT[k];});cfDeepMerge(PLANT,p);}
+ if(state.QHD){var q={};Object.keys(state.QHD).forEach(function(k){if(!['curKey','tag','timer'].includes(k))q[k]=state.QHD[k];});cfDeepMerge(QHD,q);QHD.run=!!QHD.units[QHD.curKey];}
  if(state.EXP)cfDeepMerge(EXP,state.EXP);
- if(state.SCEN)cfDeepMerge(SCEN,state.SCEN);
+ if(state.SCEN){var sc={};Object.keys(state.SCEN).forEach(function(k){if(k!=='hidden')sc[k]=state.SCEN[k];});cfDeepMerge(SCEN,sc);}
  if(CF_LOCAL_READING_STATE_12PQ&&CF_LOCAL_READING_STATE_12PQ.installed){CF_LOCAL_READING_STATE_12PQ.clientReceivedAt=Date.now();cfQueueLocalReadings12PQ();}
  try{
   if(document.getElementById('eqt').style.display!=='none')renderScreen();
   if(document.getElementById('qhd').style.display!=='none')qhdRender();
-  if(document.getElementById('acmtc').style.display!=='none')expRender();
+  if(document.getElementById('acmtc').style.display!=='none'&&!EXP_CONTROL_DRAG)expRender();
   if(document.getElementById('ctrl').style.display!=='none')ctRender();
-  renderNav();
+  if(typeof updateLiveBtn==='function')updateLiveBtn();if(typeof updateSpeedBtn==='function')updateSpeedBtn();renderNav();
  }catch(err){console.error('[Clearfork Sync] render after snapshot failed',err);}
 }
+/* Kept as a legacy helper for existing diagnostics only. Commands never use it. */
 function cfBuildSelector(el){
  if(el.id)return '#'+el.id;
  if(el.classList){
@@ -23172,77 +23371,241 @@ function cfBuildSelector(el){
  return el.tagName.toLowerCase()+parts.join('');
 }
 function cfPanelFor(el){var host=el.closest('#eqt, #qhd, #ctrl, #acmtc');return host?host.id:null;}
-var CF_MIRROR_EXCLUDE_ACT={trend:1,ilk:1,cvinfo:1}; /* 'popclose' deliberately REMOVED this session -- it was excluded from cross-window click-mirroring while every *opening* action (planthealth, shiftdash, etc.) WAS mirrored. That asymmetry meant: close a popup on one window, but the other window's state still thinks it's open -- and the next periodic full-state snapshot push (see cfSnapshot/cfApplySnapshot below) would then shove that stale "still open" popup state back onto the window where it was just closed, making it look like the popup "keeps popping back up". Mirroring the close the same way opens are mirrored keeps both windows' popup state consistent so a snapshot can't resurrect it. */
+var CF_MIRROR_EXCLUDE_ACT={trend:1,ilk:1,cvinfo:1};
+var CF_COMMAND_SPEC_12QF={
+ board:{mode:{l:'loop'},hsmode:{},sp:{l:'loop',d:'delta'},cv:{l:'loop',d:'delta'},cstep:{c:'compressor',d:'delta'},capsp:{c:'compressor',d:'delta'},crun:{c:'compressor'},flow:{d:'delta'},nglpumpmode:{},nglpumpspd:{d:'speedDelta'},rsp:{d:'delta'},runit:{c:'refrig'},rfan:{c:'fan'},hs1010mode:{m:'inletMode'},sendpig:{},tcv:{k:'tcv',d:'delta'}},
+ aux:{hosp:{d:'delta'},horun:{},h1711sp:{d:'delta'},bedcycle:{},hoswap:{},hopumprun:{c:'hotPump'},filterswap:{g:'filterGroup'},filterchanged:{f:'filter'},p56run:{c:'stabPump'},ac5055run:{},airrun:{c:'air'},pumprun:{c:'pump'},c1111run:{},redtag:{c:'redtag'},truckcall:{truck:'truck'},truckarrive:{truck:'truck'},truckstart:{truck:'truck'},truckstop:{truck:'truck'},truckcancel:{truck:'truck'},blowdown:{c:'compressor'},crecy:{c:'compressor'},lpstart:{c:'compressor'},lpstop:{c:'compressor'},lpunload:{c:'compressor'},lpload:{c:'compressor'}},
+ valve:{valve:{v:'valve'}},
+ qhd:{unit:{c:'refrig'},fan:{c:'fan'},sp:{value:'qhdSP'},step:{d:'delta'}},
+ table:{step:{l:'tableLoop',d:'delta'},mode:{l:'tableLoop'}},
+ expander:{local:{},remote:{},manual:{},auto:{},mode:{},localDemand:{value:'percent'},boardDemand:{value:'percent'},match:{},run:{},exSP:{value:'exSP'},jtSP:{value:'exSP'},jtMode:{},jtCV:{value:'percent'}},
+ alarm:{ack:{},reset:{},esd:{}},
+ clock:{live:{value:'bool'},speed:{value:'simSpeed'}}
+};
+var CF_COMMAND_LINK_12QF={version:1,session:null,clientId:null,peer:null,seq:0,lastSeq:0,cache:new Map(),snapshotSeq:0,lastSnapshotSeq:0,lastSnapshotAt:0,ready:false,pending:null,queue:[],last:null,executed:0,rejected:0,duplicates:0,localBlocked:0};
+function cfCommandToken12QF(){try{if(crypto.randomUUID)return crypto.randomUUID();}catch(e){}return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);}
+function cfCommandRecord12QF(o){return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(function(k){return !['__proto__','constructor','prototype'].includes(k);});}
+function cfCommandOwn12QF(o,k){return !!o&&typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);}
+function cfCommandParam12QF(type,v){
+ if(type==='delta')return v==='1'||v==='-1';if(type==='speedDelta')return v==='5'||v==='-5';
+ if(type==='percent')return typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
+ if(type==='qhdSP')return typeof v==='number'&&Number.isFinite(v)&&v>=8&&v<=28;
+ if(type==='exSP')return typeof v==='number'&&Number.isFinite(v)&&v>=225&&v<=350;
+ if(type==='bool')return typeof v==='boolean';if(type==='simSpeed')return [1,2,5,10].includes(v);
+ if(typeof v!=='string'||v.length>80||!/^[a-zA-Z0-9_]+$/.test(v))return false;
+ if(type==='loop')return cfCommandOwn12QF(PLANT.L,v);
+ if(type==='tableLoop')return cfCommandOwn12QF(PLANT.L,v)&&CTRL.meta.some(function(m){return m[0]===v;});
+ if(type==='compressor')return cfCommandOwn12QF(PLANT.cmp,v);
+ if(type==='refrig')return ['c1140','c1141','c1142'].includes(v)&&cfCommandOwn12QF(QHD.units,v);
+ if(type==='fan')return ['a1343a','a1343b','a1343c'].includes(v)&&cfCommandOwn12QF(QHD.fans,v);
+ if(type==='hotPump')return ['p7410','p7420'].includes(v);
+ if(type==='stabPump')return ['p5060','p5065'].includes(v);
+ if(type==='pump')return cfCommandOwn12QF(PLANT.pumpRun,v);
+ if(type==='air')return ['air9210','air9220'].includes(v);
+ if(type==='redtag')return cfCommandOwn12QF(PLANT.redtag,v)||cfCommandOwn12QF(PLANT.cmp,v)||cfCommandOwn12QF(PLANT.pumpRun,v)||['h7100','h1711','c1111','ac5055','p5060','p5065','c1140','c1141','c1142'].includes(v);
+ if(type==='filter')return cfCommandOwn12QF(FILTER_RULES,v);
+ if(type==='filterGroup')return cfCommandOwn12QF(PLANT.filterHealth,v)&&!!PLANT.filterHealth[v].service;
+ if(type==='valve')return cfCommandOwn12QF(PLANT.valves,v);
+ if(type==='truck')return v==='closedDrain'||v==='lubeOil';
+ if(type==='tcv')return v==='1221'||v==='1223';if(type==='inletMode')return v==='pressure'||v==='override';return false;
+}
+function cfValidateOperatorCommand12QF(c){
+ if(!cfCommandRecord12QF(c)||Object.keys(c).some(function(k){return !['group','action','args','expected','confirmed'].includes(k);}))return 'Invalid command envelope.';
+ if(!cfCommandOwn12QF(CF_COMMAND_SPEC_12QF,c.group)||!cfCommandOwn12QF(CF_COMMAND_SPEC_12QF[c.group],c.action))return 'This action is not a supported second-screen process command. Use the primary window.';
+ var spec=CF_COMMAND_SPEC_12QF[c.group][c.action];if(!cfCommandRecord12QF(c.args)||Object.keys(c.args).length!==Object.keys(spec).length)return 'Command target fields are incomplete or unexpected.';
+ for(var k of Object.keys(spec))if(!cfCommandOwn12QF(c.args,k)||!cfCommandParam12QF(spec[k],c.args[k]))return 'Invalid or unavailable command target: '+k+'.';
+ if(c.expected!==undefined&&!(typeof c.expected==='string'&&c.expected.length<=300))return 'Invalid state precondition.';
+ if(c.confirmed!==undefined&&typeof c.confirmed!=='boolean')return 'Invalid confirmation.';
+ if(((c.group==='alarm'&&c.action==='esd')||(c.group==='aux'&&c.action==='truckstart'))&&c.confirmed!==true)return 'Confirmation is required in the requesting window.';
+ return null;
+}
+function cfCommandExpected12QF(c){
+ var a=c.args||{},k=c.action;
+ if((c.group==='board'&&['mode','cv'].includes(k))||(c.group==='table'&&k==='mode'))return JSON.stringify(!!PLANT.L[a.l].man);
+ if(c.group==='board'&&k==='hsmode')return JSON.stringify(PLANT.mode);
+ if((c.group==='board'&&k==='crun')||(c.group==='aux'&&['lpstart','lpstop','blowdown'].includes(k)))return JSON.stringify(!!PLANT.cmp[a.c].run);
+ if((c.group==='board'&&k==='runit')||(c.group==='qhd'&&k==='unit'))return JSON.stringify(!!QHD.units[a.c]);
+ if((c.group==='board'&&k==='rfan')||(c.group==='qhd'&&k==='fan'))return JSON.stringify(!!QHD.fans[a.c]);
+ if(c.group==='valve')return JSON.stringify([PLANT.valves[a.v],PLANT.in[a.v+'State']||null]);
+ if(c.group==='aux'&&k==='redtag')return JSON.stringify(!!PLANT.redtag[a.c]);
+ if(c.group==='aux'&&['pumprun','hopumprun'].includes(k))return JSON.stringify(!!PLANT.pumpRun[a.c]);
+ if(c.group==='aux'&&k==='p56run')return JSON.stringify(!!PLANT.in[a.c+'run']);
+ if(c.group==='aux'&&k==='airrun')return JSON.stringify(!!PLANT.in[a.c+'run']);
+ if(c.group==='aux'&&k==='horun')return JSON.stringify(PLANT.in.heaterRun!==false);
+ if(c.group==='aux'&&k==='c1111run')return JSON.stringify(!!PLANT.in.c1111run);
+ if(c.group==='aux'&&k==='ac5055run')return JSON.stringify(!!PLANT.in.ac5055run);
+ if(c.group==='aux'&&k==='crecy')return JSON.stringify(!!PLANT.cmp[a.c].recy);
+ if(c.group==='aux'&&k==='hoswap')return JSON.stringify(PLANT.in.hotOilDuty||'p7410');
+ if(c.group==='aux'&&k==='filterswap')return JSON.stringify(PLANT.filterHealth[a.g].service);
+ if(c.group==='board'&&k==='nglpumpmode')return JSON.stringify(!!PLANT.v.nglPumpAuto);
+ if(c.group==='expander'&&k==='run')return JSON.stringify(!!EXP.run);
+ if(c.group==='expander'&&k==='mode')return JSON.stringify(!!PLANT.L.PIC1521DEX.man);
+ if(c.group==='expander'&&k==='jtMode')return JSON.stringify(!!PLANT.L.PIC1521DJT.man);
+ return undefined;
+}
+function cfCommandProjection12QF(){
+ var ls={},cs={},v={};Object.keys(PLANT.L).forEach(function(k){var x=PLANT.L[k];ls[k]=[x.sp,x.man,x.out];});
+ Object.keys(PLANT.cmp).forEach(function(k){var x=PLANT.cmp[k];cs[k]=[x.run,x.step,x.loadStep,x.remCapSP,x.sequenceState,x.sequenceTimer,x.recy];});
+ ['nglPumpAuto','nglPumpSpd','dehyPhase','dehyRegenBed','dehyPhaseStartSim','dehyOkToAdvance','refrigESD','refrigHighHighTrip'].forEach(function(k){v[k]=PLANT.v[k];});
+ return JSON.stringify({in:PLANT.in,loops:ls,compressors:cs,valves:PLANT.valves,pumps:PLANT.pumpRun,redtag:PLANT.redtag,filters:PLANT.filterHealth,trucks:PLANT.truckCalls,esd:PLANT.esd,esdCause:PLANT.esdCause,mode:PLANT.mode,v:v,q:{units:QHD.units,fans:QHD.fans,sp:QHD.capSP},ex:{run:EXP.run,remote:EXP.remote,local:EXP.localDemand,sp:EXP.igvSP,auto:EXP.auto},live:PLANT.simLive,speed:PLANT.simSpeed,acked:SCEN.acked});
+}
+function cfExecuteOperatorCommand12QF(c){
+ var error=cfValidateOperatorCommand12QF(c);if(IS_CLIENT||error)return {status:'rejected',message:error||'Only the primary may execute process commands.'};
+ var expect=cfCommandExpected12QF(c);if(expect!==undefined&&c.expected!==expect)return {status:'rejected',message:'The target state changed since your displayed snapshot. Review the refreshed state before another command.'};
+ if(c.group==='board'&&c.action==='cv'&&!PLANT.L[c.args.l].man)return {status:'blocked',message:'Output adjustment requires MANUAL for '+c.args.l+'. No mode was changed.'};
+ if(c.group==='valve'&&/^xv141[345][abcd]$/.test(c.args.v))return {status:'blocked',message:'This dehydration valve is sequence-owned; its diagram is read-only. Existing sequence permissives remain.'};
+ var before=cfCommandProjection12QF(),messages=[],oldAlarm=alarm,oldInfo=showValveInfo,ok,crash=false,ticket=null;
+ var t={getAttribute:function(k){return k==='data-act'?c.action:(k.indexOf('data-')===0&&cfCommandOwn12QF(c.args,k.slice(5))?c.args[k.slice(5)]:null);},_confirmed12QF:c.confirmed===true};
+ try{
+  if(SCEN.active&&CF_SCENARIO_DRILLS_12OT)ticket=CF_SCENARIO_DRILLS_12OT.beforeCommand('Second screen '+c.action,{action:c.action,loop:c.args.l||null,component:c.args.c||c.args.v||null,delta:c.args.d||null});
+  alarm=function(m){messages.push(String(m));return oldAlarm.apply(this,arguments);};
+  // Remote execution must not pop a tooltip on the primary's unrelated screen.
+  showValveInfo=function(){};
+  if(c.group==='board')cfBoardAction12QF(t);
+  else if(c.group==='aux')cfAuxBoardAction12QF(t);
+  else if(c.group==='valve')cfValveAction12QF(t);
+  else if(c.group==='table')ok=cfControlTableAction12QF(c.action,c.args.l,Number(c.args.d)||0);
+  else if(c.group==='qhd'){
+   if(c.action==='unit')ok=toggleRefrigUnit(c.args.c);
+   else if(c.action==='fan')QHD.fans[c.args.c]=!QHD.fans[c.args.c];
+   else qSetSP(c.action==='sp'?c.args.value:QHD.capSP+Number(c.args.d));qhdRender();
+  }else if(c.group==='expander')ok=expExecuteCommand(c.action,c.args.value,'SECOND SCREEN');
+  else if(c.group==='alarm'){if(c.action==='ack')cfAlarmAck12QF();else if(c.action==='reset')cfAlarmReset12QF();else cfAlarmESD12QF(true);}
+  else if(c.group==='clock'){if(c.action==='live')cfSetSimulationLive12OO(c.args.value);else cfSetSimulationSpeed12OO(c.args.value);updateLiveBtn();updateSpeedBtn();}
+ }catch(e){crash=true;console.error('[Clearfork command] Existing handler failed; request will not be replayed.');}
+ finally{alarm=oldAlarm;showValveInfo=oldInfo;if(ticket&&CF_SCENARIO_DRILLS_12OT)try{CF_SCENARIO_DRILLS_12OT.afterCommand(ticket);}catch(e){}}
+ if(crash)return {status:'error',message:'The primary handler reported an error. Outcome may be partial; inspect the primary. No automatic retry.'};
+ var changed=before!==cfCommandProjection12QF(),blocked=ok===false||messages.some(function(m){return /cannot |blocked|inhibited|not ready|not satisfied|not selected|not accepted|requires|reset required|already unloading|ignored/i.test(m);});
+ return {status:blocked?'blocked':changed?'applied':'no-change',message:(messages.length?messages[messages.length-1]:(blocked?(EXP.controlMessage||'Existing permissive rejected the command.'):changed?'Primary command state updated. Actual equipment response remains governed by the existing simulation.':'Primary processed the command; no command-state change (limit or already satisfied).')).slice(0,500)};
+}
+function cfSecondNotice12QF(status,message){
+ var S=CF_COMMAND_LINK_12QF;S.last={status:status,message:String(message),at:Date.now()};if(!IS_CLIENT)return;
+ var n=document.getElementById('cfSecondCommandStatus12QF');if(!n){n=document.createElement('div');n.id='cfSecondCommandStatus12QF';n.setAttribute('role','status');n.setAttribute('aria-live','polite');n.style.cssText='position:fixed;bottom:6px;left:6px;z-index:100001;max-width:min(620px,calc(100vw - 24px));padding:7px 10px;border:1px solid #537a91;border-radius:6px;background:#102432;color:#e5f3ff;font:12px/1.4 system-ui;pointer-events:none;box-shadow:0 2px 6px #0005';document.body.appendChild(n);}
+ n.dataset.state=status;n.textContent='2nd screen | '+message;n.style.borderColor=/rejected|blocked|error|unconfirmed|disconnected/.test(status)?'#d59063':'#537a91';
+}
+function cfPostPeer12QF(peer,data){
+ if(!peer||peer.closed)return false;try{peer.postMessage(data,location.origin==='null'?'*':location.origin);return true;}catch(e){return false;}
+}
+function cfPeerMessage12QF(ev){var peer=IS_CLIENT?window.opener:CF.child;return !!peer&&!peer.closed&&ev.source===peer&&ev.origin===location.origin;}
+function cfSecondHello12QF(){
+ if(!IS_CLIENT)return false;var S=CF_COMMAND_LINK_12QF;if(!S.clientId)S.clientId=cfCommandToken12QF();
+ return cfPostPeer12QF(window.opener,{kind:'cfHello12QF',build:CF_APPLICATION_BUILD_12OA,version:1,clientId:S.clientId});
+}
+function cfSecondSendNext12QF(){
+ var S=CF_COMMAND_LINK_12QF;if(!IS_CLIENT||!S.ready||S.pending||!S.queue.length)return;
+ var item=S.queue.shift();item.seq=++S.seq;S.pending=item;
+ if(!cfPostPeer12QF(window.opener,{kind:'cfOperatorCommand12QF',build:CF_APPLICATION_BUILD_12OA,version:1,session:S.session,clientId:S.clientId,seq:item.seq,command:item.command})){S.pending=null;S.ready=false;S.queue=[];cfSecondNotice12QF('disconnected','Primary window unavailable. Command was not sent.');return;}
+ cfSecondNotice12QF('pending','Command '+item.seq+' sent to primary: '+item.command.action+'. Awaiting acknowledgement.');
+ item.timer=setTimeout(function(){if(S.pending===item){S.queue=[];cfSecondNotice12QF('unconfirmed','Command '+item.seq+' is not confirmed. Inspect the primary; no automatic retry.');}},8000);
+}
+function cfSendOperatorCommand12QF(c){
+ if(!IS_CLIENT)return false;var S=CF_COMMAND_LINK_12QF;
+ if(!S.ready||!window.opener||window.opener.closed||Date.now()-S.lastSnapshotAt>6000){cfSecondNotice12QF('disconnected','Waiting for a current primary snapshot. Command not sent; this view never takes over the process.');cfSecondHello12QF();return false;}
+ var error=cfValidateOperatorCommand12QF(c);if(error){cfSecondNotice12QF('rejected',error);return false;}
+ if(S.queue.length>=24){cfSecondNotice12QF('rejected','Too many pending commands. Let the primary confirm them first.');return false;}
+ c=cfSafeClone(c);var exp=cfCommandExpected12QF(c);if(exp!==undefined)c.expected=exp;
+ S.queue.push({command:c});cfSecondSendNext12QF();return true;
+}
+function cfSecondCommandFromElement12QF(el,type){
+ var act=el.getAttribute('data-act'),id=el.id||'',args={},group=null;
+ if(type==='input'&&id==='qSlider')return {group:'qhd',action:'sp',args:{value:Number(el.value)}};
+ if(type!=='click')return null;
+ if(el.hasAttribute('data-sp'))return {group:'table',action:'step',args:{l:el.getAttribute('data-sp'),d:el.getAttribute('data-d')}};
+ if(el.hasAttribute('data-md'))return {group:'table',action:'mode',args:{l:el.getAttribute('data-md')}};
+ if(id==='qStart')return {group:'qhd',action:'unit',args:{c:QHD.curKey}};
+ if(/^u_c114[012]$/.test(id))return {group:'qhd',action:'unit',args:{c:id.slice(2)}};
+ if(/^f_a1343[abc]$/.test(id))return {group:'qhd',action:'fan',args:{c:id.slice(2)}};
+ if(id==='qUp'||id==='qDn')return {group:'qhd',action:'step',args:{d:id==='qUp'?'1':'-1'}};
+ if(el.closest('#eqt .ack'))return {group:'alarm',action:'ack',args:{}};
+ if(el.closest('#eqt .rst'))return {group:'alarm',action:'reset',args:{}};
+ if(el.closest('#eqt .esd'))return {group:'alarm',action:'esd',args:{}};
+ if(id==='liveToggleBtn')return {group:'clock',action:'live',args:{value:!PLANT.simLive}};
+ if(el.hasAttribute('data-speed'))return {group:'clock',action:'speed',args:{value:Number(el.getAttribute('data-speed'))}};
+ if(id==='cfSpeedBtn'){var speeds=[1,2,5,10];openSpeedPanel();return {group:'clock',action:'speed',args:{value:speeds[(speeds.indexOf(PLANT.simSpeed||1)+1)%4]}};}
+ for(var g of ['board','aux','valve'])if(cfCommandOwn12QF(CF_COMMAND_SPEC_12QF[g],act)){group=g;break;}
+ if(!group)return null;Object.keys(CF_COMMAND_SPEC_12QF[group][act]).forEach(function(k){args[k]=el.getAttribute('data-'+k);});return {group:group,action:act,args:args};
+}
 function cfMirrorHandler(e){
- if(CF.suppress)return;
- var el=e.target.closest('[data-act],[data-sp],[data-md],button[id],.ack,.rst,.esd');
- if(!el)return;
- if(!el.closest('#eqtscr,#qhd,#ctrl,#acmtc,.ehead'))return;
- var act=el.getAttribute&&el.getAttribute('data-act');
- var loop=el.getAttribute('data-l')||el.getAttribute('data-sp')||el.getAttribute('data-md');
- if(/^(igv|igvmode|igvlocal|igvremote|igvman|igvauto|igvmatch|exprun|erun)$/.test(act||'')||/^(aAuto|aCascade|aStart|aDn|aUp)$/.test(el.id||'')||/^(PIC1521DEX|PIC1521DJT)$/.test(loop||''))return;
- if(act&&CF_MIRROR_EXCLUDE_ACT[act])return;
- var panel=cfPanelFor(el); if(!panel)return;
- var sel=cfBuildSelector(el); if(!sel)return;
- var peer=IS_CLIENT?window.opener:CF.child;
- if(!peer||peer.closed)return;
- try{peer.postMessage({kind:'cfClick',panel:panel,selector:sel},'*');}catch(err){}
+ if(CF.suppress||!IS_CLIENT)return;
+ var el=e.target&&e.target.closest?e.target.closest('[data-act],[data-sp],[data-md],[data-sd-act],[data-ou-act],[data-speed],button[id],input[id],.ack,.rst,.esd'):null;if(!el)return;
+ var inside=el.closest('#eqt,#qhd,#ctrl,#acmtc,#livePanel,#speedPanel');if(!inside&&el.id!=='cfSpeedBtn')return;
+ var c=cfSecondCommandFromElement12QF(el,e.type),act=el.getAttribute('data-act')||'';
+ if(c){
+  e.preventDefault();e.stopImmediatePropagation();
+  if(c.group==='alarm'&&c.action==='esd'){if(!confirm('Activate SIMULATED facility EMERGENCY SHUTDOWN on the primary window? This trips the simulator only.'))return;c.confirmed=true;}
+  if(c.group==='aux'&&c.action==='truckstart'){if(!confirm('Start this SIMULATED tank transfer on the primary? This is not a real dispatch or field-lineup authorization. Existing valve commands will not be changed.'))return;c.confirmed=true;}
+  if(el.disabled||el.getAttribute('aria-disabled')==='true'){cfSecondNotice12QF('blocked','This control is disabled.');return;}
+  cfSendOperatorCommand12QF(c);return;
+ }
+ // The retained expander listeners already send explicit commands through expDispatch.
+ if(/^(igv|igvmode|igvlocal|igvremote|igvman|igvauto|igvmatch|exprun|erun)$/.test(act)||/^(aDn|aUp|aAuto|aCascade|aStart|aSlider)$/.test(el.id)||el.hasAttribute('data-exp-range'))return;
+ // Navigation and information remain local. Saved-record/scenario operations are
+ // not replayed via an ambiguous selector; their primary-window tools are unchanged.
+ var local=['trend','ilk','cvinfo','qhdview','gcpop','gcdata','hpop','cpop','epop','flarepop','truckpop','flyto3d','popclose','rodload','lpanel','shelp','lptab','flowpath','schide','scshow','schedcell','schedpickcancel','schedprev','schednext','schedtoday','schedadddays','schedbulktoggle','schedbulkcancel'];
+ var sid=el.getAttribute('data-sd-act'),oid=el.getAttribute('data-ou-act');
+ if((act&&!local.includes(act))||(sid&&!['browse','select','close','tab'].includes(sid))||oid||/^(sched|wp|shiftNote)/.test(el.id||'')){
+  e.preventDefault();e.stopImmediatePropagation();CF_COMMAND_LINK_12QF.localBlocked++;cfSecondNotice12QF('blocked','Use the primary window for this saved-record or scenario action. Nothing was sent or changed here.');
+ }
+}
+function cfReplayClick(){return false;} // Retired: arbitrary selectors never execute commands.
+function cfBroadcastSnapshot(){
+ var S=CF_COMMAND_LINK_12QF;if(IS_CLIENT||!CF.child||CF.child.closed||S.peer!==CF.child||!S.ready)return;
+ cfPostPeer12QF(CF.child,{kind:'cfSnapshot12QF',build:CF_APPLICATION_BUILD_12OA,version:1,session:S.session,clientId:S.clientId,seq:++S.snapshotSeq,state:cfSnapshot()});
+}
+function cfSecondReceive12QF(ev){
+ if(!cfPeerMessage12QF(ev)||!cfCommandRecord12QF(ev.data))return;var d=ev.data,S=CF_COMMAND_LINK_12QF;
+ if(d.version!==1||d.build!==CF_APPLICATION_BUILD_12OA)return;
+ if(!IS_CLIENT&&d.kind==='cfHello12QF'){
+  if(typeof d.clientId!=='string'||d.clientId.length>100||d.clientId.length<8)return;
+  if(S.peer!==CF.child||S.clientId!==d.clientId){S.session=cfCommandToken12QF();S.clientId=d.clientId;S.peer=CF.child;S.lastSeq=0;S.cache.clear();S.snapshotSeq=0;}
+  S.ready=true;cfPostPeer12QF(CF.child,{kind:'cfWelcome12QF',build:CF_APPLICATION_BUILD_12OA,version:1,session:S.session,clientId:S.clientId});cfBroadcastSnapshot();return;
+ }
+ if(IS_CLIENT&&d.kind==='cfWelcome12QF'){
+  if(d.clientId!==S.clientId||typeof d.session!=='string'||d.session.length>100||d.session.length<8)return;
+  var changed=S.session!==d.session,unconfirmed=changed&&!!S.pending;
+  if(changed){if(S.pending)clearTimeout(S.pending.timer);S.pending=null;S.queue=[];S.seq=0;S.lastSnapshotSeq=0;S.session=d.session;}
+  S.ready=true;
+  if(unconfirmed)cfSecondNotice12QF('unconfirmed','Primary connection changed before confirmation. Previous command outcome is unknown; it was not retried. Review the primary state.');
+  else if(!S.pending&&(!S.last||['connected','disconnected','ready'].includes(S.last.status)))cfSecondNotice12QF('connected','Connected to primary. Waiting for its current state.');
+  return;
+ }
+ if(!S.ready||d.session!==S.session||d.clientId!==S.clientId)return;
+ if(IS_CLIENT&&d.kind==='cfSnapshot12QF'){
+  if(!Number.isSafeInteger(d.seq)||d.seq<=S.lastSnapshotSeq||!cfCommandRecord12QF(d.state)||!cfCommandRecord12QF(d.state.PLANT))return;
+  S.lastSnapshotSeq=d.seq;S.lastSnapshotAt=Date.now();cfApplySnapshot(d.state);
+  if(!S.last||S.last.status==='connected'||S.last.status==='disconnected')cfSecondNotice12QF('ready','Primary state synchronized. Process commands require primary confirmation.');return;
+ }
+ if(!IS_CLIENT&&d.kind==='cfOperatorCommand12QF'){
+  if(!Number.isSafeInteger(d.seq)||d.seq<1||d.seq>Number.MAX_SAFE_INTEGER-1)return;
+  var signature;try{signature=JSON.stringify(d.command);if(signature.length>2048)return;}catch(e){return;}
+  var saved=S.cache.get(d.seq),result;
+  if(saved){S.duplicates++;result=saved.signature===signature?saved.result:{status:'rejected',message:'Command identifier reused with different content; not executed.'};}
+  else if(d.seq<=S.lastSeq){S.rejected++;result={status:'rejected',message:'Old command identifier; not executed again.'};}
+  else{S.lastSeq=d.seq;result=cfExecuteOperatorCommand12QF(d.command);S.executed+=!['rejected','error'].includes(result.status)?1:0;S.rejected+=['rejected','blocked','error'].includes(result.status)?1:0;S.cache.set(d.seq,{signature:signature,result:result});if(S.cache.size>128)S.cache.delete(S.cache.keys().next().value);}
+  cfPostPeer12QF(CF.child,{kind:'cfCommandAck12QF',build:CF_APPLICATION_BUILD_12OA,version:1,session:S.session,clientId:S.clientId,seq:d.seq,result:result});cfBroadcastSnapshot();return;
+ }
+ if(IS_CLIENT&&d.kind==='cfCommandAck12QF'){
+  var pending=S.pending;if(!pending||d.seq!==pending.seq||!cfCommandRecord12QF(d.result)||!['applied','blocked','rejected','no-change','error'].includes(d.result.status)||typeof d.result.message!=='string'||d.result.message.length>600)return;
+  clearTimeout(pending.timer);S.pending=null;cfSecondNotice12QF(d.result.status,'Command '+d.seq+' '+d.result.status+': '+d.result.message);cfSecondSendNext12QF();
+ }
 }
 document.addEventListener('click',cfMirrorHandler,true);
-function cfReplayClick(data){
- try{
-  var panelEl=document.getElementById(data.panel);
-  if(!panelEl||panelEl.style.display==='none')return; /* peer isn't on the same popup -- the periodic snapshot still keeps its data correct */
-  var target=document.querySelector(data.selector);
-  if(!target)return;
-  CF.suppress=true; target.click(); CF.suppress=false;
- }catch(err){CF.suppress=false;}
-}
-function cfBroadcastSnapshot(){
- if(IS_CLIENT||!CF.child||CF.child.closed)return;
- try{CF.child.postMessage({kind:'cfSnapshot',state:cfSnapshot()},'*');}catch(err){}
-}
-window.addEventListener('message',function(ev){
- if(!ev.data||typeof ev.data!=='object')return;
- if(ev.data.kind==='cfSnapshot'){
-  if(IS_CLIENT&&ev.source===window.opener)cfApplySnapshot(ev.data.state);
- } else if(ev.data.kind==='cfClick'){
-  var fromPeer=IS_CLIENT?(ev.source===window.opener):(ev.source===CF.child);
-  if(fromPeer)cfReplayClick(ev.data);
- }
-});
+document.addEventListener('input',cfMirrorHandler,true);
+document.addEventListener('change',cfMirrorHandler,true);
+window.addEventListener('message',cfSecondReceive12QF);
 (function(){
  var btn=document.getElementById('cfOpenSecond');
+ window.CFSecondScreen12QF={status:function(){var s=CF_COMMAND_LINK_12QF;return {build:CF_APPLICATION_BUILD_12OA,task:'CF-05',role:IS_CLIENT?'secondary':'primary',ready:s.ready,snapshotAgeMs:s.lastSnapshotAt?Date.now()-s.lastSnapshotAt:null,pending:s.pending?s.pending.seq:null,queued:s.queue.length,executed:s.executed,rejected:s.rejected,duplicates:s.duplicates,last:s.last,scope:'Simulator command transport only; not field telemetry or cross-device control.'};}};
  if(IS_CLIENT){
-  if(btn)btn.style.display='none';
-  var banner=document.createElement('div');
-  banner.id='cfClientBanner';
-  banner.style.cssText='position:fixed;top:8px;left:10px;z-index:55;background:#0d1116;border:1px solid #2a7a7a;border-radius:8px;padding:5px 10px;font-family:Consolas,monospace;font-size:11px;color:#9af0f0;box-shadow:0 2px 8px rgba(0,0,0,0.4);';
-  banner.textContent='\uD83D\uDD17 2nd-screen view \u2014 synced to primary window';
-  document.body.appendChild(banner);
-  document.title='[2nd Screen] '+document.title;
-  /* this window never computes physics -- it only mirrors clicks and renders
-     whatever the host broadcasts, so it can never drift or fight with the host */
-  PLANT.tick=function(){};
-  PLANT.tickWeather=function(){};
-  qhdTick=function(){qhdRender();};
-  expTick=function(){expRender();};
-  setInterval(function(){
-   if((!window.opener||window.opener.closed)&&!document.getElementById('cfLostLink')){
-    var w=document.createElement('div');
-    w.id='cfLostLink';
-    w.style.cssText='position:fixed;top:40px;left:10px;z-index:56;background:#3a1c1c;border:1px solid #9c3a3a;border-radius:8px;padding:6px 10px;font-family:Consolas,monospace;font-size:11px;color:#ffbfbf;max-width:260px;';
-    w.textContent='Primary window closed \u2014 this view is frozen. Reopen the simulator normally (not via this window) to resume.';
-    document.body.appendChild(w);
-   }
+  if(btn)btn.style.display='none';document.title='[2nd Screen] '+document.title;
+  PLANT.tick=function(){};PLANT.tickWeather=function(){};qhdTick=function(){qhdRender();};expTick=function(){expRender();};
+  cfSecondNotice12QF('connected','Connecting to primary. No independent process clock.');setTimeout(cfSecondHello12QF,0);
+  setInterval(function(){var S=CF_COMMAND_LINK_12QF;
+   if(!window.opener||window.opener.closed){S.ready=false;S.queue=[];cfSecondNotice12QF('disconnected','Primary window closed. View frozen; no command retry or automatic takeover.');return;}
+   if(!S.ready||Date.now()-S.lastSnapshotAt>6000)cfSecondHello12QF();
   },2000);
- } else if(btn){
-  btn.addEventListener('click',function(){
-   if(CF.child&&!CF.child.closed){CF.child.focus();return;}
-   var url=location.href.replace(/[?#].*$/,'')+'?cfClient=1';
-   var w=window.open(url,'clearfork_secondary','width=1400,height=900');
-   if(w)CF.child=w;
-  });
+ }else if(btn){
+  btn.addEventListener('click',function(){if(CF.child&&!CF.child.closed){CF.child.focus();return;}var url=location.href.replace(/[?#].*$/,'')+'?cfClient=1';var w=window.open(url,'clearfork_secondary','width=1400,height=900');if(w){CF.child=w;CF_COMMAND_LINK_12QF.ready=false;}else if(typeof alarm==='function')alarm('Second-screen window was blocked by the browser. Allow this site popup; no command was sent.');});
   setInterval(cfBroadcastSnapshot,1000);
  }
 })();
@@ -40401,7 +40764,7 @@ function cfOpsUpdate12OU(){
 function cfOpsHealth12OU(){var c=cfOpsConditions12OU(),rows=c.rows.filter(function(r){return r.cat!=='Scenario'&&r.sev!=='INFO';}),weights={CRITICAL:20,HIGH:8,NORMAL:2,INFO:0},score=Math.max(0,100-rows.reduce(function(a,r){return a+weights[r.sev];},0)),critical=rows.some(function(r){return r.sev==='CRITICAL';}),high=rows.some(function(r){return r.sev==='HIGH';});return {score:score,label:critical?'CRITICAL CONDITIONS':high?'ATTENTION REQUIRED':c.unknown.length?'DATA LIMITED':rows.length?'MONITOR':'NO ACTIVE FLAGS',color:critical?'#f28d86':high?'#f4c76c':'#79d9c1',concerns:rows.length?rows.map(function(r){return [r.sev,r.title+' - '+r.msg];}):[['NONE','No active concern from the available monitored channels; not a safety certification.']],recs:rows.length?rows.slice(0,6).map(function(r){return r.msg;}):['Review current controls, trends and evidence; missing readings are not zero.'],rows:c.rows,unknown:c.unknown,critical:critical,high:high};}
 function cfOpsNotifications12OU(){var c=cfOpsUpdate12OU(),S=cfOps12OU(),now=PLANT.simSeconds||0;return c.rows.filter(function(r){var e=S.episodes[r.id];if(now-e.firstSim<r.delay)return false;if(r.sev==='CRITICAL')return true;return !PLANT.notifDismissed[r.id]&&!(PLANT.notifSnoozeUntil[r.id]>now);}).map(function(r){return Object.assign({},r,{ack:S.episodes[r.id].ack,firstSim:S.episodes[r.id].firstSim});}).sort(function(a,b){return ({CRITICAL:4,HIGH:3,NORMAL:2,INFO:1}[b.sev]-{CRITICAL:4,HIGH:3,NORMAL:2,INFO:1}[a.sev]);});}
 function cfOpsButton12OU(act,label,value,cls){return '<button type="button" data-ou-act="'+act+'"'+(value==null?'':' data-ou-value="'+cfOpsEscape12OU(value)+'"')+' class="ou-btn '+(cls||'')+'">'+cfOpsEscape12OU(label)+'</button>';}
-function cfOpsMetrics12OU(){var P=PLANT,V=P.v,L=P.L;return [['FIT-1045A / inlet',P.in.flow,'MMSCFD','flow','inlcomp'],['FIT-8210A / residue export',V.resRate,'MMSCFD','resrate','outlet'],['PDT-1221 / gas-gas-reflux',V.pdt1221,'PSID','pdt1221','gasgas'],['PDT-1223A / reboilers',V.pdt1223a,'PSID','pdt1223a','reb'],['TCV-1223 / actual travel',P.in.tcv1223,'%','tcv1223travel','reb'],['Bottom / side feed',V.tcv1223Flow,'MMSCFD',null,'reb'],['NGL sales / FIT-8000A',V.fit8000a,'GPM','fit8000a','outlet'],['V-1422 level',L.LIC1422&&L.LIC1422.pv,'%','lic1422_pv','prodpump'],['NGL C2 / model indicator',V.c2ngl,'mol%','c2ngl','demeth'],['Demeth pressure',L.PIC1521&&L.PIC1521.pv,'PSIG','pt1521d','demeth'],['Trim temperature',L.TIC1225&&L.TIC1225.pv,'F','tic1225_pv','reb'],['Instrument air',V.pit9241a,'PSIG','pit9241a','util'],['Inlet pressure / PIC-1010',L.PIC1010&&L.PIC1010.pv,'PSIG','pic1010_pv','plinlet'],['Residue suction / PIC-6050B',L.PIC6050B&&L.PIC6050B.pv,'PSIG','pic6050b_pv','rescomp'],['Fuel header / PIC-1460',L.PIC1460&&L.PIC1460.pv,'PSIG','pic1460_pv','fuelgas'],['EX-1121 speed',EXP.rpm,'RPM',null,'expander'],['Ambient model temperature',P.weather&&P.weather.ambientTemp,'F',null,'util']];}
+function cfOpsMetrics12OU(){var P=PLANT,V=P.v,L=P.L;return [['FIT-1045A / inlet',P.in.flow,'MMSCFD','flow','inlcomp'],['FIT-8210A / residue export',V.resRate,'MMSCFD','resrate','outlet'],['PDT-1221 / gas-gas-reflux',V.pdt1221,'PSID','pdt1221','gasgas'],['PDT-1223A / reboilers',V.pdt1223a,'PSID','pdt1223a','reb'],['TCV-1223 / actual travel',P.in.tcv1223,'%','tcv1223travel','reb'],['Bottom / side feed',V.tcv1223Flow,'MMSCFD',null,'reb'],['NGL sales / FIT-8000A',V.fit8000a,'GPM','fit8000a','outlet'],['V-1422 level',L.LIC1422&&L.LIC1422.pv,'%','lic1422_pv','prodpump'],['NGL C2 / model indicator',V.c2ngl,'LV%','c2ngl','demeth'],['Demeth pressure',L.PIC1521&&L.PIC1521.pv,'PSIG','pt1521d','demeth'],['Trim temperature',L.TIC1225&&L.TIC1225.pv,'F','tic1225_pv','reb'],['Instrument air',V.pit9241a,'PSIG','pit9241a','util'],['Inlet pressure / PIC-1010',L.PIC1010&&L.PIC1010.pv,'PSIG','pic1010_pv','plinlet'],['Residue suction / PIC-6050B',L.PIC6050B&&L.PIC6050B.pv,'PSIG','pic6050b_pv','rescomp'],['Fuel header / PIC-1460',L.PIC1460&&L.PIC1460.pv,'PSIG','pic1460_pv','fuelgas'],['EX-1121 speed',EXP.rpm,'RPM',null,'expander'],['Ambient model temperature',P.weather&&P.weather.ambientTemp,'F',null,'util']];}
 function cfOpsSpark12OU(key){var a=typeof TREND_LOG==='undefined'?null:TREND_LOG[key];if(!a||a.length<2)return '<small>Awaiting recorded samples</small>';a=a.slice(-60);var v=a.filter(function(x){return cfOpsNumber12OU(x)!==null;});if(v.length<2)return '<small>Trend has insufficient valid samples</small>';var min=Math.min.apply(null,v),max=Math.max.apply(null,v),span=Math.max(max-min,key==='pdt1221'||key==='pdt1223a'?10:20),mid=(max+min)/2,paths=[],part=[];a.forEach(function(n,i){if(cfOpsNumber12OU(n)===null){if(part.length)paths.push(part.join(' '));part=[];}else part.push((3+i*154/(a.length-1)).toFixed(1)+','+(35-(n-(mid-span/2))*30/span).toFixed(1));});if(part.length)paths.push(part.join(' '));return '<svg viewBox="0 0 160 40" class="ou-spark" aria-label="Recent recorded samples; not a field trend">'+paths.map(function(p){return '<polyline points="'+p+'" fill="none" stroke="currentColor" stroke-width="1.7"/>';}).join('')+'</svg>';}
 function cfOpsMetricHTML12OU(m){return '<article class="ou-metric"><span>'+cfOpsEscape12OU(m[0])+'</span><strong>'+cfOpsFmt12OU(m[1])+' <small>'+m[2]+'</small></strong>'+(m[3]?cfOpsSpark12OU(m[3]):'<small>Shared simulator state / no new instrument</small>')+cfOpsButton12OU('board','Board',m[4],'ou-link')+(m[3]?cfOpsButton12OU('trend','Trend',m[3],'ou-link'):'')+'</article>';}
 function cfOpsConcernHTML12OU(r,notif){var ep=cfOps12OU().episodes[r.id];return '<article class="ou-concern ou-'+r.sev.toLowerCase()+'"><div class="ou-concern-top"><span class="ou-badge">'+r.sev+' / '+cfOpsEscape12OU(r.cat)+'</span>'+(ep?'<small>Since sim '+ep.firstSim.toFixed(0)+' s'+(ep.ack?' / acknowledged':'')+'</small>':'')+'</div><h3>'+cfOpsEscape12OU(r.title)+'</h3><p>'+cfOpsEscape12OU(r.msg)+'</p><div class="ou-actions">'+(r.board?cfOpsButton12OU('board','Open controls',r.board):'')+(r.key?cfOpsButton12OU('trend','Open trend',r.key):'')+(notif?cfOpsButton12OU('ack','Acknowledge',r.id)+(r.sev==='CRITICAL'?'<small>Active protection stays visible</small>':cfOpsButton12OU('snooze','Snooze 5 sim min',r.id)+cfOpsButton12OU('dismiss','Hide this occurrence',r.id)):'')+'</div></article>';}
@@ -42688,6 +43051,41 @@ Object.assign(CF_RYAN_INDEX_MANIFEST_12JT,{build:CF_APPLICATION_BUILD_12OA,basel
 Object.assign(CF_RYAN_INDEX_MANIFEST_12JT.summary,{latestUpdate:'12QE',referenceNotes:Object.keys(INFO).length,sourceDefinitions:cfSourceDefinitions12HO().length,sourceDefinitionCount:cfSourceDefinitions12HO().length});
 window.CF_CURRENT_RELEASE_12JT=Object.freeze(Object.assign({},window.CF_CURRENT_RELEASE_12JT,{frontend:CF_APPLICATION_BUILD_12OA,backend:RYAN_BUILD_ID,signature:RYAN_EXPECTED_SIGNATURE,utilityInventoryRevision:'12QE'}));window.CF_CURRENT_RELEASE_12LJ=window.CF_CURRENT_RELEASE_12JT;
 document.title=CF_APPLICATION_BUILD_12OA+' | Clear Fork - Drain and utility inventory repair';
+if(typeof LIB_STATIC_SEARCH_CACHE!=='undefined')LIB_STATIC_SEARCH_CACHE=null;
+if(window.CFRyanIndexSync12JT)window.CFRyanIndexSync12JT.refresh();
+
+
+/* CF-01 current calculator reference; original note retained as historical data. */
+var CF_SOURCE_12QF={"build":"12QF","baseline":"12QE","date":"2026-12-16","id":"c2_calculator_basis_cf01","task":"CF-01 / CF-02 / CF-03 / CF-04","title":"C2 Calculator: units, validated input, stable editing and time-aligned history","notebookKey":"c2_advisor_v19","sourceClass":"EXISTING_PRODUCTION_CODE_AND_RETAINED_GC_SOURCE_REVIEW","status":"BATCH1_PREPARED_NOT_DEPLOYED","ownerKeys":[],"sourcePointers":["clearfork-main.js / PLANT.tick / V.c2ngl and V.c2MaterialRecoveryPct","clearfork-main.js / CLEAR_FORK_GC_ACTIVE.nglLV and gcC2SampleLV","OPERATOR_CALIBRATION_20260818.gc / inletMolePct and nglLiquidVolPct","referenceNotes.c2_advisor_v19 / retained spreadsheet method"],"newEntries":[{"id":"cf01.bases","title":"Feed, product and recovery are different quantities","text":"Feed and residue gas composition use mole percent. Existing PLANT.v.c2ngl is modeled NGL liquid-volume percent (LV%); gcC2SampleLV returns its delayed analyzer-style sample on that same basis. Overall C2 material recovery is the fraction of feed ethane recovered and remains a separate percentage. No mole-to-LV conversion or field calibration is inferred."},{"id":"cf01.balance","title":"Retained feed balance","text":"Feed-equivalent C2 bbl/d at 100% recovery = inlet MMSCFD x 1000 x entered feed mol%-number x entered factor (gal per thousand standard cubic feet per mol%-point) / 42. Apply the entered recovery fraction for recovered C2. The user factor carries its standard-gas/liquid-volume assumptions; arithmetic does not verify them. Manual inputs and valid feed-balance formulas remain; CF-02 validates inputs and rejects unavailable or infeasible results."},{"id":"cf01.bpd","title":"Conditional product-side BPD","text":"C2 BPD = liquid GPM x (product C2 LV% / 100) x (1440 / 42). The time/barrel conversion is exact; the estimate requires compatible liquid volume bases for the same stream. The calculator combines the existing modeled FIT-8000A net-sales flow and modeled product composition without a new temperature/pressure compensation, blend or transport-delay solver. It is not a certified custody calculation."},{"id":"cf01.target","title":"Target comparison is not a forecast","text":"Requested product targets remain 0.10 through 20.00 LV%. The lookup holds captured sales GPM constant. Target BPD and its difference are what-if comparisons, not attainable-yield forecasts or recovery percentages. Target bounds are calculator-entry bounds, not approved field operating limits."},{"id":"cf01.noinverse","title":"No exact temperature prescription","text":"The obsolete fixed 0.06 slope, exact TIC-1225 answer, fixed IGV/JT increment claims and implied automatic pump-speed response to composition are removed from current calculator advice. The current coupled process and original controllers are unchanged. No setpoint, valve, pump or mode is commanded by the calculator."},{"id":"cf01.history","title":"Historical comparisons stay qualified","text":"Existing numeric trend values and minute-bucket timestamps are not rewritten. CF-04 adds same-session actual-observation provenance for the three existing C2/TIC-1225/PIC-1521 histories and uses chronological time matching, not array-position pairing. Displayed historical PVs are observations, never temperature recommendations or confidence scores. Older samples lacking verified observation/session metadata remain retained but excluded from this comparison."},{"id":"cf02.readings","title":"Zero is not missing","text":"Genuine numeric zero inlet flow, sales flow, product LV%, temperatures, pressure and positions are preserved where valid for their own signal. Missing, nonfinite, malformed or out-of-range captured values show unavailable, never a default or a stale reading. Snapshot fields remain separate from editable assumptions. Refresh updates the captured context and flow input, not the manual feed composition, factor, recovery or targets."},{"id":"cf02.validation","title":"Feasible feed-balance inputs","text":"Feed flow and target C2 BPD must be nonnegative finite decimals; feed mole percent and recovery inputs range from 0 to 100. The liquid-content factor must be positive. A requested BPD exceeding feed ethane at 100% recovery is rejected, not clamped. No negative rejected ethane or nonfinite result is displayed. A negative incremental difference remains valid when the target is lower than the entered current recovery."},{"id":"cf02.zerofeed","title":"Zero feed denominator","text":"With zero inlet flow or zero feed ethane, valid recovered and rejected volumes are zero. A positive recovered-BPD target is unavailable. Calculated recovery/rejection percentages are not applicable to a zero feed-ethane denominator. A separately captured nonzero product export can still represent inventory withdrawal; this calculator does not force sales flow to zero or command a valve."},{"id":"cf02.product","title":"Product comparison availability","text":"The 0.10-20.00 LV% target and fixed-flow BPD table remain. Missing/invalid product composition or liquid flow makes dependent results unavailable. Genuine zero sales flow with a valid composition yields zero product BPD. Both calculation paths reject unsupported numeric overflow/underflow. Inactive target-mode entries are retained when switching modes. No history, plant equation or protective setting changes."},{"id":"cf03.editing","title":"Uninterrupted calculator input","text":"The calculator mounts its editable inputs and target selector once. Keystrokes, paste, deletion and native number-input editing update result-only regions without replacing the input, resetting its caret or stealing focus. Temporary blank/incomplete/invalid entries stay editable and are not replaced with defaults; dependent results retain CF-02 unavailable/validation behavior. Target modes keep independent mounted inputs and disable the inactive field. Decimal/trailing-zero text is retained across mode changes, redraws and closing/reopening within the current page session. Explicit Refresh still replaces the inlet-flow assumption with the captured simulator flow, including zero or unavailable, while preserving other entered assumptions. Mobile decimal-keyboard hints and composition-aware handlers do not add a process timer, saved-data writes or a plant command. Actual device-keyboard behavior and native full-page acceptance remain separate checks."},{"id":"cf04.history","title":"Same-session time-aligned observations","text":"Join existing c2ngl (modeled product LV%), tic1225_pv (deg F) and pic1521_pv (psig) history using actual observation timestamps from the authoritative simulation clock and its session. The maximum spread across all three samples is 1000 ms (one production step), within the retained 72-hour simulation window; at least two one-use aligned triples are required. No interpolation, forward-fill, inferred historical dates or guessed session assignment. Missing, invalid, stale, future, different-session, duplicate-time and mismatched provenance records are excluded and counted. Clock rollback segments remain separate. A live-refreshed minute bucket keeps its original graph timestamp, but additional metadata records when its current value was actually observed. Closest product-C2 distance is shown in LV percentage points with source times, PVs, paired sample count, matched range and age. Equal-distance matches prefer the newer C2 observation. Outside-range targets are explicitly flagged without extrapolation. Same-time association is not a confidence score, operating recommendation, proof of causation or evidence of comparable mode/flow; analyzer and transport delay are not corrected. The collector uses the existing recorder, adds no timer, performs no storage writes, and does not retune the plant."}],"qualification":"Read-only simulator calculation/presentation correction. Not a new plant measurement, EOS, operating instruction, alarm change or calibration.","pending":["Native whole-page and published-site acceptance"],"policy":["Preserve 12QE cumulative process, geometry, controls, protections, identities, histories, Schedule and all training.","Preserve original spreadsheet attribution and prior note wording as history, not current technical advice.","No saved-data migration, deletion, secret change or deployment."],"historyBeforeCF02":{"task":"CF-01","status":"WORKING_BATCH_1_OF_5_NOT_RELEASED","newEntries":[{"id":"cf01.bases","title":"Feed, product and recovery are different quantities","text":"Feed and residue gas composition use mole percent. Existing PLANT.v.c2ngl is modeled NGL liquid-volume percent (LV%); gcC2SampleLV returns its delayed analyzer-style sample on that same basis. Overall C2 material recovery is the fraction of feed ethane recovered and remains a separate percentage. No mole-to-LV conversion or field calibration is inferred."},{"id":"cf01.balance","title":"Retained feed balance","text":"Feed-equivalent C2 bbl/d at 100% recovery = inlet MMSCFD x 1000 x entered feed mol%-number x entered factor (gal per thousand standard cubic feet per mol%-point) / 42. Apply the entered recovery fraction for recovered C2. The user factor carries its standard-gas/liquid-volume assumptions; arithmetic does not verify them. Manual inputs and the original mass-balance algorithm remain."},{"id":"cf01.bpd","title":"Conditional product-side BPD","text":"C2 BPD = liquid GPM x (product C2 LV% / 100) x (1440 / 42). The time/barrel conversion is exact; the estimate requires compatible liquid volume bases for the same stream. The calculator combines the existing modeled FIT-8000A net-sales flow and modeled product composition without a new temperature/pressure compensation, blend or transport-delay solver. It is not a certified custody calculation."},{"id":"cf01.target","title":"Target comparison is not a forecast","text":"Requested product targets remain 0.10 through 20.00 LV%. The lookup holds captured sales GPM constant. Target BPD and its difference are what-if comparisons, not attainable-yield forecasts or recovery percentages. Target bounds are calculator-entry bounds, not approved field operating limits."},{"id":"cf01.noinverse","title":"No exact temperature prescription","text":"The obsolete fixed 0.06 slope, exact TIC-1225 answer, fixed IGV/JT increment claims and implied automatic pump-speed response to composition are removed from current calculator advice. The current coupled process and original controllers are unchanged. No setpoint, valve, pump or mode is commanded by the calculator."},{"id":"cf01.history","title":"Historical comparisons stay qualified","text":"Existing trend values and timestamps are not rewritten. Only a single-channel C2 LV% range is shown for context. Joint temperature/pressure matches and confidence scores are withheld until the separate CF-04 time-alignment repair. CF-02 input validation, CF-03 input focus and CF-04 timestamp joining are not marked completed by this change."}],"pending":["CF-02 general zero/missing/invalid feed-balance handling","CF-03 stable editing without input replacement","CF-04 session/time-aligned history comparison","Native whole-page and published-site acceptance"]},"implementedTasks":["CF-01","CF-02","CF-03","CF-04"],"historyBeforeCF03":{"task":"CF-01 / CF-02","status":"WORKING_BATCH_2_OF_5_NOT_RELEASED","newEntries":[{"id":"cf01.bases","title":"Feed, product and recovery are different quantities","text":"Feed and residue gas composition use mole percent. Existing PLANT.v.c2ngl is modeled NGL liquid-volume percent (LV%); gcC2SampleLV returns its delayed analyzer-style sample on that same basis. Overall C2 material recovery is the fraction of feed ethane recovered and remains a separate percentage. No mole-to-LV conversion or field calibration is inferred."},{"id":"cf01.balance","title":"Retained feed balance","text":"Feed-equivalent C2 bbl/d at 100% recovery = inlet MMSCFD x 1000 x entered feed mol%-number x entered factor (gal per thousand standard cubic feet per mol%-point) / 42. Apply the entered recovery fraction for recovered C2. The user factor carries its standard-gas/liquid-volume assumptions; arithmetic does not verify them. Manual inputs and valid feed-balance formulas remain; CF-02 validates inputs and rejects unavailable or infeasible results."},{"id":"cf01.bpd","title":"Conditional product-side BPD","text":"C2 BPD = liquid GPM x (product C2 LV% / 100) x (1440 / 42). The time/barrel conversion is exact; the estimate requires compatible liquid volume bases for the same stream. The calculator combines the existing modeled FIT-8000A net-sales flow and modeled product composition without a new temperature/pressure compensation, blend or transport-delay solver. It is not a certified custody calculation."},{"id":"cf01.target","title":"Target comparison is not a forecast","text":"Requested product targets remain 0.10 through 20.00 LV%. The lookup holds captured sales GPM constant. Target BPD and its difference are what-if comparisons, not attainable-yield forecasts or recovery percentages. Target bounds are calculator-entry bounds, not approved field operating limits."},{"id":"cf01.noinverse","title":"No exact temperature prescription","text":"The obsolete fixed 0.06 slope, exact TIC-1225 answer, fixed IGV/JT increment claims and implied automatic pump-speed response to composition are removed from current calculator advice. The current coupled process and original controllers are unchanged. No setpoint, valve, pump or mode is commanded by the calculator."},{"id":"cf01.history","title":"Historical comparisons stay qualified","text":"Existing trend values and timestamps are not rewritten. Only a single-channel C2 LV% range is shown for context. Joint temperature/pressure matches and confidence scores are withheld until the separate CF-04 time-alignment repair. CF-02 input validation is now staged; CF-03 input focus and CF-04 timestamp joining remain open."},{"id":"cf02.readings","title":"Zero is not missing","text":"Genuine numeric zero inlet flow, sales flow, product LV%, temperatures, pressure and positions are preserved where valid for their own signal. Missing, nonfinite, malformed or out-of-range captured values show unavailable, never a default or a stale reading. Snapshot fields remain separate from editable assumptions. Refresh updates the captured context and flow input, not the manual feed composition, factor, recovery or targets."},{"id":"cf02.validation","title":"Feasible feed-balance inputs","text":"Feed flow and target C2 BPD must be nonnegative finite decimals; feed mole percent and recovery inputs range from 0 to 100. The liquid-content factor must be positive. A requested BPD exceeding feed ethane at 100% recovery is rejected, not clamped. No negative rejected ethane or nonfinite result is displayed. A negative incremental difference remains valid when the target is lower than the entered current recovery."},{"id":"cf02.zerofeed","title":"Zero feed denominator","text":"With zero inlet flow or zero feed ethane, valid recovered and rejected volumes are zero. A positive recovered-BPD target is unavailable. Calculated recovery/rejection percentages are not applicable to a zero feed-ethane denominator. A separately captured nonzero product export can still represent inventory withdrawal; this calculator does not force sales flow to zero or command a valve."},{"id":"cf02.product","title":"Product comparison availability","text":"The 0.10-20.00 LV% target and fixed-flow BPD table remain. Missing/invalid product composition or liquid flow makes dependent results unavailable. Genuine zero sales flow with a valid composition yields zero product BPD. Both calculation paths reject unsupported numeric overflow/underflow. Inactive target-mode entries are retained when switching modes. No history, plant equation or protective setting changes."}],"pending":["CF-03 stable editing without input replacement","CF-04 session/time-aligned history comparison","Native whole-page and published-site acceptance"]},"historyBeforeCF04":{"task":"CF-01 / CF-02 / CF-03","status":"WORKING_BATCH_3_OF_5_NOT_RELEASED","newEntries":[{"id":"cf01.bases","title":"Feed, product and recovery are different quantities","text":"Feed and residue gas composition use mole percent. Existing PLANT.v.c2ngl is modeled NGL liquid-volume percent (LV%); gcC2SampleLV returns its delayed analyzer-style sample on that same basis. Overall C2 material recovery is the fraction of feed ethane recovered and remains a separate percentage. No mole-to-LV conversion or field calibration is inferred."},{"id":"cf01.balance","title":"Retained feed balance","text":"Feed-equivalent C2 bbl/d at 100% recovery = inlet MMSCFD x 1000 x entered feed mol%-number x entered factor (gal per thousand standard cubic feet per mol%-point) / 42. Apply the entered recovery fraction for recovered C2. The user factor carries its standard-gas/liquid-volume assumptions; arithmetic does not verify them. Manual inputs and valid feed-balance formulas remain; CF-02 validates inputs and rejects unavailable or infeasible results."},{"id":"cf01.bpd","title":"Conditional product-side BPD","text":"C2 BPD = liquid GPM x (product C2 LV% / 100) x (1440 / 42). The time/barrel conversion is exact; the estimate requires compatible liquid volume bases for the same stream. The calculator combines the existing modeled FIT-8000A net-sales flow and modeled product composition without a new temperature/pressure compensation, blend or transport-delay solver. It is not a certified custody calculation."},{"id":"cf01.target","title":"Target comparison is not a forecast","text":"Requested product targets remain 0.10 through 20.00 LV%. The lookup holds captured sales GPM constant. Target BPD and its difference are what-if comparisons, not attainable-yield forecasts or recovery percentages. Target bounds are calculator-entry bounds, not approved field operating limits."},{"id":"cf01.noinverse","title":"No exact temperature prescription","text":"The obsolete fixed 0.06 slope, exact TIC-1225 answer, fixed IGV/JT increment claims and implied automatic pump-speed response to composition are removed from current calculator advice. The current coupled process and original controllers are unchanged. No setpoint, valve, pump or mode is commanded by the calculator."},{"id":"cf01.history","title":"Historical comparisons stay qualified","text":"Existing trend values and timestamps are not rewritten. Only a single-channel C2 LV% range is shown for context. Joint temperature/pressure matches and confidence scores are withheld until the separate CF-04 time-alignment repair. CF-02 input validation and CF-03 stable input editing are staged. CF-04 timestamp joining remains open."},{"id":"cf02.readings","title":"Zero is not missing","text":"Genuine numeric zero inlet flow, sales flow, product LV%, temperatures, pressure and positions are preserved where valid for their own signal. Missing, nonfinite, malformed or out-of-range captured values show unavailable, never a default or a stale reading. Snapshot fields remain separate from editable assumptions. Refresh updates the captured context and flow input, not the manual feed composition, factor, recovery or targets."},{"id":"cf02.validation","title":"Feasible feed-balance inputs","text":"Feed flow and target C2 BPD must be nonnegative finite decimals; feed mole percent and recovery inputs range from 0 to 100. The liquid-content factor must be positive. A requested BPD exceeding feed ethane at 100% recovery is rejected, not clamped. No negative rejected ethane or nonfinite result is displayed. A negative incremental difference remains valid when the target is lower than the entered current recovery."},{"id":"cf02.zerofeed","title":"Zero feed denominator","text":"With zero inlet flow or zero feed ethane, valid recovered and rejected volumes are zero. A positive recovered-BPD target is unavailable. Calculated recovery/rejection percentages are not applicable to a zero feed-ethane denominator. A separately captured nonzero product export can still represent inventory withdrawal; this calculator does not force sales flow to zero or command a valve."},{"id":"cf02.product","title":"Product comparison availability","text":"The 0.10-20.00 LV% target and fixed-flow BPD table remain. Missing/invalid product composition or liquid flow makes dependent results unavailable. Genuine zero sales flow with a valid composition yields zero product BPD. Both calculation paths reject unsupported numeric overflow/underflow. Inactive target-mode entries are retained when switching modes. No history, plant equation or protective setting changes."},{"id":"cf03.editing","title":"Uninterrupted calculator input","text":"The calculator mounts its editable inputs and target selector once. Keystrokes, paste, deletion and native number-input editing update result-only regions without replacing the input, resetting its caret or stealing focus. Temporary blank/incomplete/invalid entries stay editable and are not replaced with defaults; dependent results retain CF-02 unavailable/validation behavior. Target modes keep independent mounted inputs and disable the inactive field. Decimal/trailing-zero text is retained across mode changes, redraws and closing/reopening within the current page session. Explicit Refresh still replaces the inlet-flow assumption with the captured simulator flow, including zero or unavailable, while preserving other entered assumptions. Mobile decimal-keyboard hints and composition-aware handlers do not add a process timer, saved-data writes or a plant command. Actual device-keyboard behavior and native full-page acceptance remain separate checks."}],"pending":["CF-04 session/time-aligned history comparison","Native whole-page and published-site acceptance"]}};
+function cfRegisterC2Review12QF(H){
+ var S=CF_SOURCE_12QF,N=H.info||H.referenceNotes||{},note=N[S.notebookKey];
+ if(!note)throw new Error('CF-01 expected retained c2_advisor_v19 note; no replacement Library invented.');
+ if(!note.historyBefore12QF)note.historyBefore12QF={t:note.t,d:(note.d||[]).slice()};
+ note.t=S.title;
+ note.d=['CURRENT CF-01 + CF-02 + CF-03 + CF-04: this note supersedes the old calculator unit and fixed-slope advice. The retained Demeth_Cryo_C2_Advisor_v19_C2_BPD_Lookup.xlsx attribution remains; its historical wording is stored under historyBefore12QF.']
+  .concat(S.newEntries.map(function(x){return x.title+': '+x.text;}))
+  .concat([S.qualification,'Historical spreadsheet settings are source settings, not newly verified field limits. No old manually entered history is deleted or converted.']);
+ note.sourceReview12QF={definition:'CF_SOURCE_12QF',task:S.task,scope:S.sourceClass};
+ if(H.referenceReviewFlags){var old=H.referenceReviewFlags[S.notebookKey]||{};H.referenceReviewFlags[S.notebookKey]=Object.assign({},old,{calculatorBasisRevision:'CF-04',currentSource:'CF_SOURCE_12QF',historicalWordings:'historyBefore12QF; not current calculator advice'});}
+ if(H.sourceDefinitions&&!H.sourceDefinitions.some(function(d){return d.name==='CF_SOURCE_12QF';}))H.sourceDefinitions.push({name:'CF_SOURCE_12QF',value:S});
+ return note;
+}
+
+var CF_SECOND_SCREEN_SOURCE_12QF={"build":"12QF","baseline":"12QE","date":"2026-12-16","task":"CF-05","id":"secondary_screen_command_routing_cf05_12qf","notebookKey":"second_screen_commands12qf","title":"Second-screen simulator controls / primary execution and command status","sourceClass":"SOFTWARE_IMPLEMENTATION_REVIEW_NOT_FIELD_CONTROL_LOGIC","policy":["The actual cumulative CF04 application is the baseline. Same primary process clock and original equipment-command handlers; no field device is controlled.","Exact simulator targets and command identifiers replace DOM-selector replay. New tab receives state; it does not run independent process equations or optimistically change machinery.","Alarm, trip, start/stop, manual/auto, ESD and valve permissives remain the existing simulator rules. Confirmation of a transport command is not permission for field operation.","Saved-record and scenario modifications remain primary-window work pending their dedicated routing tasks. Schedule identity repair CF06 and comprehensive message-hardening/recovery CF34 are not declared complete."],"newEntries":[{"id":"cf05.primary","title":"One primary executes supported commands","text":"The second-screen window sends an allowed action, exact loop/equipment/valve identity and any value to its current primary. Existing primary handlers execute without requiring their control board or popup to be visible. The primary can remain on 3D, another board or training. Each window keeps its own navigation and selected equipment; no remote window is forced to follow a popup."},{"id":"cf05.results","title":"Command acknowledgements and duplicate suppression","text":"A visible second-screen status identifies pending, applied, blocked, rejected, no-change, error or unconfirmed outcomes. One queued request is in flight at a time. A bounded primary session cache and monotonic identifiers prevent repeat application of duplicate requests. Toggle-state checks reject changed-state commands rather than reversing an unexpected state. Existing handler messages explain applicable blocks."},{"id":"cf05.failure","title":"No automatic retry or authority takeover","text":"An unanswered request is marked unconfirmed after eight seconds; its unsent queue is discarded and the request is not automatically retried. The primary may already have applied it: inspect the primary before another command. A disconnected or closed primary does not make the second screen authoritative. A new peer/session discards pending work with an unknown-outcome warning where required."},{"id":"cf05.scope","title":"Supported simulator controls and remaining boundaries","text":"Supported targets include existing controller setpoints/modes/outputs, compressor loading and guarded run controls, pumps/heaters/fans, permitted valve commands, filter/service actions, Quantum pressure controls, explicit expander commands, alarm acknowledgement/reset/confirmed simulated ESD, and existing simulator live/speed controls. Saved Schedule edits and unsupported saved-record/scenario mutations are blocked on the second screen with primary-window instructions, not guessed or redirected; those primary features are unchanged."},{"id":"cf05.connection","title":"Peer and origin contract","text":"The transport checks the exact peer window, matching build, supported protocol, current session and target/argument schema. Hosted pages post to their exact origin. Local opaque-origin pages retain the existing offline compatibility path with exact window/session checks; this is not a claim that an opaque origin authenticates a website. No passwords, source documents or private Schedule archives are added to command envelopes."}],"qualification":"Software-only behavior. Scoped dual-window production-function tests are separate from full native WebGL, deployed Netlify, authentication, hardware phone and long-run acceptance. No new process thresholds, plate facts, field interlocks or measured telemetry.","pending":["CF06 exact employee/date Schedule commands; use primary for saved-record mutations.","CF34 full connection/reconnection/security review remains separate.","CF17 full original-page/native and published-device acceptance."]};
+function cfRegisterSecondScreenReview12QF(H){
+ var S=CF_SECOND_SCREEN_SOURCE_12QF,N=H.info||H.referenceNotes||{};
+ N[S.notebookKey]={t:S.title,d:S.newEntries.map(function(e){return e.title+': '+e.text;}).concat([S.qualification]),sourceReview12QF:{definition:'CF_SECOND_SCREEN_SOURCE_12QF',task:'CF-05',scope:S.sourceClass}};
+ if(H.sourceDefinitions&&!H.sourceDefinitions.some(function(d){return d.name==='CF_SECOND_SCREEN_SOURCE_12QF';}))H.sourceDefinitions.push({name:'CF_SECOND_SCREEN_SOURCE_12QF',value:S});
+ return N[S.notebookKey];
+}
+cfRegisterSecondScreenReview12QF({info:INFO});
+var cfSecondLibraryCategory12QF=libEnsureCategory('Operations, ESD & Troubleshooting');if(!LIB_CATS[cfSecondLibraryCategory12QF][1].includes(CF_SECOND_SCREEN_SOURCE_12QF.notebookKey))LIB_CATS[cfSecondLibraryCategory12QF][1].push(CF_SECOND_SCREEN_SOURCE_12QF.notebookKey);
+cfRegisterC2Review12QF({info:INFO,referenceReviewFlags:typeof CF_REFERENCE_REVIEW_FLAGS_12JT!=='undefined'?CF_REFERENCE_REVIEW_FLAGS_12JT:null});
+var cfSourcesBefore12QF=cfSourceDefinitions12HO;cfSourceDefinitions12HO=function(){var a=cfSourcesBefore12QF.apply(this,arguments);if(!a.some(function(d){return d.name==='CF_SOURCE_12QF';}))a.push({name:'CF_SOURCE_12QF',value:CF_SOURCE_12QF});if(!a.some(function(d){return d.name==='CF_SECOND_SCREEN_SOURCE_12QF';}))a.push({name:'CF_SECOND_SCREEN_SOURCE_12QF',value:CF_SECOND_SCREEN_SOURCE_12QF});return a;};
+Object.assign(CF_RYAN_INDEX_MANIFEST_12JT,{build:CF_APPLICATION_BUILD_12OA,baseline:'12QE',c2CalculatorRevision:'CF-04',batchStatus:'5/5 prepared, not deployed',secondScreenCommandRevision:'CF-05'});
+Object.assign(CF_RYAN_INDEX_MANIFEST_12JT.summary,{latestUpdate:'12QF',referenceNotes:Object.keys(INFO).length,sourceDefinitions:cfSourceDefinitions12HO().length,sourceDefinitionCount:cfSourceDefinitions12HO().length});
+window.CF_CURRENT_RELEASE_12JT=Object.freeze(Object.assign({},window.CF_CURRENT_RELEASE_12JT,{frontend:CF_APPLICATION_BUILD_12OA,backend:RYAN_BUILD_ID,signature:RYAN_EXPECTED_SIGNATURE,c2CalculatorRevision:'CF-04',batchStatus:'5/5 prepared, not deployed',secondScreenCommandRevision:'CF-05'}));window.CF_CURRENT_RELEASE_12LJ=window.CF_CURRENT_RELEASE_12JT;
+document.title=(IS_CLIENT?'[2nd Screen] ':'')+CF_APPLICATION_BUILD_12OA+' | Clear Fork - Batch 1';
 if(typeof LIB_STATIC_SEARCH_CACHE!=='undefined')LIB_STATIC_SEARCH_CACHE=null;
 if(window.CFRyanIndexSync12JT)window.CFRyanIndexSync12JT.refresh();
 
