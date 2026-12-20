@@ -136,11 +136,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 8485040,
+      "bytes": 8540342,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "93e1120b7b9d4b84fbbd8142c6b60417a0b4645ac626fcf57ca01a464e87efad"
+      "sha256": "a7922aec548f7d6750808cf6d50ae59f85fe22d1d4d4656bbc412b028c60bfd3"
     },
     {
       "bytes": 13333,
@@ -283,11 +283,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 342369,
+      "bytes": 342463,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "bffa83288fdf568649891322b8e341b2d29ad9b5581a30e18f90540255121122"
+      "sha256": "715c833243af613c92bc0472c49f9477a7f5edaf89798d006d606ab4dec8055c"
     },
     {
       "bytes": 24301,
@@ -379,8 +379,23 @@
     "CF-37 native/full-page read-only flow and level navigation acceptance",
     "CF-38 native scenario debrief/assessment and long-run sampling acceptance",
     "CF-39 native full-page quiz assembly and complete study journeys",
-    "CF-40 native evidence-checklist reload/crash and real concurrent-tab behavior"
+    "CF-40 native evidence-checklist reload/crash and real concurrent-tab behavior",
+    "Schedule R4 actual-origin first install, native reload/quotas/crash and real paired-window acceptance"
   ],
+  "privateScheduleUpdate": {
+    "baseline": "12QW plus Filing R1, Search/Labels R2, Schedule R3",
+    "dateCount": 1826,
+    "datedEntries": 25564,
+    "distribution": "PRIVATE_ONLY_CONTAINS_EMPLOYEE_SCHEDULE",
+    "dutyRows": 14,
+    "end": "2031-12-31",
+    "installation": "Once, on successful primary Schedule read. Previous in-range manual shifts are archived; later edits remain authoritative.",
+    "revision": "12QW-SCHEDULE-R4",
+    "separateImportRequired": false,
+    "sourceSHA256": "52de0db0cda50c8d9c4e806943d40e35142014427dbf45af1c6de9144f56e761",
+    "start": "2027-01-01",
+    "storage": "Existing browser-local Schedule database; no automatic cloud sync."
+  },
   "release": "12QW",
   "schema": "clearfork-release-manifest",
   "schemaVersion": 1,
