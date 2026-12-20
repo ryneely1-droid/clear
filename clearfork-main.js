@@ -479,10 +479,10 @@ function cfHmiClearLabels12PU(root,screen){
     if(candidates.some(function(r){return !r.hidden&&/%/.test(r.text);}))labels.forEach(function(r){if(!r.hidden&&/^\d+(?:\.\d+)?%\s*Open$/i.test(r.text)&&Math.abs(r.b.x+r.b.w/2-cx)<10&&Math.abs(r.b.y-cy)<40){r.hidden=true;removed.push(r.text);}});
    });
    var fixed=darkRects.slice(),segments=[];
-   svg.querySelectorAll("[data-hmi-equipment12pw]").forEach(function(e){fixed.push(box(e));});
+   svg.querySelectorAll("[data-hmi-equipment12pw],[data-hmi-caption-r2]").forEach(function(e){fixed.push(box(e));});
    panels.forEach(function(e){Array.from(e.querySelectorAll('rect')).forEach(function(r){fixed.push(box(r));});Array.from(e.querySelectorAll('text')).filter(function(t){return !t.hasAttribute('data-hmi-tag-label12pu')&&t.getAttribute('visibility')!=='hidden'&&!t.closest('[display="none"]');}).forEach(function(t){fixed.push(box(t));});});
    function seg(x,y,xx,yy){segments.push({x:x,y:y,xx:xx,yy:yy,minx:Math.min(x,xx),maxx:Math.max(x,xx),miny:Math.min(y,yy),maxy:Math.max(y,yy)});}
-   Array.from(svg.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect')).filter(function(e){return !e.closest('defs,[data-hmi-faceplate12pu],[data-hmi-label-box12pu]')&&!e.hasAttribute('data-hmi-finish12ov');}).forEach(function(e){
+   Array.from(svg.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect')).filter(function(e){return !e.closest('defs,[data-hmi-faceplate12pu],[data-hmi-label-box12pu],[data-hmi-caption-r2]')&&!e.hasAttribute('data-hmi-finish12ov');}).forEach(function(e){
     var b;try{b=box(e);}catch(_){return;}var kind=e.localName,fill=e.getAttribute('fill')||'',stroke=e.getAttribute('stroke')||'';
     if(kind==='rect'&&b.w>vb.width*.95&&b.h>vb.height*.9)return;
     if(e.closest('[data-act="valve"],[data-act="cvinfo"],[data-act="ilk"]')){if(kind!=='line')fixed.push(b);return;}
@@ -44103,7 +44103,7 @@ function cfLibrarySearchCF12(question){
    out.entries.push({key:k,title:libTag(k),score:0,ownerKeys:[],reason:learned[k]?'Browser-learned record; review its source':'Archived AI answer; not a verified source',preview:null,privateRecord:true});seen.add(k);
   });
  }
- CF_LIBRARY_LAST_SEARCH_CF12=out;return out;
+ out=cfRankLibraryMatchesR2(question,out);CF_LIBRARY_LAST_SEARCH_CF12=out;return out;
 }
 function cfReferenceLibraryPaneCF12(pane){
  var root=document.getElementById('library');if(!root||!root.classList.contains('cf-library-filing-12lq'))return;
@@ -44112,6 +44112,7 @@ function cfReferenceLibraryPaneCF12(pane){
 function cfLibraryRenderSearchCF12(question){
  var host=document.getElementById('libList');if(!host)return;
  var q=String(question||'').trim(),s=CF_LIBRARY_UI_CF13;
+ var newQueryR2=s.query!==q;if(newQueryR2&&!s.restoring&&!CF_SEARCH_DISPLAY_R2.explicitSelection){libSel.key=null;var detailR2=document.getElementById('libDetail');if(detailR2)detailR2.textContent='Search changed. Select a matching equipment record or process explanation from the results.';}
  if(s.query!==q){if(!s.restoring){s.kind='all';s.status='all';}s.query=q;}
  var filter='CF13|'+q+'|'+s.kind+'|'+s.status;
  if(LIB_LIST_FILTER!==filter){cfReferenceLibraryPaneCF12('list');CF_REFERENCE_DETAIL_MODE_CF12=null;LIB_LIST_FILTER=filter;LIB_LIST_LIMIT=100;var stale=document.querySelector('#libDetail [data-cf12-answer]');if(stale)stale.remove();}
@@ -44122,7 +44123,7 @@ function cfLibraryRenderSearchCF12(question){
   if(s.kind==='sources'&&(r.privateRecord||(r.resultType!=='reference'&&rec&&rec.kind!=='reference')))return false;
   return s.status==='all'||(review&&cfAuditStateMatchesCF13(review.state,s.status));
  }),total=rows.length;rows=rows.slice(0,LIB_LIST_LIMIT);
- var help=ambiguous?'Choose the exact owner below. Filters never choose an ambiguous owner for you.':found.teachingIntentCF17?'Process explanations first; installed equipment records stay separate.':found.identity.exactOwners.length?'Exact equipment and same-owner references first. Select a row to inspect source-linked fields.':'Ranked retained references. Matching text is not confirmation of a plant fact.';
+ var help=ambiguous?'Choose the exact owner below. Filters never choose an ambiguous owner for you.':found.navigationRankingR2?'Best equipment and process matches first; incidental mentions follow.':found.teachingIntentCF17?'Process explanations first; installed equipment records stay separate.':found.identity.exactOwners.length?'Exact equipment and same-owner references first. Select a row to inspect source-linked fields.':'Ranked retained references. Matching text is not confirmation of a plant fact.';
  var suggestions=found.identity.exactOwners.length||ambiguous?[]:cfReferenceRouterCF12().suggestLibrary(q);
  host.innerHTML='<div class="cf-ref-search-head" role="status"><b>'+rows.length+' of '+total+' matches</b><div>'+ryanEscape(help)+'</div>'+(total!==allRows.length?'<small>'+allRows.length+' before result filters. Clear filters to see other matches.</small>':'')+'</div>'+
   (s.kind==='sources'||s.kind==='collection'||s.status!=='all'?'':(found.teachingIntentCF17?cfProcessQuickPreviewCF17(q,found):cfReferenceQuickHtmlCF13(q,found)))+(found.teachingIntentCF17?'':cfQuickQuestionsHtmlCF13(found))+
@@ -44226,7 +44227,7 @@ function cfInstallReferenceLibraryCF12(){
  libRenderDetail=function(){var result=oldDetail.apply(this,arguments);cfLibraryAnswerDetailCF12();return result;};
  var input=document.getElementById('libSearch');if(input){
   input.placeholder='Search a tag or ask: What is LCV-1410 travel?';input.setAttribute('aria-label','Search retained Library facts by equipment tag or question');
-  input.addEventListener('keydown',function(e){if(e.key!=='Enter'||cfDeviceListIsActive()||libSel.cat==='pdf')return;e.preventDefault();e.stopImmediatePropagation();clearTimeout(LIB_SEARCH_TIMER);var q=input.value.trim();if(!q)return;CF_REFERENCE_DETAIL_MODE_CF12=null;libSel.cat=null;libRenderCats();cfLibraryRenderSearchCF12(q);var found=CF_LIBRARY_LAST_SEARCH_CF12;if(found.identity.requiresOwnerSelection)return;var owners=found.identity.exactOwners;if(found.teachingIntentCF17&&found.entries[0]&&found.entries[0].teaching){libSel.key=found.entries[0].key;libRenderDetail();}else if(owners.length===1){libSel.key=owners[0];libRenderDetail();}else if(found.entries.length===1||(found.entries[0]&&found.entries[0].teaching)){libSel.key=found.entries[0].key;libRenderDetail();}},true);
+  input.addEventListener('keydown',function(e){if(e.key!=='Enter'||cfDeviceListIsActive()||libSel.cat==='pdf')return;e.preventDefault();e.stopImmediatePropagation();clearTimeout(LIB_SEARCH_TIMER);var q=input.value.trim();if(!q)return;CF_REFERENCE_DETAIL_MODE_CF12=null;libSel.cat=null;libRenderCats();cfLibraryRenderSearchCF12(q);var found=CF_LIBRARY_LAST_SEARCH_CF12;if(found.identity.requiresOwnerSelection)return;var owners=found.identity.exactOwners;if(found.teachingIntentCF17&&found.entries[0]&&found.entries[0].teaching){libSel.key=found.entries[0].key;libRenderDetail();}else if(found.navigationRankingR2&&found.entries[0]){libSel.key=found.entries[0].key;libRenderDetail();}else if(owners.length===1){libSel.key=owners[0];libRenderDetail();}else if(found.entries.length===1||(found.entries[0]&&(found.entries[0].teaching||found.navigationRankingR2))){libSel.key=found.entries[0].key;libRenderDetail();}},true);
   if(!document.getElementById('cfLibraryAskLocalCF12')){var b=document.createElement('button');b.id='cfLibraryAskLocalCF12';b.type='button';b.textContent='Find answer locally';b.title='Read retained source excerpts. No paid AI request or equipment action.';b.onclick=function(){var q=input.value.trim();if(!q){input.focus();return;}openAskRyan();var question=document.getElementById('askRyanQ');if(question){question.value=q;doAskRyanSearch();}};input.parentNode.insertBefore(b,input.nextSibling);}
  }
  if(!document.getElementById('cfReferenceSearchStyleCF12')){var style=document.createElement('style');style.id='cfReferenceSearchStyleCF12';style.textContent='.cf-ref-search-head{padding:10px 12px;color:#afc5d5;font:12px/1.55 system-ui;overflow-wrap:anywhere}.cf-ref-search-row{display:block;width:100%;text-align:left;padding:10px 12px;background:#11212d;border:0;border-bottom:1px solid #304656;border-radius:0;white-space:normal}.cf-ref-search-row.act{background:#1e3b49}.cf-ref-search-row strong,.cf-ref-search-row span,.cf-ref-search-row small{display:block;overflow-wrap:anywhere}.cf-ref-search-row span{color:#8ed8ce;font-size:11px;margin:3px 0}.cf-ref-search-row small{font-size:11px;color:#afc5d5}.cf-ref-owner{font:10px/1.5 monospace;color:#aac6da;overflow-wrap:anywhere;margin-top:6px}.cf-ref-answer{margin-bottom:18px;padding:12px;border:1px solid #4c8e98;background:#10232d;border-radius:8px;min-width:0}.cf-ref-answer-head{color:#e2f5fa;font:14px/1.6 system-ui}.cf-ref-answer-head small{color:#a6bdcc}.cf-ref-evidence{padding:10px 12px;margin:9px 0;background:#132b36;border:1px solid #35515c;border-radius:6px;overflow-wrap:anywhere}.cf-ref-evidence h4{margin:0 0 8px;color:#c5edee;font-size:13px}.cf-ref-evidence details{font:11px/1.5 system-ui;margin:8px 0}.cf-ref-evidence pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 monospace}.cf-ref-fields{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:10px;color:#f1f8fa;font:13px/1.6 system-ui;margin:5px 0}.cf-ref-provenance{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,3fr);gap:6px 12px;margin:8px 0}.cf-ref-provenance dt{color:#aac6da}.cf-ref-provenance dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.cf-ref-qualifications p{margin:5px 0;color:#c6d9e5}.cf-ref-fields dt{font-weight:600}.cf-ref-fields dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.cf-ref-warning{color:#f3dca9;font:12px/1.5 system-ui}.cf-ref-choice{display:block;text-align:left;white-space:normal;width:100%;margin:5px 0}.cf-ref-excerpt{white-space:pre-wrap;color:#d7e5ec;font:13px/1.65 system-ui}#cfLibraryAskLocalCF12{font-size:11px;min-height:32px;padding:5px 8px;flex:0 0 auto}.cf-ref-evidence button{font-size:11px;padding:6px 9px;min-height:32px;white-space:normal}@media(max-width:550px){.cf-ref-provenance{grid-template-columns:1fr;gap:3px}.cf-ref-fields{grid-template-columns:1fr;gap:4px}.cf-ref-answer{padding:8px}.cf-ref-evidence{padding:8px}}';document.head.appendChild(style);}
@@ -45369,9 +45370,10 @@ function cfPrepareHmiCF26(root,screen){
    svg.querySelectorAll('text').forEach(function(t){if(t.closest('defs,[data-act],[data-hmi-faceplate12pu]'))return;
     var x=Number(t.getAttribute('x')),y=Number(t.getAttribute('y'));
     if(s.textPoints.some(function(p){return x===p[0]&&y===p[1];})){
-     t.setAttribute('data-hmi-text-cf26',s.path);t.style.paintOrder='stroke fill';t.style.stroke='#102433';t.style.strokeWidth='2px';t.style.strokeLinejoin='round';t.style.pointerEvents='none';
+     t.setAttribute('data-hmi-text-cf26',s.path);t.style.pointerEvents='none';
     }
    });
+   cfPrepareVesselCaptionsR2(svg,s);cfProtectSurgeNoteR2(svg,s);
   });
  });
 }
@@ -45614,7 +45616,7 @@ function cfInstallSearchCF31(){
  var state={query:null,include:'',exclude:'',category:'',last:null,error:null},refiner=cfReferenceModuleCF28.createLibraryRefinerCF31(),oldSearch=cfLibrarySearchCF12,oldRender=cfLibraryRenderSearchCF12,timer=null;
  function clear(){state.include='';state.exclude='';state.category='';state.error=null;}
  function context(){return {token:libStaticSearchIndex(),notes:INFO,records:CF3D_DEVICE_RECORDS,categories:LIB_CATS,privateText:function(k){return libIsLearnedKey(k)?libLearnedSearchText(k):libStaticSearchIndex()[k]||'';}};}
- cfLibrarySearchCF12=function(q){var raw=oldSearch.apply(this,arguments);if(state.query!==String(q)){clear();state.query=String(q);state.resetFields=true;}try{var narrowed=refiner.refine(raw,{include:state.include,exclude:state.exclude,category:state.category,processOnly:CF_LIBRARY_UI_CF13.kind==='process'},context());state.last=narrowed;state.error=null;return Object.assign({},raw,{entries:narrowed.entries,narrowingCF31:{before:raw.entries.length,after:narrowed.entries.length,bypassedForAmbiguity:narrowed.bypassedForAmbiguity}});}catch(e){state.error=e.message;state.last=null;return raw;}};
+ cfLibrarySearchCF12=function(q){var raw=oldSearch.apply(this,arguments);if(state.query!==String(q)){clear();state.query=String(q);state.resetFields=true;}try{var narrowed=refiner.refine(raw,{include:state.include,exclude:state.exclude,category:state.category,processOnly:CF_LIBRARY_UI_CF13.kind==='process'},context());state.last=narrowed;state.error=null;var resultR2=Object.assign({},raw,{entries:narrowed.entries,narrowingCF31:{before:raw.entries.length,after:narrowed.entries.length,bypassedForAmbiguity:narrowed.bypassedForAmbiguity}});CF_LIBRARY_LAST_SEARCH_CF12=resultR2;return resultR2;}catch(e){state.error=e.message;state.last=null;return raw;}};
  function repaint(){var input=document.getElementById('libSearch');if(!input)return;LIB_LIST_LIMIT=100;cfLibraryRenderSearchCF12(input.value);}
  function ui(){var tools=document.getElementById('cfLibraryToolsCF13');if(!tools)return;var kind=tools.querySelector('.cf-library-tool-row');if(kind&&!tools.querySelector('[data-cf31-process]')){var b=document.createElement('button');b.type='button';b.dataset.cf31Process='';b.textContent='Process explanations';b.onclick=function(){var input=document.getElementById('libSearch');if(!input.value.trim())input.value='process';CF_LIBRARY_UI_CF13.query=input.value;CF_LIBRARY_UI_CF13.kind='process';repaint();};kind.appendChild(b);}
   var section=tools.querySelector('[data-cf31-refine]');if(!section){section=document.createElement('div');section.dataset.cf31Refine='';section.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:9px 0';function field(label,kind,key){var l=document.createElement('label');l.style.cssText='display:flex;flex-direction:column;align-items:stretch;color:inherit';l.appendChild(document.createTextNode(label));var n=document.createElement(kind);n.dataset.cf31Filter=key;n.setAttribute('aria-label',label);n.style.cssText='min-width:0;width:100%;box-sizing:border-box;min-height:36px;background:#0a131e;color:#e4f0f6;border:1px solid #456270;border-radius:5px;padding:7px;font:inherit';if(kind==='input'){n.type='search';n.placeholder=key==='include'?'All words or "exact phrase"':'Any word or "exact phrase"';n.maxLength=240;n.addEventListener('input',function(){state[key]=n.value;clearTimeout(timer);timer=setTimeout(function(){timer=null;if(n.isConnected)repaint();},160);});}else n.onchange=function(){state[key]=n.value;repaint();};l.appendChild(n);section.appendChild(l);}
@@ -46466,6 +46468,154 @@ function cfInstallLearnedFilingR1(){
  return window.CFLearnedFilingR1;
 }
 cfInstallLearnedFilingR1();
+
+/* 12QW SEARCH/DISPLAY R2. Read-only Library navigation; no source ownership,
+ * answer, process, stored-record or shared evidence-engine changes. */
+var CF_SEARCH_DISPLAY_R2={revision:'12QW-SEARCH-DISPLAY-R2',index:null,explicitSelection:false};
+function cfNavigationWordsR2(value){
+ return String(value==null?'':value).normalize('NFKC').toLowerCase()
+  .replace(/\b(?:turbo[- ]?expander|turboexpander)\b/g,'expander')
+  .replace(/\b(?:refridge|refrig)\b/g,'refrigeration')
+  .replace(/\b(?:mol|mole)\s+sieve\b/g,'molecular sieve')
+  .replace(/\b(?:cold|vortex)\s+sep\b/g,function(s){return s.replace(/sep$/,'separator');})
+  .replace(/\bstab\b/g,'stabilizer').replace(/\bdemeth\b/g,'demethanizer')
+  .replace(/\bhmo\b/g,'hot oil').replace(/\bregen\b/g,'regeneration')
+  .replace(/\bcomp\b/g,'compressor').replace(/\brecip\b/g,'reciprocating')
+  .replace(/\bboost\b/g,'booster').replace(/\beconomiser\b/g,'economizer')
+  .replace(/\b(?:reboilers|compressors|pumps|filters|separators|valves|coolers|heaters|bottles|beds|actuators|positioners|receivers|chillers|scrubbers|catchers)\b/g,function(s){return s.slice(0,-1);})
+  .replace(/[^a-z0-9+]+/g,' ').trim().replace(/\s+/g,' ');
+}
+function cfNavigationGroupsR2(){
+ // Vocabulary points to EXISTING records only. It is not added to tag ownership.
+ return [
+  ['expander',['c1121'],['proc_expander_principles_cf17']],
+  ['expander oil',['lube'],['proc_expanderseals','proc_expander_sealtable']],
+  ['expander lube oil',['lube'],['proc_expanderseals','proc_expander_sealtable']],
+  ['booster compressor',['c1121'],['proc_expander_principles_cf17']],
+  ['cold separator',['v1421'],['proc_vessel_duties_cf18','proc_separation_cf17']],
+  ['surge tank',['v1422'],['proc_vessel_duties_cf18','proc_tank_capacity_cf20']],
+  ['ngl surge tank',['v1422'],['proc_vessel_duties_cf18','proc_tank_capacity_cf20']],
+  ['vortex separator',['v1040'],['proc_separation_cf17']],
+  ['inlet separator',['v1410','v1040'],['proc_inlet_liquid_protection_cf22','proc_separation_cf17']],
+  ['stabilizer',['stab'],['proc_tower_principles_cf17','proc_inventory_cf17']],
+  ['stabilizer reboiler',['e5040'],['ps_reflux_reboiler','ps_reboiler_types_12kh']],
+  ['bottom reboiler',['e1223'],['ps_reflux_reboiler','ps_reboiler_types_12kh']],
+  ['side reboiler',['e1223'],['ps_reflux_reboiler','ps_reboiler_types_12kh']],
+  ['trim reboiler',['e1125'],['ps_reflux_reboiler']],
+  ['demethanizer',['t1521'],['proc_tower_principles_cf17']],
+  ['refrigeration',['c1140','c1141','c1142'],['proc_refrig4step','proc_screw_refrig_cf17']],
+  ['frick',['c1140','c1141','c1142'],['proc_screw_refrig_cf17']],
+  ['inlet compressor',['c4100','c4200'],['proc_recip_theory']],
+  ['residue compressor',['c6100','c6200','c6300'],['proc_recip_theory','proc_residue_interstage_conditioning_cf22']],
+  ['overhead compressor',['c5700'],['proc_recip_theory']],
+  ['regeneration compressor',['c1111'],['proc_regen_water_exit_cf22']],
+  ['gas chiller',['e1241'],['proc_refrig4step']],
+  ['chiller',['e1241'],['proc_refrig4step']],
+  ['economizer',['v1442'],['proc_refrigeconomizer']],
+  ['refrigerant accumulator',['v1444'],['proc_refrig4step']],
+  ['refrigerant reclaimer',['v1443'],['proc_refrigerant_reclaimer_cf26']],
+  ['hot oil heater',['h7100'],['proc_hot_oil_expansion_cf23']],
+  ['hot oil',['h7100','v7500','p7410','p7420'],['proc_hot_oil_expansion_cf23']],
+  ['regeneration heater',['h1711'],['ps_key_adsorbers','proc_regen_water_exit_cf22']],
+  ['regeneration scrubber',['v1418'],['proc_regen_water_exit_cf22']],
+  ['dehydration',['v1413','v1414','v1415'],['ps_key_adsorbers']],
+  ['molecular sieve',['v1413','v1414','v1415'],['ps_key_adsorbers']],
+  ['instrument air',['c9210','c9220','d9230','v9241'],['proc_instrument_air_treatment_cf22']],
+  ['air dryer',['d9230'],['proc_instrument_air_treatment_cf22']],
+  ['air receiver',['v9241'],['proc_instrument_air_treatment_cf22']],
+  ['ngl pump',['p1619','p1620','p1630','p1635'],['proc_ngl_pump_train_cf24','proc_pump_basics']],
+  ['pipeline pump',['p1630','p1635'],['proc_ngl_pump_train_cf24']],
+  ['booster pump',['p1619','p1620'],['proc_ngl_pump_train_cf24']],
+  ['closed drain',['v8100'],['proc_closed_drain_services_cf25']],
+  ['flare knockout',['v8110','v9100'],['proc_flare_liquid_containment_cf25']],
+  ['flare',['fl9110','v8110','v9100'],['proc_flare_services_separation_cf25']],
+  ['gas gas',['e1221'],['proc_gasgas_principles_cf17']],
+  ['reflux condenser',['e1222','e1221'],['proc_reflux_principles_cf17']],
+  ['feed bottoms exchanger',['e5020'],['proc_feed_bottoms_duty_cf24']],
+  ['flash tank',['v5010'],['proc_vessel_duties_cf18']],
+  ['slug catcher',['v1020','v1025','v1030'],['proc_separation_cf17']]
+ ];
+}
+function cfNavigationIndexR2(){
+ var token=libStaticSearchIndex(),records=CF_REFERENCE_QUERY_CACHE_CF12.records,cached=CF_SEARCH_DISPLAY_R2.index;
+ if(cached&&cached.token===token&&cached.records===records)return cached;
+ var names=typeof CF_EQUIPMENT_NAMES_12HR==='object'?CF_EQUIPMENT_NAMES_12HR:{},rows=[],byKey=new Map();
+ Object.keys(INFO).concat(Object.keys(records)).forEach(function(k){
+  if(byKey.has(k)||k.indexOf('ryanqa_')===0||k.indexOf('@learned:')===0)return;
+  var n=INFO[k]||{},r=records[k]||{},topic=n.processTopicCF17,title=topic?topic.title:n.t||n.title||r.service||r.equipment||r.tag||k;
+  var knownName=names[r.displayTag]||names[r.tag]||'',major=r.kind==='equipment'&&(!!knownName||/^(?:C|EX|E|T|V|TK|H|P|F|A|AC|D|FL|BL)-\d{3,5}[A-Z]?$/.test(r.displayTag||r.tag||'')||/^[acdefhptv][0-9]{3,5}$/.test(k)||k==='lube'),aliases=topic?(topic.aliases||[]):(r.aliases||[]);
+  var row={key:k,title:String(title),name:cfNavigationWordsR2(title+' '+knownName),service:cfNavigationWordsR2(String(r.service||'').slice(0,320)),major:major,topic:topic||null,kind:r.kind||'',aliases:aliases.filter(function(x){return typeof x==='string';}).map(cfNavigationWordsR2)};
+  rows.push(row);byKey.set(k,row);
+ });
+ cached={token:token,records:records,rows:rows,byKey:byKey};CF_SEARCH_DISPLAY_R2.index=cached;return cached;
+}
+function cfRankLibraryMatchesR2(question,raw){
+ var q=String(question||'').trim(),identity=raw.identity||{},matches=identity.matches||[],exact=identity.exactOwners||[];
+ // Preserve exact identifiers, ambiguous owners, collection/field and exact-quiz contracts.
+ // Unknown identifier-like strings are never made into fuzzy equipment matches.
+ if(!q||q.length>6000||identity.requiresOwnerSelection||raw.canonicalQuizCF23||raw.collectionIntent||/^\d+(?:\.\d+)?$/.test(q)||/\b[A-Z][A-Z_-]*[-_ ]?\d{3,6}[A-Z]?\b/i.test(q))return raw;
+ var ix=cfNavigationIndexR2(),normalized=cfNavigationWordsR2(q),stops=new Set('a an the and or of to from on in for with by is are was be it this that what why how does do can please show tell me about explain explanation information info equipment system unit description overview details process purpose work works working function principle principles'.split(' '));
+ var phraseWords=normalized.split(' ').filter(function(w){return w&&!stops.has(w);}),terms=Array.from(new Set(phraseWords));if(!terms.length)return raw;
+ var meaningful=phraseWords.join(' '),educational=/\b(?:how|why|explain|purpose|principles?|process|works?|working|function)\b/i.test(q),group=cfNavigationGroupsR2().find(function(g){return g[0]===meaningful;}),groupOwners=new Set(group?group[1]:[]),groupTopics=new Set(group?group[2]:[]),entries=new Map();
+ // A complete numeric tag or exact asset key still bypasses this layer. A known
+ // multiword equipment phrase may contain a short literal key (e.g. 'stab').
+ // Retain that original identity object, but order navigation for the full phrase.
+ if(exact.length||matches.length){var genericPhrase=!!group&&matches.every(function(m){return !/\d/.test(m.requested)&&(m.matchedBy==='retained-alias-or-identifier'||cfNavigationWordsR2(m.requested)!==normalized);});if(!genericPhrase)return raw;}
+ function has(text,term){return (' '+text+' ').indexOf(' '+term+' ')>=0;}
+ function all(text){return terms.every(function(t){return has(text,t);});}
+ raw.entries.forEach(function(e){entries.set(e.key,Object.assign({},e));});
+ ix.rows.forEach(function(r){
+  var aliasExact=r.aliases.indexOf(normalized)>=0||r.aliases.indexOf(meaningful)>=0,nameAll=all(r.name),serviceAll=all(r.service),direct=groupOwners.has(r.key)||groupTopics.has(r.key);
+  if(!entries.has(r.key)&&(aliasExact||direct||nameAll&& (r.major||r.topic||terms.length>1))){entries.set(r.key,{key:r.key,title:r.title,score:0,ownerKeys:r.major?[r.key]:[],reason:'Matching retained title',preview:r.topic?r.topic.answer:null,resultType:r.topic?'teaching':ix.records[r.key]?'equipment':'reference',teaching:!!r.topic,topicId:r.topic&&r.topic.id,collectionStatus:ix.records[r.key]&&ix.records[r.key].collectionReviewCF13?ix.records[r.key].collectionReviewCF13.state:null});}
+  var e=entries.get(r.key);if(!e)return;var prior=e.score||0,priority=0,why=e.reason;
+  if(groupOwners.has(r.key)){priority=educational?9000:9200;why='Direct equipment match / existing plant record';}
+  else if(groupTopics.has(r.key)){priority=educational?9400:8500;why=r.topic?'Direct process explanation / linked retained sources':'Direct system reference / retained source context';}
+  else if(r.topic&&aliasExact){priority=9000;why='Exact process keyword / linked retained sources';}
+  else if(nameAll){priority=r.major?7800:r.topic?7600:5400;why=r.major?'Equipment name matches your keywords':r.topic?'Process title matches your keywords':'Reference title matches your keywords';}
+  else if(r.major&&serviceAll){priority=6000;why='Equipment service matches your keywords';}
+  else if(r.topic&&r.aliases.some(all)){priority=5800;why='Process keywords match your search';}
+  else if(r.topic&&e.teaching){priority=4600;}
+  if(/^(?:SUPERSEDED|HISTORICAL|LEGACY)\b/i.test(r.title)&&! /\b(?:history|historical|superseded|legacy)\b/i.test(q)){priority=Math.min(priority,500);}
+  var uniqueBonus=groupOwners.has(r.key)?Math.max(0,40-group[1].indexOf(r.key)):groupTopics.has(r.key)?Math.max(0,40-group[2].indexOf(r.key)):0;
+  e.navigationRankR2=priority+uniqueBonus;e.originalScoreR2=prior;e.score=priority+uniqueBonus+Math.min(999,Math.max(0,prior))/1000;e.reason=why;
+  if(priority>=5000){e.title=r.title;if(r.topic){e.teaching=true;e.resultType='teaching';e.topicId=r.topic.id;e.preview=r.topic.answer;}}
+ });
+ var rows=Array.from(entries.values()).sort(function(a,b){return (b.navigationRankR2||0)-(a.navigationRankR2||0)||(b.originalScoreR2||b.score||0)-(a.originalScoreR2||a.score||0)||a.title.localeCompare(b.title)||a.key.localeCompare(b.key);});
+ return Object.assign({},raw,{entries:rows,teachingIntentCF17:group&&groupTopics.size?true:raw.teachingIntentCF17,navigationRankingR2:{revision:CF_SEARCH_DISPLAY_R2.revision,normalizedQuery:meaningful,scope:'Equipment names and process keywords before incidental mentions. Navigation only; no source ownership or fact approval changed.'}});
+}
+function cfPrepareVesselCaptionsR2(svg,descriptor){
+ var NS='http://www.w3.org/2000/svg',texts=Array.from(svg.querySelectorAll('text[data-hmi-text-cf26]')).filter(function(t){return t.getAttribute('data-hmi-text-cf26')===descriptor.path&&!t.closest('[data-hmi-caption-r2]');});
+ if(!texts.length)return;
+ // Caption backgrounds use the exact authored text nodes, never duplicate labels.
+ var groups=[];texts.sort(function(a,b){return Number(a.getAttribute('y'))-Number(b.getAttribute('y'));});
+ texts.forEach(function(t){var y=Number(t.getAttribute('y')),x=Number(t.getAttribute('x')),g=groups[groups.length-1],numeric=/^(?:[-+]?\d+(?:\.\d+)?\s*%|--\s*%)$/.test(t.textContent.trim());
+  if(!g||g.parent!==t.parentNode||g.numeric!==numeric||Math.abs(g.x-x)>1||y-g.last>22){g={parent:t.parentNode,texts:[],x:x,last:y,numeric:numeric};groups.push(g);}g.texts.push(t);g.last=y;
+ });
+ groups.forEach(function(item){
+  var g=document.createElementNS(NS,'g');g.setAttribute('data-hmi-caption-r2',descriptor.path);g.style.pointerEvents='none';g.setAttribute('aria-label',descriptor.label+' / displayed caption');item.parent.insertBefore(g,item.texts[0]);
+  item.texts.forEach(function(t){t.style.stroke='none';t.style.strokeWidth='0';t.style.paintOrder='normal';t.style.textShadow='none';t.style.pointerEvents='none';if(!item.numeric){t.setAttribute('fill','#102433');var size=Number(t.getAttribute('font-size'));if(size>0&&size<9)t.setAttribute('font-size','9');}g.appendChild(t);});
+  var b;try{b=g.getBBox();}catch(_){return;}if(!Number.isFinite(b.width)||b.width<=0)return;
+  var bg=document.createElementNS(NS,'rect');bg.setAttribute('data-hmi-caption-background-r2','true');bg.setAttribute('x',String(b.x-4));bg.setAttribute('y',String(b.y-3));bg.setAttribute('width',String(b.width+8));bg.setAttribute('height',String(b.height+6));bg.setAttribute('rx','3');bg.setAttribute('fill',item.numeric?'#102433':'#eef4f7');bg.setAttribute('stroke','none');bg.setAttribute('aria-hidden','true');bg.style.pointerEvents='none';g.insertBefore(bg,g.firstChild);
+ });
+}
+function cfProtectSurgeNoteR2(svg,descriptor){
+ if(descriptor.screen!=='demeth'||descriptor.label!=='V-1422')return;
+ Array.from(svg.querySelectorAll('text')).filter(function(t){return /^LSLL.*STOPS\s*\/\s*INHIBITS PUMPS$/.test(t.textContent.trim())&&!t.closest('[data-hmi-caption-r2]');}).forEach(function(t){
+  var rect=t.previousElementSibling;if(!rect||rect.localName!=='rect'||t.closest('[data-act]'))return;
+  var NS='http://www.w3.org/2000/svg',x=Number(rect.getAttribute('x')),y=Number(rect.getAttribute('y')),g=document.createElementNS(NS,'g');
+  g.setAttribute('data-hmi-caption-r2',descriptor.path);g.style.pointerEvents='none';rect.parentNode.insertBefore(g,rect);g.appendChild(rect);g.appendChild(t);
+  t.setAttribute('data-hmi-text-cf26',descriptor.path);t.setAttribute('font-size','8.5');t.setAttribute('fill','#e7f0f7');t.setAttribute('text-anchor','start');t.setAttribute('x',String(x+6));t.setAttribute('y',String(y+11));t.style.stroke='none';t.style.strokeWidth='0';t.style.pointerEvents='none';
+  rect.setAttribute('width',String(Math.max(92,t.getComputedTextLength()+12)));rect.style.pointerEvents='none';
+ });
+}
+function cfInstallSearchDisplayR2(){
+ if(window.CFSearchDisplayR2)return window.CFSearchDisplayR2;
+ var previous=cfSetLibraryQuestionCF13;cfSetLibraryQuestionCF13=function(){var before=CF_SEARCH_DISPLAY_R2.explicitSelection;CF_SEARCH_DISPLAY_R2.explicitSelection=true;try{return previous.apply(this,arguments);}finally{CF_SEARCH_DISPLAY_R2.explicitSelection=before;}};
+ window.CFSearchDisplayR2={revision:CF_SEARCH_DISPLAY_R2.revision,status:function(){return {revision:CF_SEARCH_DISPLAY_R2.revision,cacheRows:CF_SEARCH_DISPLAY_R2.index?CF_SEARCH_DISPLAY_R2.index.rows.length:0,scope:'Read-only search navigation and HMI captions. Filing R1 retained; process and stored records unchanged.'};}};
+ return window.CFSearchDisplayR2;
+}
+cfInstallSearchDisplayR2();
+
 
 if(window.CFAcceptance12OP){window.CFAcceptance12OP.raycastTarget=cfAcceptanceRayTarget12OP;window.CFAcceptance12OP.finishMain(cfRuntimeAcceptanceProbe12OP);}
 
