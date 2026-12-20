@@ -8778,6 +8778,7 @@ function cfScheduleRosterNotice12PZ(){
 function schedShiftFor(S,empId,dateStr){
  var manual=(S.shifts[empId]||{})[dateStr];
  if(manual!=null)return manual; /* explicit entry (including a cover-day override) always wins */
+ var importedR3=cfScheduleBaseR3(S,empId,dateStr);if(importedR3)return importedR3.code;
  var rot=S.rotations&&S.rotations[empId];
  if(rot){
   if(rot.effectiveFrom&&dateStr<rot.effectiveFrom)return ''; //12PZ: no invented pre-start shifts.
@@ -8789,14 +8790,14 @@ function schedShiftFor(S,empId,dateStr){
  return '';
 }
 function schedSetShift(S,empId,dateStr,code){(S.shifts[empId]=S.shifts[empId]||{})[dateStr]=code;}
-function schedHasPattern(S,empId,dateStr){var r=S.rotations&&S.rotations[empId];return !!r&&(!dateStr||!r.effectiveFrom||dateStr>=r.effectiveFrom);}
+function schedHasPattern(S,empId,dateStr){var b=dateStr&&cfScheduleBaseR3(S,empId,dateStr);if(b)return b.available;var r=S.rotations&&S.rotations[empId];return !!r&&(!dateStr||!r.effectiveFrom||dateStr>=r.effectiveFrom);}
 function schedIsOverride(S,empId,dateStr){return Object.prototype.hasOwnProperty.call(S.shifts[empId]||{},dateStr);}
-function schedCellNote(S,empId,dateStr){return (((S.dayNotes||{})[empId]||{})[dateStr]||'');}
+function schedCellNote(S,empId,dateStr){var notes=(S.dayNotes||{})[empId]||{};if(Object.prototype.hasOwnProperty.call(notes,dateStr))return notes[dateStr]||'';var b=cfScheduleBaseR3(S,empId,dateStr);return b&&b.available?b.note||'':'';}
 function schedSetCellNote(S,empId,dateStr,text){
  if(!S.dayNotes)S.dayNotes={};
  if(!S.dayNotes[empId])S.dayNotes[empId]={};
  text=String(text||'').trim();
- if(text)S.dayNotes[empId][dateStr]=text;else delete S.dayNotes[empId][dateStr];
+ var baseR3=cfScheduleBaseR3(S,empId,dateStr);if(text||(baseR3&&baseR3.note))S.dayNotes[empId][dateStr]=text;else delete S.dayNotes[empId][dateStr];
 }
 function schedEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 /* schedChangeOne / schedPushUndo / schedUndo -- real multi-level undo (up to 20
@@ -8885,7 +8886,7 @@ function cfScheduleLoadedShape12PP(saved){
   keys.forEach(function(k){var dates={};out.shifts[k].forEach(function(value,i){if(value!==null&&value!==undefined)dates[cfSchedOffset12NB(out.startDate,i)]=value;});out.shifts[k]=dates;});
  }
  if(!keys.every(function(k){var v=out.shifts[k];return v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(cfSchedValidDate12NB);}))return null;
- if(!out.rotations)out.rotations={};if(!out.notes)out.notes={};if(!out.dayNotes)out.dayNotes={};return out;
+ if(!out.rotations)out.rotations={};if(!out.notes)out.notes={};if(!out.dayNotes)out.dayNotes={};if(out.workbookScheduleR3){try{cfScheduleValidateR3(out.workbookScheduleR3,true);}catch(_){return null;}}return out;
 }
 function cfOfficialReleaseUrl12PP(){if(window.CFOfficialTestCF33)window.CFOfficialTestCF33.dispose(document.getElementById('officialTestBody'));if(OFF_BLOB_URL_12PP){try{URL.revokeObjectURL(OFF_BLOB_URL_12PP);}catch(e){}OFF_BLOB_URL_12PP=null;}}
 function cfPhysicsDiagnostic12PP(P){
@@ -19407,6 +19408,7 @@ function compPopup(k){
 }
 function computeNotifications(){return cfOpsNotifications12OU();}
 function schedHolidayInfo(ds){
+ var c=cfScheduleImportedR3(PLANT.sched);if(c&&c.ok&&ds>=c.source.start&&ds<=c.source.end)return (c.source.calendarFlags[ds]||{}).holiday||'';
  /* US federal holiday display for My Schedule. Uses actual calendar dates plus
     the standard observed weekday when a fixed-date holiday lands on a weekend. */
  var d=new Date(ds+'T00:00:00');
@@ -19430,6 +19432,7 @@ function schedHolidayInfo(ds){
  return holidays[ds]||'';
 }
 function schedIsPayday(ds){
+ var c=cfScheduleImportedR3(PLANT.sched);if(c&&c.ok&&ds>=c.source.start&&ds<=c.source.end)return !!(c.source.calendarFlags[ds]||{}).payday;
  /* Biweekly Wednesday payday cadence supplied by the operator, anchored to
     Wednesday 2026-08-12. Only exact 14-day intervals on/after the anchor count. */
  var anchor=new Date('2026-08-12T00:00:00');
@@ -19441,23 +19444,24 @@ function schedulePopup(){
  if(!PLANT.sched)return '<div class="pop cf-schedule12nb" id="cfSchedule12NB" role="dialog" aria-label="Schedule"><div class="poph"><strong>Schedule</strong><button data-act="popclose">Close</button></div><div class="popb">'+(IS_CLIENT?'Waiting for primary Schedule / connection. No local seed or saved copy is created.':'Loading saved schedule...')+'</div></div>';
  var S=PLANT.sched,v=CF_SCHEDULE_VIEW_12NB,today=cfSchedLocalDate12NB(),crewColor={1:'#5088c7',2:'#42a67a',3:'#d4a557',4:'#af7bc4'};
  if(PLANT.schedViewDays==null)PLANT.schedViewDays=28;
- var start=v.start||cfSchedOffset12NB(today,-4),end=cfSchedOffset12NB(start,PLANT.schedViewDays-1),emps=S.employees.filter(function(e){return e.active;}).slice().sort(function(a,b){return a.crew-b.crew;}),ryan=null;
+ var start=v.start||cfSchedOffset12NB(today,-4),end=cfSchedOffset12NB(start,PLANT.schedViewDays-1),emps=cfScheduleRowsR3(S,start,end),ryan=null;
  emps.forEach(function(e){if((e.name||'').toLowerCase().indexOf('ryan neely')>=0)ryan=e;});
  if(ryan)emps=[ryan].concat(emps.filter(function(e){return e.id!==ryan.id;}));
  function esc(x){return schedEsc(x);}function dateLabel(ds){return new Date(ds+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}
- function shiftLabel(e,ds){var c=schedShiftFor(S,e.id,ds);return c==='D'?'Day shift':c==='N'?'Night shift':(schedHasPattern(S,e.id,ds)||schedIsOverride(S,e.id,ds)?'Off':'No entry');}
+ function shiftLabel(e,ds){var c=schedShiftFor(S,e.id,ds);return c!==''?cfScheduleLabelR3(c):(schedHasPattern(S,e.id,ds)||schedIsOverride(S,e.id,ds)?'Off':'No entry');}
  var s='<div class="pop cf-schedule12nb" id="cfSchedule12NB" role="dialog" aria-labelledby="cfSchedTitle12NB"><div class="poph"><div><span class="cf-sched-eyebrow12nb">CLEAR FORK / SHIFT PLANNER</span><strong id="cfSchedTitle12NB">Schedule</strong></div><button type="button" data-act="popclose" aria-label="Close schedule and return to control screen">Close</button></div><div class="popb">';
- s+=(IS_CLIENT?'':cfArchiveNotice12PP('schedule'))+cfScheduleRosterNotice12PZ()+cfScheduleViewNotice12QG();
+ s+=(IS_CLIENT?'':cfArchiveNotice12PP('schedule'))+cfScheduleRosterNotice12PZ()+cfScheduleViewNotice12QG()+cfScheduleSourceBannerR3(S);
  s+='<div class="cf-sched-summary12nb"><div><span>Today / '+esc(dateLabel(today))+'</span><strong>'+(ryan?esc(ryan.name)+' <b class="cf-sched-today-shift12nb">'+esc(shiftLabel(ryan,today))+'</b>':'Crew schedule')+'</strong></div><div><span>Viewing '+PLANT.schedViewDays+' days</span><strong>'+esc(dateLabel(start))+' <span aria-hidden="true">&#8594;</span> '+esc(dateLabel(end))+'</strong></div></div>';
  s+='<div class="cf-sched-toolbar12nb" aria-label="Schedule view controls"><div class="cf-sched-period12nb"><button data-act="schednbprev" aria-label="View previous 14 days">&#8592; 14 days</button><button data-act="schednbtoday" class="cf-sched-accent12nb">Today</button><button data-act="schednbnext" aria-label="View next 14 days">14 days &#8594;</button></div><button data-act="schedadddays">+7 days</button></div>';
  s+='<details id="cfSchedTools12NB" class="cf-sched-toolsdetails12nb"'+(window.innerWidth>650?' open':'')+'><summary>Edit tools / go to date</summary><div class="cf-sched-goto12nb"><label for="cfSchedGoto12NB">Go to date<input id="cfSchedGoto12NB" type="date" required value="'+esc(v.goto||today)+'"></label><button data-act="schednbgoto">Go</button></div>';
- s+='<div class="cf-sched-tools12nb" aria-label="Schedule editing tools"><button data-act="schedaddemp">+ Add employee</button><button data-act="schedbulktoggle">'+(PLANT.schedBulkOpen?'Close bulk edit':'Bulk edit dates')+'</button><button data-act="schedundo"'+(!cfScheduleUndoReady12QG()?' disabled':'')+' data-undo12qg="'+esc(IS_CLIENT&&CF_SCHEDULE_LINK_12QG.undo?CF_SCHEDULE_LINK_12QG.undo.token:'')+'">&#8630; '+esc(cfScheduleUndoLabel12QG())+'</button><button data-act="schedsave">Save now</button><span>Saved by the primary browser; paired screen shares this Schedule only</span></div></details>';
- s+='<details id="cfSchedAbout12NB" class="cf-sched-about12nb"><summary>About rotations, notes, holidays and saving</summary><p>Schedule edits are stored locally by the primary browser (IndexedDB). Its paired second screen sends exact employee/date edits and waits for save confirmation; it never writes a competing Schedule copy. They survive reopening on this browser but do not sync between devices. Clearing site data removes this local schedule. Do not clear site data when updating the simulator.</p><p>Ryan Neely\'s confirmed 28-day rotation repeats from August 7, 2026. Manual DAY, NIGHT or OFF overrides apply only to the chosen date. Reset to Pattern removes that override. A gold outline marks a rotation override; a gold star marks a saved note for the exact employee and date.</p><p>Shane Dobbs follows the same 28-day cycle, beginning November 13, 2026: November 13-15 DAY, November 16 OFF, November 17-19 NIGHT, then 3 OFF, 4 DAY, 7 OFF, 4 NIGHT, 3 OFF and repeat. Before his start, blank cells mean no entry. Old unnamed-slot history stays on its original archived record, not on Shane. Other employees retain their imported entries and any saved edits; no other future rotation is inferred. Holidays use the retained US federal observed-date display. Payday repeats every other Wednesday from August 12, 2026. These calendar rules have not changed.</p></details>';
+ s+='<div class="cf-sched-tools12nb" aria-label="Schedule editing tools"><button data-act="schedaddemp">+ Add employee</button><button data-act="schedbulktoggle">'+(PLANT.schedBulkOpen?'Close bulk edit':'Bulk edit dates')+'</button><button data-act="schedundo"'+(!cfScheduleUndoReady12QG()?' disabled':'')+' data-undo12qg="'+esc(IS_CLIENT&&CF_SCHEDULE_LINK_12QG.undo?CF_SCHEDULE_LINK_12QG.undo.token:'')+'">&#8630; '+esc(cfScheduleUndoLabel12QG())+'</button><button data-act="schedsave">Save now</button><button type="button" data-schedule-r3="import"'+(IS_CLIENT?' disabled':'')+'>Import updated schedule</button><button type="button" data-schedule-r3="export">Export Schedule backup</button><span>Schedule R3 | Saved by the primary browser; paired screen shares this Schedule only</span></div></details>';
+ s+=S.workbookScheduleR3?'<details id="cfSchedAbout12NB" class="cf-sched-about12nb"><summary>About imported schedules, notes and saving</summary><p>The imported dates use the supplied workbook, including its holiday and payday rows. Previous calendar rules still apply outside the imported date range. Saved manual shift entries win over the new baseline. Reset to schedule removes only that cell override. Gold outlines mark overrides; gold stars mark notes. New row assignments apply from the imported start date; old records remain available.</p><p>Stored locally by the primary browser, not synchronized across devices. On-call entries are a separate duty row for the same person, not a second employee identity. A blank on-call cell is unassigned, not a day shift. Import does not infer work beyond the supplied end date. Keep private backups and never clear site data during an update.</p></details>':'<details id="cfSchedAbout12NB" class="cf-sched-about12nb"><summary>About rotations, notes, holidays and saving</summary><p>Schedule edits are stored locally by the primary browser (IndexedDB). Its paired second screen sends exact employee/date edits and waits for save confirmation; it never writes a competing Schedule copy. They survive reopening on this browser but do not sync between devices. Clearing site data removes this local schedule. Do not clear site data when updating the simulator.</p><p>Ryan Neely\'s confirmed 28-day rotation repeats from August 7, 2026. Manual DAY, NIGHT or OFF overrides apply only to the chosen date. Reset to Pattern removes that override. A gold outline marks a rotation override; a gold star marks a saved note for the exact employee and date.</p><p>Shane Dobbs follows the same 28-day cycle, beginning November 13, 2026: November 13-15 DAY, November 16 OFF, November 17-19 NIGHT, then 3 OFF, 4 DAY, 7 OFF, 4 NIGHT, 3 OFF and repeat. Before his start, blank cells mean no entry. Old unnamed-slot history stays on its original archived record, not on Shane. Other employees retain their imported entries and any saved edits; no other future rotation is inferred. Holidays use the retained US federal observed-date display. Payday repeats every other Wednesday from August 12, 2026. These calendar rules have not changed.</p></details>';
  if(PLANT.schedPick){
   var pick=PLANT.schedPick,e=S.employees.find(function(x){return x.id===pick.emp;}),pickAttrs=' data-emp="'+esc(pick.emp)+'" data-date="'+esc(pick.date)+'"';
   if(e){var code=schedShiftFor(S,e.id,pick.date),ov=schedIsOverride(S,e.id,pick.date),pattern=schedHasPattern(S,e.id,pick.date),note=schedCellNote(S,e.id,pick.date);
    if(!PLANT.schedCellNoteDraft||PLANT.schedCellNoteDraft.emp!==e.id||PLANT.schedCellNoteDraft.date!==pick.date)PLANT.schedCellNoteDraft={emp:e.id,date:pick.date,text:note,base12QG:cfScheduleCellState12QG(S,e.id,pick.date,'note'),dataset12QG:CF_SCHEDULE_LINK_12QG.dataset};
-   s+='<section class="cf-sched-editor12nb" id="cfSchedEditor12NB" aria-labelledby="cfSchedEditing12NB"><h3 id="cfSchedEditing12NB" tabindex="-1">'+esc(e.name)+' / '+esc(dateLabel(pick.date))+'</h3><p>'+esc(shiftLabel(e,pick.date))+' <span class="cf-sched-muted12nb">'+(ov?'Manual entry / override':pattern?'From repeating rotation':'No entry on this date')+'</span></p><div class="cf-sched-choice12nb"><button data-act="schedpickday"'+pickAttrs+(code==='D'?' aria-pressed="true"':' aria-pressed="false"')+'>Cover DAY</button><button data-act="schedpicknight"'+pickAttrs+(code==='N'?' aria-pressed="true"':' aria-pressed="false"')+'>Cover NIGHT</button><button data-act="schedpickoff"'+pickAttrs+(code===''&&ov?' aria-pressed="true"':' aria-pressed="false"')+'>Take day off</button>'+(pattern?'<button data-act="schedpickreset"'+pickAttrs+(!ov?' disabled':'')+'>Reset to pattern</button>':'')+'</div>';
+   s+='<section class="cf-sched-editor12nb" id="cfSchedEditor12NB" aria-labelledby="cfSchedEditing12NB"><h3 id="cfSchedEditing12NB" tabindex="-1">'+esc(e.name)+' / '+esc(dateLabel(pick.date))+'</h3><p>'+esc(shiftLabel(e,pick.date))+' <span class="cf-sched-muted12nb">'+(ov?'Manual entry / override':pattern?(cfScheduleBaseR3(S,e.id,pick.date)?'From imported workbook':'From repeating rotation'):'No entry on this date')+'</span></p><div class="cf-sched-choice12nb"><button data-act="schedpickday"'+pickAttrs+(code==='D'?' aria-pressed="true"':' aria-pressed="false"')+'>Cover DAY</button><button data-act="schedpicknight"'+pickAttrs+(code==='N'?' aria-pressed="true"':' aria-pressed="false"')+'>Cover NIGHT</button><button data-act="schedpickoff"'+pickAttrs+(code===''&&ov?' aria-pressed="true"':' aria-pressed="false"')+'>Take day off</button>'+(pattern?'<button data-act="schedpickreset"'+pickAttrs+(!ov?' disabled':'')+'>Reset to '+(cfScheduleBaseR3(S,e.id,pick.date)?'schedule':'pattern')+'</button>':'')+'</div>';
+   s+='<div class="cf-sched-extended-r3"><label for="cfScheduleCodeR3">Shift / coverage code</label><select id="cfScheduleCodeR3">'+CF_SCHEDULE_CODES_R3.map(function(c){return '<option value="'+esc(c)+'"'+(c===code?' selected':'')+'>'+esc(cfScheduleLabelR3(c))+'</option>';}).join('')+'</select><button type="button" data-schedule-r3="extended"'+pickAttrs+'>Apply code</button></div>';
    s+='<label for="schedCellNote">Day note '+(note?'&#9733;':'')+'</label><textarea id="schedCellNote" rows="3" placeholder="Note for this employee and date...">'+esc(PLANT.schedCellNoteDraft.text)+'</textarea><div class="cf-sched-editor-actions12nb"><button data-act="schedsavecellnote"'+pickAttrs+' class="cf-sched-accent12nb">Save day note</button>'+(note?'<button data-act="schedclearcellnote"'+pickAttrs+'>Clear note</button>':'')+'<button data-act="schedpickcancel">Done / back to calendar</button></div></section>';
   }else PLANT.schedPick=null;
  }
@@ -19467,19 +19471,19 @@ function schedulePopup(){
   s+='<section class="cf-sched-editor12nb" id="cfSchedBulk12NB"><h3 tabindex="-1">Bulk edit a date range</h3><div class="cf-sched-fields12nb"><label>Employee<select id="schedBulkEmp">';
   S.employees.forEach(function(e){if(e.active)s+='<option value="'+esc(e.id)+'"'+(e.id===b.emp?' selected':'')+'>'+esc(e.name)+'</option>';});
   s+='</select></label><label>From<input id="schedBulkStart" type="date" value="'+esc(b.start)+'"></label><label>Through<input id="schedBulkEnd" type="date" value="'+esc(b.end)+'"></label><label>Apply<select id="schedBulkCode">';
-  [['D','Cover DAY'],['N','Cover NIGHT'],['','Off'],['CLEAR','Reset to pattern']].forEach(function(x){s+='<option value="'+x[0]+'"'+(b.code===x[0]?' selected':'')+'>'+x[1]+'</option>';});
+  CF_SCHEDULE_CODES_R3.map(function(c){return [c,cfScheduleLabelR3(c)];}).concat([['CLEAR','Reset to schedule / pattern']]).forEach(function(x){s+='<option value="'+x[0]+'"'+(b.code===x[0]?' selected':'')+'>'+x[1]+'</option>';});
   s+='</select></label></div><p class="cf-sched-muted12nb">One employee, up to 90 days per application. The whole range is one undo-able shift edit.</p><div class="cf-sched-editor-actions12nb"><button data-act="schedbulkapply" class="cf-sched-accent12nb">Apply to range</button><button data-act="schedbulkcancel">Cancel</button></div></section>';
  }
- s+='<div class="cf-sched-grid-title12nb"><h3>Crew calendar</h3><span>Swipe across for the crew; scroll down for more dates.</span></div><div class="cf-sched-legend12nb"><span><i class="cf-sched-dot12nb day"></i>D / Day</span><span><i class="cf-sched-dot12nb night"></i>N / Night</span><span>OFF / Scheduled off</span><span>&mdash; / No entry</span><span class="cf-sched-holiday12nb">Holiday</span><span class="cf-sched-payday12nb">Payday</span><span class="cf-sched-star12nb">&#9733; Day note</span><span>Gold outline / Override</span></div>';
+ s+='<div class="cf-sched-grid-title12nb"><h3>Crew calendar</h3><span>Swipe across for the crew; scroll down for more dates.</span></div><div class="cf-sched-legend12nb"><span><i class="cf-sched-dot12nb day"></i>D / Day</span><span><i class="cf-sched-dot12nb night"></i>N / Night</span><span>OFF / Scheduled off</span><span>D+ / N+ / Pickups</span><span>TRN / Training</span><span>PTO / VAC / Needs coverage; check mark / Covered</span><span>CALL / On call</span><span>&mdash; / No entry</span><span class="cf-sched-holiday12nb">Holiday</span><span class="cf-sched-payday12nb">Payday</span><span class="cf-sched-star12nb">&#9733; Day note</span><span>Gold outline / Override</span></div>';
  s+='<div id="cfSchedGrid12NB" class="cf-sched-grid12nb'+(ryan?' has-ryan':'')+'" tabindex="0" role="region" aria-label="Shift calendar, scroll horizontally for employees and vertically for dates"><table class="cf-sched-table12nb"><thead><tr><th scope="col" class="cf-sched-date12nb">Day / date</th>';
  emps.forEach(function(e){var isRyan=ryan&&e.id===ryan.id;
-  s+='<th scope="col" class="'+(isRyan?'cf-sched-ryan12nb':'')+'" style="--crew:'+ (crewColor[e.crew]||'#7d9cb0')+'"><span class="cf-sched-crew12nb">Crew '+esc(e.crew)+'</span><span title="'+esc(e.name)+'">'+esc(isRyan?'RYAN Neely':e.name.length>55?'Name not supplied':e.name)+'</span>'+(!isRyan?'<button class="cf-sched-remove12nb" data-act="schedrmemp" data-id="'+esc(e.id)+'" aria-label="Archive '+esc(e.name)+' from active schedule" title="Archive employee; history stays saved">&#215;</button>':'')+'</th>';
+  s+='<th scope="col" class="'+(isRyan?'cf-sched-ryan12nb':'')+'" style="--crew:'+ (crewColor[e.crew]||'#7d9cb0')+'"><span class="cf-sched-crew12nb">'+esc(e.teamLabelR3||('Crew '+e.crew))+'</span><span title="'+esc(e.name)+'">'+esc(isRyan?'RYAN Neely':e.name.length>55?'Name not supplied':e.name)+'</span>'+(!isRyan?'<button class="cf-sched-remove12nb" data-act="schedrmemp" data-id="'+esc(e.id)+'" aria-label="Archive '+esc(e.name)+' from active schedule" title="Archive employee; history stays saved">&#215;</button>':'')+'</th>';
  });s+='</tr></thead><tbody>';
  for(var i=0;i<PLANT.schedViewDays;i++){
   var ds=cfSchedOffset12NB(start,i),d=new Date(ds+'T12:00:00'),isToday=ds===today,holiday=schedHolidayInfo(ds),pay=schedIsPayday(ds),weekend=d.getDay()===0||d.getDay()===6;
   s+='<tr data-sched-date12nb="'+ds+'"'+(isToday?' data-sched-today12nb="true"':'')+' class="'+(weekend?'is-weekend ':'')+(isToday?'is-today':'')+'"><th scope="row" class="cf-sched-date12nb'+(holiday?' is-holiday':'')+(pay?' is-payday':'')+'"><span class="cf-sched-weekday12nb">'+d.toLocaleDateString(undefined,{weekday:'short'})+(isToday?' <b>Today</b>':'')+'</span><strong>'+esc(d.toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</strong>'+(holiday?'<small class="cf-sched-holiday12nb">'+esc(holiday)+'</small>':'')+(pay?'<small class="cf-sched-payday12nb">PAYDAY</small>':'')+'</th>';
   emps.forEach(function(e){var code=schedShiftFor(S,e.id,ds),ov=schedHasPattern(S,e.id,ds)&&schedIsOverride(S,e.id,ds),note=schedCellNote(S,e.id,ds),label=shiftLabel(e,ds),pick=PLANT.schedPick&&PLANT.schedPick.emp===e.id&&PLANT.schedPick.date===ds,isRyan=ryan&&e.id===ryan.id;
-   s+='<td class="'+(isRyan?'cf-sched-ryan12nb':'')+'"><button type="button" data-act="schedcell" data-emp="'+esc(e.id)+'" data-date="'+ds+'" class="cf-sched-cell12nb '+(code==='D'?'is-day':code==='N'?'is-night':label==='Off'?'is-off':'is-empty')+(ov?' is-override':'')+(pick?' is-picked':'')+'" aria-label="'+esc(e.name+', '+dateLabel(ds)+', '+label+(ov?', manual override':'')+(note?', day note: '+note:''))+'" aria-pressed="'+!!pick+'" title="'+esc(label+(note?' / '+note:''))+'"><span>'+ (code==='D'?'D':code==='N'?'N':label==='Off'?'OFF':'&mdash;')+'</span>'+(note?'<span class="cf-sched-star12nb" aria-hidden="true">&#9733;</span>':'')+'</button></td>';
+   s+='<td class="'+(isRyan?'cf-sched-ryan12nb':'')+'"><button type="button" data-act="schedcell" data-emp="'+esc(e.id)+'" data-date="'+ds+'" class="cf-sched-cell12nb '+cfScheduleClassR3(code)+(ov?' is-override':'')+(pick?' is-picked':'')+'" aria-label="'+esc(e.name+', '+dateLabel(ds)+', '+label+(ov?', manual override':'')+(note?', day note: '+note:''))+'" aria-pressed="'+!!pick+'" title="'+esc(label+(note?' / '+note:''))+'"><span>'+ esc(code!==''?cfScheduleShortR3(code):label==='Off'?'OFF':'\u2014')+'</span>'+(note?'<span class="cf-sched-star12nb" aria-hidden="true">&#9733;</span>':'')+'</button></td>';
   });s+='</tr>';
  }
  s+='</tbody></table></div><section class="cf-sched-notes12nb"><h3>Daily notes / to-do</h3><p class="cf-sched-muted12nb">General date notes stay separate from the starred employee/day notes.</p>';
@@ -24326,7 +24330,7 @@ function cfScheduleEnsureMirror12QG(cb){
 function cfScheduleCellState12QG(S,id,ds,kind){
  var e=cfScheduleEmployee12QG(S,id);if(!e||!cfSchedValidDate12NB(ds))return null;
  var has=schedIsOverride(S,id,ds),v=has?S.shifts[id][ds]:null;
- return JSON.stringify([e.id,e.name,e.crew,e.active,kind==='note'?schedCellNote(S,id,ds):[has,v],S.rotations&&S.rotations[id]||null]);
+ return JSON.stringify([e.id,e.name,e.crew,e.active,kind==='note'?schedCellNote(S,id,ds):[has,v],S.rotations&&S.rotations[id]||null,cfScheduleBaseR3(S,id,ds)?[S.workbookScheduleR3.id,ds,cfScheduleBaseR3(S,id,ds).code]:null]);
 }
 function cfScheduleDates12QG(start,end){
  if(!cfSchedValidDate12NB(start)||!cfSchedValidDate12NB(end)||end<start)return null;
@@ -24367,7 +24371,7 @@ function cfScheduleCommandShape12QG(c){
  var f=fields[c.action];if(!f||Object.keys(c).length!==f.length||Object.keys(c).some(function(k){return !f.includes(k);}))return 'Unsupported or incomplete Schedule command.';
  if(['shift','range','note'].includes(c.action)&&!cfScheduleKey12QG(c.emp))return 'Invalid employee ID.';
  if(['shift','note'].includes(c.action)&&!cfSchedValidDate12NB(c.date))return 'Invalid calendar date.';
- if(['shift','range'].includes(c.action)&&![null,'','D','N'].includes(c.code))return 'Invalid shift code.';
+ if(['shift','range'].includes(c.action)&&c.code!==null&&!CF_SCHEDULE_CODES_R3.includes(c.code))return 'Invalid shift code.';
  if(c.action==='range'&&!cfScheduleDates12QG(c.start,c.end))return 'Choose a valid date range of at most 90 days.';
  if(['shift','note'].includes(c.action)&&(typeof c.expected!=='string'||c.expected.length>24000))return 'Missing cell-state precondition.';
  if(c.action==='range'&&(!Array.isArray(c.expected)||c.expected.length!==cfScheduleDates12QG(c.start,c.end).length||c.expected.some(function(x){return typeof x!=='string'||x.length>24000;})))return 'Missing date-range preconditions.';
@@ -46615,6 +46619,124 @@ function cfInstallSearchDisplayR2(){
  return window.CFSearchDisplayR2;
 }
 cfInstallSearchDisplayR2();
+
+
+/* Schedule R3: dated private workbook baseline, preserved local overrides and history.
+ * No workbook/employee data are embedded here. No startup import or storage write. */
+var CF_SCHEDULE_R3={revision:'12QW-SCHEDULE-R3',cache:new WeakMap(),dialog:null,showRetained:false};
+var CF_SCHEDULE_CODES_R3=['','D','N','D+','N+','TRAINING','PTO','PTO_COVERED','VACANT','VACANT_COVERED','SICK','ON_CALL','FAMILY_CARE','FAMILY_CARE_COVERED','PARENTAL','UNASSIGNED'];
+function cfScheduleDayR3(ds){if(!cfSchedValidDate12NB(ds))return NaN;var p=ds.split('-').map(Number);return Math.floor(Date.UTC(p[0],p[1]-1,p[2])/86400000);}
+function cfScheduleLabelR3(code){return {'':'Off',D:'Day shift',N:'Night shift','D+':'Picked up day','N+':'Picked up night',TRAINING:'Training',PTO:'PTO - needs coverage',PTO_COVERED:'PTO - covered',VACANT:'Vacant - needs coverage',VACANT_COVERED:'Vacant - covered',SICK:'Sick',ON_CALL:'On call',FAMILY_CARE:'Family care - needs coverage',FAMILY_CARE_COVERED:'Family care - covered',PARENTAL:'Parental leave',UNASSIGNED:'No assignment'}[code]||'Unknown code';}
+function cfScheduleShortR3(code){return {'':'OFF',D:'D',N:'N','D+':'D+','N+':'N+',TRAINING:'TRN',PTO:'PTO',PTO_COVERED:'PTO\u2713',VACANT:'VAC',VACANT_COVERED:'VAC\u2713',SICK:'SICK',ON_CALL:'CALL',FAMILY_CARE:'FC',FAMILY_CARE_COVERED:'FC\u2713',PARENTAL:'PARENT',UNASSIGNED:'\u2014'}[code]||'?';}
+function cfScheduleClassR3(code){return ['D','D+'].includes(code)?'is-day':['N','N+'].includes(code)?'is-night':['PTO','VACANT','FAMILY_CARE'].includes(code)?'is-needs-coverage-r3':/_COVERED$/.test(code)?'is-covered-r3':['TRAINING','ON_CALL'].includes(code)?'is-special-r3':code===''?'is-off':'is-empty';}
+function cfScheduleSafeJSONR3(text){if(typeof text!=='string'||text.length>4000000)throw Error('File is too large for Schedule import.');return JSON.parse(text,function(k,v){if(['__proto__','prototype','constructor'].includes(k))throw Error('Unsafe object key.');return v;});}
+function cfScheduleValidateR3(p,installed){
+ function obj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+ function txt(x,n){return typeof x==='string'&&x.length<=n;}
+ function fail(m){throw Error('Schedule import: '+m);}
+ if(!obj(p)||p.schema!=='clearfork-schedule-calendar'||p.version!==1)fail('not a prepared calendar file. Select the PRIVATE_IMPORT.json, not the original Excel file or a browser backup.');
+ var top=['schema','version','id','title','start','end','codes','rows','calendarFlags','coverage','source'].concat(installed?['priorEmployeeIds']:[]);if(Object.keys(p).some(function(k){return !top.includes(k);}))fail('unexpected top-level field.');
+ if(installed&&(!Array.isArray(p.priorEmployeeIds)||p.priorEmployeeIds.length>500||!p.priorEmployeeIds.every(cfScheduleKey12QG)))fail('invalid preserved-roster index.');
+ if(!txt(p.id,100)||!/^[A-Za-z0-9_-]+$/.test(p.id)||!txt(p.title,200))fail('invalid source identity.');
+ var start=cfScheduleDayR3(p.start),end=cfScheduleDayR3(p.end),n=end-start+1;
+ if(!Number.isInteger(n)||n<1||n>3660||p.start<'2027-01-01'||p.end>'2100-12-31')fail('invalid date coverage.');
+ if(!Array.isArray(p.codes)||JSON.stringify(p.codes)!==JSON.stringify(CF_SCHEDULE_CODES_R3))fail('shift-code legend does not match.');
+ if(!Array.isArray(p.rows)||!p.rows.length||p.rows.length>100)fail('invalid roster.');
+ var ids=new Set(),owners=new Set();
+ p.rows.forEach(function(r){
+  if(!obj(r)||Object.keys(r).some(function(k){return !['key','name','team','kind','calendar','notes','personRow'].concat(installed?['employeeId']:[]).includes(k);})||!cfScheduleKey12QG(r.key)||ids.has(r.key)||!txt(r.name,100)||!r.name.trim()||!txt(r.team,80)||!['work','vacancy','on-call'].includes(r.kind)||!txt(r.calendar,n)||r.calendar.length!==n||!/^[0-9a-f]+$/.test(r.calendar))fail('invalid row or dated shift series.');ids.add(r.key);
+  if(installed){if(!cfScheduleKey12QG(r.employeeId)||owners.has(r.employeeId))fail('missing or repeated employee mapping.');owners.add(r.employeeId);}
+  if(!obj(r.notes)||Object.keys(r.notes).length>n)fail('invalid source notes.');
+  Object.keys(r.notes).forEach(function(ds){if(!cfSchedValidDate12NB(ds)||ds<p.start||ds>p.end||!txt(r.notes[ds],12000))fail('invalid source note/date.');});
+ });
+ p.rows.forEach(function(r){if(r.kind==='on-call'&&(!ids.has(r.personRow)||p.rows.find(function(x){return x.key===r.personRow;}).kind==='on-call'))fail('on-call row lacks its person.');});
+ if(!obj(p.calendarFlags)||Object.keys(p.calendarFlags).length>n)fail('invalid calendar markers.');
+ Object.keys(p.calendarFlags).forEach(function(ds){var f=p.calendarFlags[ds];if(!cfSchedValidDate12NB(ds)||ds<p.start||ds>p.end||!obj(f)||!txt(f.holiday,200)||typeof f.payday!=='boolean')fail('invalid holiday/payday entry.');});
+ if(!Array.isArray(p.coverage)||p.coverage.length>1000)fail('invalid source coverage list.');
+ p.coverage.forEach(function(c){if(!obj(c)||!Number.isInteger(c.row)||!cfSchedValidDate12NB(c.date)||c.date<p.start||c.date>p.end||!['person','shift','type','coveredBy','status','note'].every(function(k){return txt(c[k],k==='note'?12000:200);}))fail('invalid source coverage row.');});
+ if(!obj(p.source)||Object.keys(p.source).some(function(k){return !['filename','sha256','sheets','basis'].includes(k);})||!txt(p.source.filename,200)||!txt(p.source.basis,1200)||!txt(p.source.sha256,64)||!/^[a-f0-9]{64}$/.test(p.source.sha256)||!Array.isArray(p.source.sheets)||p.source.sheets.length>50||!p.source.sheets.every(function(x){return txt(x,100);}))fail('invalid workbook provenance.');
+ return {days:n,rows:p.rows.length,start:p.start,end:p.end};
+}
+function cfScheduleImportedR3(S){
+ if(!S||!S.workbookScheduleR3)return null;var p=S.workbookScheduleR3,c=CF_SCHEDULE_R3.cache.get(p);if(c)return c;
+ try{var v=cfScheduleValidateR3(p,true),map=new Map(p.rows.map(function(r){return [r.employeeId,r];}));c={ok:true,source:p,rows:map,startDay:cfScheduleDayR3(p.start),days:v.days};}catch(e){c={ok:false,error:e.message,source:p,rows:new Map()};}
+ CF_SCHEDULE_R3.cache.set(p,c);return c;
+}
+function cfScheduleBaseR3(S,id,ds){var c=cfScheduleImportedR3(S);if(!c)return null;if(!c.ok)return {available:false,code:'UNASSIGNED',error:c.error};var row=c.rows.get(id);if(!row||ds<c.source.start)return null;var i=cfScheduleDayR3(ds)-c.startDay;if(!Number.isInteger(i)||i<0||i>=c.days)return {available:false,code:'UNASSIGNED',row:row,outside:true};return {available:true,code:c.source.codes[parseInt(row.calendar[i],16)],row:row,note:row.notes[ds]||'',source:c.source};}
+function cfScheduleRowsR3(S,start,end){
+ var current=S.employees.filter(function(e){return e.active;}),c=cfScheduleImportedR3(S);if(!c||!c.ok||end<c.source.start)return current.filter(function(e){return !c||(!e.scheduleAddedR3&&!e.scheduleRoleR3);}).slice().sort(function(a,b){return a.crew-b.crew;});
+ var assigned=c.source.rows.map(function(r,i){var e=current.find(function(x){return x.id===r.employeeId;});return e?Object.assign({},e,{crew:/^Team (\d+)$/.test(r.team)?Number(r.team.slice(5)):5,teamLabelR3:r.team,orderR3:i}):null;}).filter(Boolean),prior=c.source.priorEmployeeIds||[];
+ return assigned.concat(current.filter(function(e){return !c.rows.has(e.id)&&(CF_SCHEDULE_R3.showRetained||!prior.includes(e.id));}));
+}
+function cfScheduleSourceBannerR3(S){var c=cfScheduleImportedR3(S);if(!c)return '';if(!c.ok)return '<p role="alert">Imported Schedule is unavailable: '+schedEsc(c.error)+'. The saved archive was not cleared.</p>';
+ return '<div class="cf-sched-source-r3"><strong>Workbook schedule: '+schedEsc(c.source.start)+' through '+schedEsc(c.source.end)+'</strong><p>Manual entries and day notes remain editable and take priority. Reset to schedule removes only the selected manual shift. Earlier dates keep their previous history. No rotation is guessed beyond this file.</p><button type="button" data-schedule-r3="start">Go to schedule start</button> <button type="button" data-schedule-r3="retained">'+(CF_SCHEDULE_R3.showRetained?'Hide':'Show')+' other retained employees</button><details><summary>Source coverage / imported notes ('+c.source.coverage.length+')</summary><p>Snapshot from the workbook, not a live Excel connection. Manual cell edits do not automatically reassign another employee; edit both affected cells. Source differences are retained in the exact employee/day notes.</p>'+c.source.coverage.map(function(x){return '<p>'+schedEsc(x.date+' | '+x.person+' | '+x.shift+' | '+x.type+' | '+x.status+(x.coveredBy?' | '+x.coveredBy:'')+(x.note?' | '+x.note:''))+'</p>';}).join('')+'</details></div>';
+}
+function cfScheduleMappingR3(S,p){
+ var out={};p.rows.filter(function(r){return r.kind!=='on-call';}).forEach(function(r){var name=r.name.trim().toLowerCase(),exact=S.employees.filter(function(e){return e.active===true&&e.scheduleRoleR3!=='on-call'&&String(e.name).trim().toLowerCase()===name;}),first=S.employees.filter(function(e){return e.active===true&&e.scheduleRoleR3!=='on-call'&&String(e.name).trim().toLowerCase().split(/\s+/)[0]===name;});var hits=exact.length?exact:first;out[r.key]=hits.length===1?hits[0].id:'NEW';});return out;
+}
+function cfScheduleMergeR3(S,p,mapping){
+ cfScheduleValidateR3(p,false);if(!S||!Array.isArray(S.employees)||!S.shifts||!S.rotations||!S.notes||!S.dayNotes)throw Error('Current Schedule was not loaded safely.');
+ var out=JSON.parse(JSON.stringify(S)),source=JSON.parse(JSON.stringify(p)),used=new Set(),allIds=new Set(out.employees.map(function(e){return e.id;}));
+ if(allIds.size!==out.employees.length)throw Error('Existing employee IDs are duplicated. No import applied.');
+ function fresh(stem){var id=stem,n=2;while(allIds.has(id)||Object.prototype.hasOwnProperty.call(out.shifts,id)||Object.prototype.hasOwnProperty.call(out.dayNotes,id))id=stem+'_'+n++;allIds.add(id);return id;}
+ source.priorEmployeeIds=S.workbookScheduleR3&&S.workbookScheduleR3.priorEmployeeIds||S.employees.map(function(e){return e.id;});
+ source.rows.forEach(function(r){if(r.kind==='on-call')return;var choice=mapping[r.key],e;if(choice==='NEW'){
+   e={id:fresh('schedule_'+r.key),name:r.name,crew:/^Team (\d+)$/.test(r.team)?Number(r.team.slice(5)):5,active:true,scheduleAddedR3:true};out.employees.push(e);out.shifts[e.id]={};
+  }else{e=cfScheduleEmployee12QG(out,choice);if(!e)throw Error('Choose one active employee for '+r.name+'.');}
+  if(used.has(e.id))throw Error('Two workbook people cannot use the same employee record.');used.add(e.id);r.employeeId=e.id;
+ });
+ source.rows.forEach(function(r){if(r.kind!=='on-call')return;var parent=source.rows.find(function(x){return x.key===r.personRow;}),person=out.employees.find(function(x){return x.id===parent.employeeId;}),old=(S.workbookScheduleR3&&S.workbookScheduleR3.rows||[]).find(function(x){return x.kind==='on-call'&&x.personRow===r.personRow;}),e=old&&out.employees.find(function(x){return x.id===old.employeeId&&x.ownerEmployeeId===person.id&&x.active;});
+  if(!e){e={id:fresh('oncall_'+person.id),name:person.name+' / On call',crew:5,active:true,scheduleRoleR3:'on-call',ownerEmployeeId:person.id};out.employees.push(e);out.shifts[e.id]={};}r.employeeId=e.id;
+ });
+ cfScheduleValidateR3(source,true);out.workbookScheduleR3=source;return out;
+}
+function cfScheduleDownloadR3(name,value){var blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);}
+function cfScheduleCloseImportR3(){var v=CF_SCHEDULE_R3.dialog;if(!v)return;v.closed=true;if(v.root)v.root.remove();CF_SCHEDULE_R3.dialog=null;if(v.applied&&PLANT.popup==='schedule')renderScreen();var b=document.querySelector('[data-schedule-r3="import"]');if(b)b.focus();}
+function cfScheduleOpenImportR3(){
+ if(IS_CLIENT){alert('Use the primary Schedule window to import a calendar. Existing paired editing stays available.');return;}
+ if(!PLANT.sched||PLANT._schedLoadFailed12PP){alert('The saved Schedule must load successfully before importing.');return;}
+ cfScheduleCloseImportR3();var active=document.activeElement,root=document.createElement('div');root.id='cfScheduleImportR3';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Import updated Schedule');root.className='cf-sched-import-r3';
+ root.innerHTML='<section><header><h2>Import updated Schedule</h2><button type="button" data-r3-close>Close</button></header><p>Choose the prepared private schedule JSON. This file stays in this browser; do not upload the workbook or private import file to public GitHub.</p><input type="file" accept=".json,application/json" data-r3-file aria-label="Choose prepared Schedule JSON"><div data-r3-result aria-live="polite"></div></section>';document.body.appendChild(root);
+ var v={root:root,closed:false,reading:0,payload:null,mapping:null,base:null,downloaded:false,oldFocus:active};CF_SCHEDULE_R3.dialog=v;
+ root.querySelector('[data-r3-close]').onclick=cfScheduleCloseImportR3;root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();cfScheduleCloseImportR3();}if(e.key==='Tab'){var a=Array.from(root.querySelectorAll('button,input,select')).filter(function(x){return !x.disabled&&!x.hidden;}),first=a[0],last=a[a.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+ root.querySelector('[data-r3-file]').addEventListener('change',function(e){var f=e.target.files[0],token=++v.reading,body=root.querySelector('[data-r3-result]');v.payload=null;v.downloaded=false;body.textContent='Reading calendar...';if(!f)return;if(f.size>4000000){body.textContent='File is too large. Choose the prepared PRIVATE_IMPORT.json.';return;}cfReadFile12PP(f,'text',function(text,ok){if(v.closed||v.reading!==token)return;try{if(!ok)throw Error('The file could not be read.');var p=cfScheduleSafeJSONR3(text);cfScheduleValidateR3(p,false);v.payload=p;v.mapping=cfScheduleMappingR3(PLANT.sched,p);v.base=JSON.stringify(PLANT.sched);cfSchedulePreviewR3(v);}catch(err){body.textContent=err.message;}});});root.querySelector('[data-r3-file]').focus();
+}
+function cfSchedulePreviewR3(v){
+ var p=v.payload,body=v.root.querySelector('[data-r3-result]'),S=PLANT.sched,existing=cfScheduleImportedR3(S);body.textContent='';
+ function el(tag,text,parent){var e=document.createElement(tag);if(text!=null)e.textContent=text;(parent||body).appendChild(e);return e;}
+ el('h3',p.title);el('p',p.start+' through '+p.end+' | '+p.rows.length+' duty rows | '+p.coverage.length+' source coverage entries.');
+ if(existing&&existing.ok&&existing.source.id===p.id)el('p','This same workbook is already installed. Re-importing does not remove manual overrides.');
+ el('p','Confirm each name below. Unique first-name matches are suggestions, not proof of identity. Existing records, older dates, manual shifts, notes, and Undo history will not be erased. On-call rows remain separate from the same person\u2019s work shifts.');
+ var table=el('table'),th=el('tr',null,el('thead',null,table));el('th','Workbook row',th);el('th','Use existing employee / add new',th);var tb=el('tbody',null,table);
+ p.rows.filter(function(r){return r.kind!=='on-call';}).forEach(function(r){var tr=el('tr',null,tb);el('td',r.name+' / '+r.team,tr);var cell=el('td',null,tr),sel=el('select',null,cell);sel.dataset.r3Map=r.key;sel.setAttribute('aria-label','Employee match for '+r.name);var op=el('option','Add new: '+r.name,sel);op.value='NEW';S.employees.filter(function(e){return e.active===true&&e.scheduleRoleR3!=='on-call';}).forEach(function(e){var o=el('option',e.name,sel);o.value=e.id;});sel.value=v.mapping[r.key];sel.onchange=function(){v.mapping[r.key]=sel.value;};});
+ var oldOverrides=0;Object.keys(S.shifts||{}).forEach(function(id){Object.keys(S.shifts[id]||{}).forEach(function(ds){if(ds>=p.start&&ds<=p.end)oldOverrides++;});});el('p',oldOverrides+' existing dated manual entries in this range will continue to override the imported baseline. Use Reset to schedule on a selected cell to remove its manual shift override.');
+ var backup=el('button','1. Download current Schedule backup');backup.type='button';backup.onclick=function(){if(JSON.stringify(PLANT.sched)!==v.base){status.textContent='Schedule changed after preview. Reselect the file to review the current state.';return;}cfScheduleDownloadR3('ClearFork_Schedule_Before_Import_PRIVATE.json',{schema:'clearfork-schedule-backup',version:1,build:CF_APPLICATION_BUILD_12OA,exportedAt:new Date().toISOString(),data:PLANT.sched});v.downloaded=true;status.textContent='Backup download requested. Confirm it was saved before applying.';};
+ var l=el('label'),check=el('input',null,l);check.type='checkbox';check.dataset.r3Confirm='true';l.appendChild(document.createTextNode(' I saved the backup and checked the employee matches/date range.'));
+ var apply=el('button','2. Apply schedule and save');apply.type='button';apply.dataset.r3Apply='true';var status=el('p','No saved records have changed.');status.setAttribute('role','status');
+ apply.onclick=function(){
+  if(!v.downloaded||!check.checked){status.textContent='Download/save your current Schedule backup and confirm the employee matches first.';return;}
+  if(v.closed||PLANT._schedLoadFailed12PP||CF_SCHEDULE_LINK_12QG.writing||CF_SCHEDULE_LINK_12QG.writeQueue.length||CF_SCHEDULE_LINK_12QG.busy){status.textContent='The primary has a pending save or could not read the archive. Finish that operation before importing.';return;}
+  if(JSON.stringify(PLANT.sched)!==v.base){status.textContent='Schedule changed since this preview. Reselect the file; no import applied.';return;}
+  try{var next=cfScheduleMergeR3(PLANT.sched,p,v.mapping);PLANT.sched=next;v.applied=true;v.base=JSON.stringify(next);CF_SCHEDULE_VIEW_12NB.start=p.start;CF_SCHEDULE_VIEW_12NB.goto=p.start;PLANT.schedPick=null;PLANT.schedCellNoteDraft=null;PLANT.schedBulkOpen=false;PLANT.schedBulkDraft=null;apply.disabled=true;backup.disabled=true;status.textContent='Applied in this page. Waiting for the existing primary save and read-back confirmation...';
+   schedSave(function(ok){if(v.closed)return;status.textContent=ok?'Schedule save read-back confirmed in this browser. Close this review to edit the new calendar.':'Schedule is applied in this page, but save is NOT confirmed. Keep this tab open. Use Save now and export the current Schedule before closing.';});cfScheduleBroadcast12QG(true);
+  }catch(e){status.textContent=e.message;}
+ };
+}
+function cfScheduleExtendedEditR3(button){
+ var S=PLANT.sched,pick=PLANT.schedPick;if(!S||!pick)return;var sel=document.getElementById('cfScheduleCodeR3'),code=sel&&sel.value;if(!CF_SCHEDULE_CODES_R3.includes(code))return;
+ var emp=button.getAttribute('data-emp'),date=button.getAttribute('data-date');if(emp!==pick.emp||date!==pick.date||!cfScheduleEmployee12QG(S,emp)||!cfSchedValidDate12NB(date))return;
+ if(IS_CLIENT){cfScheduleSend12QG({action:'shift',dataset:CF_SCHEDULE_LINK_12QG.dataset,emp:emp,date:date,code:code,expected:cfScheduleCellState12QG(S,emp,date,'shift')});return;}
+ if(PLANT._schedLoadFailed12PP){alert('The saved Schedule could not be read safely.');return;}schedPushUndo([schedChangeOne(S,emp,date,code)]);schedSave();renderScreen();
+}
+function cfInstallScheduleR3(){
+ if(window.CFScheduleR3)return window.CFScheduleR3;
+ var css=document.createElement('style');css.id='cfScheduleStyleR3';css.textContent='.cf-sched-source-r3{margin:10px 0;padding:12px;background:#152b3b;color:#dceaf4;border:1px solid #7698aa;border-radius:7px}.cf-sched-source-r3 p{margin:5px 0;font-size:12px}.cf-sched-source-r3 details{margin-top:7px}.cf-sched-cell12nb.is-needs-coverage-r3{background:#ffe5e3!important;color:#8b1911!important;border:2px solid #b33932!important}.cf-sched-cell12nb.is-covered-r3{background:#e2f4e5!important;color:#164a28!important}.cf-sched-cell12nb.is-special-r3{background:#ede5fb!important;color:#402566!important}.cf-sched-import-r3{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:12px}.cf-sched-import-r3>section{box-sizing:border-box;width:min(900px,96vw);max-height:94vh;overflow:auto;background:#10212c;color:#e4eff8;border:1px solid #54788e;border-radius:10px;padding:16px;font:14px/1.5 Segoe UI,Arial,sans-serif}.cf-sched-import-r3 header{padding:0;display:flex;justify-content:space-between;align-items:center;gap:10px}.cf-sched-import-r3 h2{font-size:19px}.cf-sched-import-r3 table{width:100%;table-layout:fixed;border-collapse:collapse}.cf-sched-import-r3 td,.cf-sched-import-r3 th{text-align:left;padding:5px;border-bottom:1px solid #3f5667;overflow-wrap:anywhere}.cf-sched-import-r3 select{width:100%;min-width:0;font-size:12px}.cf-sched-import-r3 button{margin:6px 4px 6px 0}.cf-sched-import-r3 label{display:block;font-size:13px;margin:12px 0;color:#e4eff8}.cf-sched-extended-r3{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cf-sched-extended-r3 select{min-width:180px;max-width:100%}';document.head.appendChild(css);
+ var host=document.getElementById('eqtscr');host.addEventListener('click',function(e){var b=e.target.closest('[data-schedule-r3]');if(!b||!host.contains(b))return;e.preventDefault();e.stopImmediatePropagation();var a=b.dataset.scheduleR3;
+  if(a==='import')cfScheduleOpenImportR3();else if(a==='export')cfScheduleDownloadR3('ClearFork_Schedule_Current_PRIVATE.json',{schema:'clearfork-schedule-backup',version:1,build:CF_APPLICATION_BUILD_12OA,exportedAt:new Date().toISOString(),data:PLANT.sched});else if(a==='extended')cfScheduleExtendedEditR3(b);else if(a==='retained'){CF_SCHEDULE_R3.showRetained=!CF_SCHEDULE_R3.showRetained;renderScreen();}else if(a==='start'){var current=cfScheduleImportedR3(PLANT.sched);if(current&&current.ok){CF_SCHEDULE_VIEW_12NB.start=current.source.start;CF_SCHEDULE_VIEW_12NB.goto=current.source.start;renderScreen();}}
+ },true);
+ window.CFScheduleR3={revision:CF_SCHEDULE_R3.revision,status:function(){var c=cfScheduleImportedR3(PLANT.sched);return {revision:CF_SCHEDULE_R3.revision,installed:!!c&&c.ok,start:c&&c.ok?c.source.start:null,end:c&&c.ok?c.source.end:null,scope:'Browser-local employee schedule; no upload/provider/cloud sync.'};}};return window.CFScheduleR3;
+}
+cfInstallScheduleR3();
 
 
 if(window.CFAcceptance12OP){window.CFAcceptance12OP.raycastTarget=cfAcceptanceRayTarget12OP;window.CFAcceptance12OP.finishMain(cfRuntimeAcceptanceProbe12OP);}

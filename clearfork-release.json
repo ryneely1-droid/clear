@@ -136,11 +136,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 8460134,
+      "bytes": 8485040,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "419b4ccbb2c6a4e4e3d128d24851e966b69f0bf95aa0fd785ff0d28c2225d696"
+      "sha256": "93e1120b7b9d4b84fbbd8142c6b60417a0b4645ac626fcf57ca01a464e87efad"
     },
     {
       "bytes": 13333,
@@ -283,11 +283,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 342277,
+      "bytes": 342369,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "0170618ae0aa1daaef22401bf5859c7c3a48419dbbc1fccc4a8c0f4c504bb73b"
+      "sha256": "bffa83288fdf568649891322b8e341b2d29ad9b5581a30e18f90540255121122"
     },
     {
       "bytes": 24301,
