@@ -77,6 +77,7 @@
 <!-- 12LK: cumulative 12LI/12LJ plus repaired source/model initialization order, restored cold/flare/flow runtime, and live feature checks. No source facts, equipment routes, controls or user data removed. -->
 <!-- 12LJ: TK-8100 same-plate corroboration, oil relief loops and protection verification. Preserve 12LH and match main/Ryan 12LJ. -->
 <meta name="cf-deployment-package" content="12QW-ROOT">
+<meta name="cf-filing-repair" content="12QW-FILING-R1">
 <!-- 12KQ: existing expander/booster vendor refinement. Frick 12KP retained; no main-process/control/storage changes. -->
 <!-- 12KP: Frick C-1140/1141/1142 vendor presentation and XV-1000B body plate. Expander untouched; controls/history/storage preserved. Match RYAN-2026-10-13-12KP. -->
 <!--12KM: existing residue suction XV/PV geometry reconciled, body plate source, and deduplicated fractionator-control references. Baseline12KL preserved.-->
@@ -131,7 +132,7 @@
 <link rel="preload" as="script" href="./clearfork-official-test.js?v=12QW">
 <link rel="preload" as="script" href="./clearfork-peer.js?v=12QW">
 <link rel="preload" as="script" href="./clearfork-storage.js?v=12QW">
-<link rel="preload" as="script" href="./clearfork-main.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-main.js?v=12QW&amp;filing=R1">
 <!-- 12IA: expander visual enhancement; M2145 and targeted M2140 source review; XV-6060 and PV-6050A photos. Paired backend RYAN-2026-10-06-12II. -->
 <!-- 12HW: FCV-1422 actuator-only source; M2120 Rev 8 heater refinement. Matched with RYAN-2026-10-06-12II. No process/storage change. -->
 <!-- 12HU: filter flare clearance / M2110 Rev 8 / XV-1438B. Startup password deferred. -->
@@ -1855,7 +1856,7 @@ try{window.CFDashboard12KL=window.CFCreateDashboard12KL(document);}catch(e){wind
 <script src="./clearfork-official-test.js?v=12QW" onerror="if(window.CF12KQDeploymentD1)window.CF12KQDeploymentD1.fail('clearfork-official-test.js')"></script>
 <script data-cf-asset12op="clearfork-peer.js" src="./clearfork-peer.js?v=12QW" onload="window.CFAcceptance12OP.asset('clearfork-peer.js',true)" onerror="window.CFAcceptance12OP.asset('clearfork-peer.js',false);window.CF12KQDeploymentD1.fail('clearfork-peer.js')"></script>
 <script data-cf-asset12op="clearfork-storage.js" src="./clearfork-storage.js?v=12QW" onload="window.CFAcceptance12OP.asset('clearfork-storage.js',true)" onerror="window.CFAcceptance12OP.asset('clearfork-storage.js',false);window.CF12KQDeploymentD1.fail('clearfork-storage.js')"></script>
-<script data-cf-asset12op="main" src="./clearfork-main.js?v=12QW" onload="window.CFAcceptance12OP.asset('main',true)" onerror="window.CFAcceptance12OP.asset('main',false);window.CF12KQDeploymentD1.fail('clearfork-main.js')"></script><!-- BATCH UPDATE 1/5: popup-scroll + plant-inlet labels + E221 labels + coldsep arrows -->
+<script data-cf-asset12op="main" src="./clearfork-main.js?v=12QW&amp;filing=R1" onload="window.CFAcceptance12OP.asset('main',true)" onerror="window.CFAcceptance12OP.asset('main',false);window.CF12KQDeploymentD1.fail('clearfork-main.js')"></script><!-- BATCH UPDATE 1/5: popup-scroll + plant-inlet labels + E221 labels + coldsep arrows -->
 
 <script>
 window.PETROSKILLS_12BX_REFERENCE = {
