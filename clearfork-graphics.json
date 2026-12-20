@@ -1,0 +1,42 @@
+{
+  "files": [],
+  "nativeAcceptance": "OPEN",
+  "optionalExternal": [
+    "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+  ],
+  "package": "three",
+  "packageMetadataVerification": null,
+  "runtimeMode": "external-pinned",
+  "schema": "clearfork-pinned-graphics",
+  "schemaVersion": 1,
+  "scope": "Exact pinned graphics only. The spreadsheet reader and authorized backend services remain external. No substitute version, runtime fallback or claim of native acceptance.",
+  "sources": [
+    {
+      "corroboratingUrl": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+      "id": "three-core",
+      "maximumBytes": 2000000,
+      "path": "vendor/three-r128/three.min.js",
+      "primaryUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r128/build/three.min.js",
+      "sourcePath": "build/three.min.js"
+    },
+    {
+      "corroboratingUrl": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
+      "id": "orbit-controls",
+      "maximumBytes": 150000,
+      "path": "vendor/three-r128/OrbitControls.js",
+      "primaryUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/js/controls/OrbitControls.js",
+      "sourcePath": "examples/js/controls/OrbitControls.js"
+    },
+    {
+      "corroboratingUrl": "https://cdn.jsdelivr.net/npm/three@0.128.0/LICENSE",
+      "id": "three-license",
+      "maximumBytes": 12000,
+      "path": "vendor/three-r128/LICENSE",
+      "primaryUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r128/LICENSE",
+      "sourcePath": "LICENSE"
+    }
+  ],
+  "status": "AWAITING_VERIFIED_VENDOR_BYTES",
+  "upstreamTag": "r128",
+  "version": "0.128.0"
+}

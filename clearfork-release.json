@@ -1,0 +1,389 @@
+{
+  "backend": {
+    "build": "RYAN-2026-12-19-12QW",
+    "signature": "CF-RYAN-CF40-12QW-20261219"
+  },
+  "baseline": "12QV",
+  "browser": {
+    "externalScripts": [
+      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+      "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"
+    ],
+    "localScriptOrder": [
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "clearfork-content.js",
+      "clearfork-reference.js",
+      "clearfork-recovery.js",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-storage.js",
+      "clearfork-main.js"
+    ]
+  },
+  "compatibility": {
+    "contentAcceptedBy": "payload-id-and-factory-list",
+    "contentBlocks": 193,
+    "contentBuild": "12QW",
+    "contentPayloadId": "cf-content-sha256-38eb22f42874d122565f6b114b295e8e77d30ad7968c61f6657a454669025b26",
+    "contentRuntimeCompatible": true,
+    "historianApiVersion": 1,
+    "historianBuild": "12QW",
+    "officialTestApiVersion": 1,
+    "officialTestBuild": "12QW",
+    "pairedWindowApiVersion": 1,
+    "pairedWindowBuild": "12QW",
+    "recoveryApiVersion": 1,
+    "recoveryBuild": "12QW",
+    "referenceApiVersion": 1,
+    "referenceBuild": "12QW",
+    "referenceContractId": "cf-reference-engine-b1a9c96fc1aa27cc5f441f40876637d0e26abefe2ded73a5295cd7643c4c17f8",
+    "referenceEngineSHA256": "b1a9c96fc1aa27cc5f441f40876637d0e26abefe2ded73a5295cd7643c4c17f8",
+    "storageApiVersion": 1,
+    "storageBuild": "12QW"
+  },
+  "contentInventory": {
+    "canonicalQuestions": 800,
+    "canonicalQuestionsSHA256": "133eb3d7bc59afe8be1f465f69e611a6a287271894cd8cd1aa550cfb05b50529",
+    "componentIdentitySHA256": "d5dfccdfc04971b5c3333d00283f3801897447c02602822921e160958230297a",
+    "components": 7696,
+    "contentFactories": 193,
+    "contentFactoryOutputsSHA256": "d5d8b89ac2fb0760e1e953023eef3f2ed4324de36c6f8c8226090877728b47ee",
+    "pipeRecordsSHA256": "7ae16378e54dd583aec0c0d1179fda8ff94aacedc9e610f2e54672b6bf4aeb71",
+    "pipeRoutes": 2070,
+    "processTopics": 72,
+    "referenceNotes": 3867,
+    "sourceDefinitionNamesSHA256": "e55fd662ee72d1e545c789ace56daf67971424c9f3e64d4a8880bcc6bf45460e",
+    "sourceDefinitions": 254,
+    "trainerFunctionSHA256": "5377b5e0f970a82ae3c43b449484f246a5e9d0ce50c6079102fb89b8d287214d"
+  },
+  "dependencyReview": {
+    "bundlerVerified": false,
+    "externalPackages": [
+      "@netlify/blobs"
+    ],
+    "reachableLocalFiles": [
+      "clearfork-reference.js",
+      "netlify/functions/ryan.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ],
+    "scope": "Static require closure and local module resolution only; not Netlify bundling, dependency installation, edge binding or deployment.",
+    "staticRelativeImports": [
+      {
+        "from": "netlify/functions/ryan.js",
+        "specifier": "../lib/ryan-shared.cjs",
+        "to": "netlify/lib/ryan-shared.cjs"
+      },
+      {
+        "from": "netlify/functions/ryan.js",
+        "specifier": "../lib/ryan-evidence.cjs",
+        "to": "netlify/lib/ryan-evidence.cjs"
+      },
+      {
+        "from": "netlify/functions/ryan.js",
+        "specifier": "../../clearfork-reference.js",
+        "to": "clearfork-reference.js"
+      },
+      {
+        "from": "netlify/lib/ryan-evidence.cjs",
+        "specifier": "../../clearfork-reference.js",
+        "to": "clearfork-reference.js"
+      }
+    ]
+  },
+  "deploymentGate": "USER_PUSH_AUTHORIZED_PREVIEW_ACCEPTANCE_REQUIRED",
+  "exclusions": [
+    "Original P&ID/photo media not bundled; source provenance is retained.",
+    "Private browser records, credentials and cloud histories are not collected.",
+    "Existing project config, package/lockfiles, environment settings and Netlify edge bindings are not replaced or guessed."
+  ],
+  "files": [
+    {
+      "bytes": 10064156,
+      "installationPath": "clearfork-content.js",
+      "path": "clearfork-content.js",
+      "role": "browser-script",
+      "sha256": "370063e7b783d92092fb3a48622f20bc602cdc12f19ea5cd4550dd2a0fa05fa7"
+    },
+    {
+      "bytes": 1680,
+      "installationPath": "clearfork-graphics.json",
+      "path": "clearfork-graphics.json",
+      "role": "pinned-graphics-dependency-contract",
+      "sha256": "960173af2b3e72fa60be5f0f3b45e4d915e8410aed46cce6b5f3d755b95604cf"
+    },
+    {
+      "bytes": 27369,
+      "installationPath": "clearfork-historian.js",
+      "path": "clearfork-historian.js",
+      "role": "browser-local-trend-archive",
+      "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
+    },
+    {
+      "bytes": 8426786,
+      "installationPath": "clearfork-main.js",
+      "path": "clearfork-main.js",
+      "role": "browser-script",
+      "sha256": "8d57a5c139a60bafb114952b615197da0431a06b12a9b5f9c0f4c73b6a94696a"
+    },
+    {
+      "bytes": 13333,
+      "installationPath": "clearfork-official-test.js",
+      "path": "clearfork-official-test.js",
+      "role": "browser-isolated-official-test-launcher",
+      "sha256": "ac8fd2258ca4d63fbf716fe147002e5044760aac3350cdb1ae1f7548c9f9637f"
+    },
+    {
+      "bytes": 9466,
+      "installationPath": "clearfork-peer.js",
+      "path": "clearfork-peer.js",
+      "role": "browser-paired-window-contract",
+      "sha256": "abc307f84e7ba5cc912230102f46ea60b88bdcbe4e5033d90fbe3be03fcd63ad"
+    },
+    {
+      "bytes": 24654,
+      "installationPath": "clearfork-recovery.js",
+      "path": "clearfork-recovery.js",
+      "role": "browser-selective-archive-recovery",
+      "sha256": "d978796de33a323140f149f49bd8cce4be6a22ebeab5c8540e3590e3d1ca0641"
+    },
+    {
+      "bytes": 444041,
+      "installationPath": "clearfork-reference.js",
+      "path": "clearfork-reference.js",
+      "role": "browser-and-server-shared-reference",
+      "sha256": "e444d3c25d661ca8258d2a754bacd41ff18548cad3e81b0cd50ebc9701b73d42"
+    },
+    {
+      "bytes": 11029,
+      "installationPath": "clearfork-storage.js",
+      "path": "clearfork-storage.js",
+      "role": "browser-local-save-contract",
+      "sha256": "e7600d78e470c36658b1c6a96ae336b5c1b44f6167dfba537b07ae5ba8b87e96"
+    },
+    {
+      "bytes": 122823,
+      "installationPath": "data-01-cf_text_pool_12kg.js",
+      "path": "data-01-cf_text_pool_12kg.js",
+      "role": "retained-browser-data",
+      "sha256": "03dd0673e5283c9574baf42870df20356207962b9377767ba83aa1bc6066bb7e"
+    },
+    {
+      "bytes": 210118,
+      "installationPath": "data-02-cf_color_plan_12jf.js",
+      "path": "data-02-cf_color_plan_12jf.js",
+      "role": "retained-browser-data",
+      "sha256": "742559914a09d80d9d8bd075b806fb2f82699cd8252e9cb7a476e57c987846dd"
+    },
+    {
+      "bytes": 133256,
+      "installationPath": "data-03-cf_drain_audit_12jl.js",
+      "path": "data-03-cf_drain_audit_12jl.js",
+      "role": "retained-browser-data",
+      "sha256": "935f512405ed28ff89256cc4f11600f48c54713df09a2638b8fa2caad779bf23"
+    },
+    {
+      "bytes": 137743,
+      "installationPath": "data-04-cf_drain_audit_12jn.js",
+      "path": "data-04-cf_drain_audit_12jn.js",
+      "role": "retained-browser-data",
+      "sha256": "8e7c3bf47e8e34d4d92f9d13496ed9b495c385d9f60b84ff2c417cb3763c927a"
+    },
+    {
+      "bytes": 116973,
+      "installationPath": "data-05-cf_drain_audit_12jr.js",
+      "path": "data-05-cf_drain_audit_12jr.js",
+      "role": "retained-browser-data",
+      "sha256": "6212ec4e0063c6bc102c80d1496ed2baf8c6849571c60caffa857ef3a6170cc7"
+    },
+    {
+      "bytes": 201681,
+      "installationPath": "data-06-cf_source_12jv.js",
+      "path": "data-06-cf_source_12jv.js",
+      "role": "retained-browser-data",
+      "sha256": "dc48f5bd91e4607b4375439a087e01961da8a27d1b7d1c8cf9cf03c243f90202"
+    },
+    {
+      "bytes": 114086,
+      "installationPath": "data-07-cf_source_12jw.js",
+      "path": "data-07-cf_source_12jw.js",
+      "role": "retained-browser-data",
+      "sha256": "08b58c83f65d0c824b396b89c569229810aa70dc3ca1bc53b8312133673552b8"
+    },
+    {
+      "bytes": 219295,
+      "installationPath": "data-08-cf_source_12jx.js",
+      "path": "data-08-cf_source_12jx.js",
+      "role": "retained-browser-data",
+      "sha256": "63e189f73da859d26cdfd585ef73fd865d6c200bb6f28edcd80bba9b12a18c30"
+    },
+    {
+      "bytes": 1337894,
+      "installationPath": "data-09-cf_model_12jy.js",
+      "path": "data-09-cf_model_12jy.js",
+      "role": "retained-browser-data",
+      "sha256": "3bb4350040930ed8d01959de5de4980f20f1ec9b61c553110f1c5451eadf91cd"
+    },
+    {
+      "bytes": 791999,
+      "installationPath": "data-10-cf_model_12jz.js",
+      "path": "data-10-cf_model_12jz.js",
+      "role": "retained-browser-data",
+      "sha256": "e92b8bc9f1ffc86ce79d33619394497cd4e3944fcbb48d19a6c89c36579a2f34"
+    },
+    {
+      "bytes": 5973238,
+      "installationPath": "data-11-cf_trace_data_12iz.js",
+      "path": "data-11-cf_trace_data_12iz.js",
+      "role": "retained-browser-data",
+      "sha256": "3202a89f5948607b7df20bdc4a53560c474b72202677773367f25ffd0e11bca6"
+    },
+    {
+      "bytes": 375235,
+      "installationPath": "data-12-cf_phase_plan_12jh.js",
+      "path": "data-12-cf_phase_plan_12jh.js",
+      "role": "retained-browser-data",
+      "sha256": "dd87092ac1d41be6809bfaac5ee6bdddf12ce1890f9e54b7b24eaf098a510960"
+    },
+    {
+      "bytes": 373842,
+      "installationPath": "data-13-cf_plate_audit_12kb.js",
+      "path": "data-13-cf_plate_audit_12kb.js",
+      "role": "retained-browser-data",
+      "sha256": "93dacdbd88954a3ec7866507c5db754c1a305e9e4334b769f2329329622325b0"
+    },
+    {
+      "bytes": 101169,
+      "installationPath": "data-14-cf_source_12ko.js",
+      "path": "data-14-cf_source_12ko.js",
+      "role": "retained-browser-data",
+      "sha256": "0ae4cb0d8d09fc72803d76e4d78d28100a69a136714b5c4ed8c8e34456ac8051"
+    },
+    {
+      "bytes": 629530,
+      "installationPath": "data-15-cf_source_12kp.js",
+      "path": "data-15-cf_source_12kp.js",
+      "role": "retained-browser-data",
+      "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
+    },
+    {
+      "bytes": 342091,
+      "installationPath": "index.html",
+      "path": "index.html",
+      "role": "browser-entry",
+      "sha256": "e54828f60ab6622089f768a70d212b5ca8d45ca4e792a381720139a08b66d99a"
+    },
+    {
+      "bytes": 24301,
+      "installationPath": "netlify/edge-functions/clearfork-access.js",
+      "path": "netlify/edge-functions/clearfork-access.js",
+      "role": "edge-access-source",
+      "sha256": "59e31b1de20d6b99354b80bdad39335c3fcd3ea884ff190c309a830048a93cff"
+    },
+    {
+      "bytes": 10222152,
+      "installationPath": "netlify/functions/ryan.js",
+      "path": "netlify/functions/ryan.js",
+      "role": "server-function-source",
+      "sha256": "d2b0f303129302c6465950fb74fae6700026368eae716e54d48a42ecefe4ea13"
+    },
+    {
+      "bytes": 489,
+      "installationPath": "netlify/lib/ryan-evidence.cjs",
+      "path": "netlify/lib/ryan-evidence.cjs",
+      "role": "server-helper-source",
+      "sha256": "03e7d002dec52fa1b07c3b7a9be4bb675273c7e1e9786dd08613a1234a2c1330"
+    },
+    {
+      "bytes": 28506,
+      "installationPath": "netlify/lib/ryan-shared.cjs",
+      "path": "netlify/lib/ryan-shared.cjs",
+      "role": "server-helper-source",
+      "sha256": "d031fa983e97d1be632bb802c6daa58cbd457022d3b0058b74c903cea71183c3"
+    }
+  ],
+  "graphicsDependencies": {
+    "files": [],
+    "nativeAcceptance": "OPEN",
+    "optionalExternal": [
+      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+    ],
+    "package": "three",
+    "packageMetadataVerification": null,
+    "runtimeMode": "external-pinned",
+    "schema": "clearfork-pinned-graphics",
+    "schemaVersion": 1,
+    "scope": "Exact pinned graphics only. The spreadsheet reader and authorized backend services remain external. No substitute version, runtime fallback or claim of native acceptance.",
+    "sources": [
+      {
+        "corroboratingUrl": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+        "id": "three-core",
+        "maximumBytes": 2000000,
+        "path": "vendor/three-r128/three.min.js",
+        "primaryUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r128/build/three.min.js",
+        "sourcePath": "build/three.min.js"
+      },
+      {
+        "corroboratingUrl": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
+        "id": "orbit-controls",
+        "maximumBytes": 150000,
+        "path": "vendor/three-r128/OrbitControls.js",
+        "primaryUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/js/controls/OrbitControls.js",
+        "sourcePath": "examples/js/controls/OrbitControls.js"
+      },
+      {
+        "corroboratingUrl": "https://cdn.jsdelivr.net/npm/three@0.128.0/LICENSE",
+        "id": "three-license",
+        "maximumBytes": 12000,
+        "path": "vendor/three-r128/LICENSE",
+        "primaryUrl": "https://raw.githubusercontent.com/mrdoob/three.js/r128/LICENSE",
+        "sourcePath": "LICENSE"
+      }
+    ],
+    "status": "AWAITING_VERIFIED_VENDOR_BYTES",
+    "upstreamTag": "r128",
+    "version": "0.128.0"
+  },
+  "handoffAfter": "CF-40",
+  "manifestHashScope": "All application inputs except this generated manifest. The enclosing archive hash covers the manifest too. These hashes are integrity checks, not signatures or field approval.",
+  "nextDeploymentAfter": "CF-40",
+  "nextRoadmapItem": "P&ID intake and open acceptance follow-up",
+  "openAcceptance": [
+    "Netlify bundler/dependency closure in actual project environment",
+    "Atomic authorized live deployment and existing-tab version compatibility",
+    "Native original-page rendering and actual-device journeys",
+    "CF-16 conservation/long-soak and prior source/calibration/crosswalk limitations",
+    "CF-30 vendor intake and local original-page/native acceptance",
+    "CF-31 native selective restore/reload and multi-tab recovery acceptance",
+    "CF-32 native historian reload/quota/eviction and cross-session persistence acceptance",
+    "CF-33 exact user-supplied Official Test, authorized real submission and target-browser compatibility",
+    "CF-34 native two-window/reload/suspension and actual-origin command/Schedule acceptance",
+    "CF-35 deployed gate/function/session expiry, real cloud read-back and two-device recovery, provider failure acceptance (PARTIAL)",
+    "CF-36 native archive read-back/reload/quota/crash/multi-tab acceptance",
+    "CF-37 native/full-page read-only flow and level navigation acceptance",
+    "CF-38 native scenario debrief/assessment and long-run sampling acceptance",
+    "CF-39 native full-page quiz assembly and complete study journeys",
+    "CF-40 native evidence-checklist reload/crash and real concurrent-tab behavior"
+  ],
+  "release": "12QW",
+  "schema": "clearfork-release-manifest",
+  "schemaVersion": 1,
+  "status": "RELEASE_CANDIDATE_FOR_EXISTING_PROJECT",
+  "task": "CF-40"
+}

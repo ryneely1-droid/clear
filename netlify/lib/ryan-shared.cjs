@@ -45,11 +45,23 @@ function completion(data,body){const reply=typeof data.reply==='string'?data.rep
  const ans={reply:reply||(String(wp.title||'Draft work plan')+'\n\nNOT APPROVED - FIELD VERIFICATION REQUIRED'),workplan:safeJSON(wp),cost:safeJSON(data.cost),answeredAt:Date.now(),source:'Ryan server response - historical AI output, not verified',partial:['max_tokens','pause_turn'].includes((data.meta&&data.meta.stopReason)||data.stopReason),reusable:!body.attachment&&/^(qa|qa_fast)$/.test(body.mode||'qa')&&!body.sharedFollowup,containsLiveSnapshot:!!body.sharedLive,liveDependent:!!body.sharedLive,contextKey:body.sharedFollowup?'shared-followup-not-reusable':''};
  if(Buffer.byteLength(JSON.stringify(ans))>LIMITS.recordBytes)fail(413,'SIZE','Answer exceeds the shared archive size limit.');return ans;
 }
-function receipt(auth,id,answer){const s=Buffer.from(JSON.stringify({v:1,id,digest:hash(JSON.stringify(answer)),exp:Math.floor(Date.now()/1000)+604800})).toString('base64url');return s+'.'+hmac(auth.key,'ryan-history-completion\0'+s).toString('base64url');}
-function checkReceipt(auth,token,id,answer){try{const [s,h]=String(token).split('.');if(!eq(Buffer.from(h,'base64url'),hmac(auth.key,'ryan-history-completion\0'+s)))return false;const p=JSON.parse(Buffer.from(s,'base64url'));return p.v===1&&p.id===id&&p.exp>Math.floor(Date.now()/1000)&&p.digest===hash(JSON.stringify(answer));}catch{return false;}}
+function receiptLegacyCF35(auth,id,answer){const s=Buffer.from(JSON.stringify({v:1,id,digest:hash(JSON.stringify(answer)),exp:Math.floor(Date.now()/1000)+604800})).toString('base64url');return s+'.'+hmac(auth.key,'ryan-history-completion\0'+s).toString('base64url');}
+// CF35 issues origin-bound v2 receipts; valid bounded v1 receipts already queued
+// by older builds remain accepted until their original expiry. They lack origin
+// binding and are explicitly legacy; no indefinite extension or migration occurs.
+function receipt(auth,id,answer){const iat=Math.floor(Date.now()/1000),p={v:2,type:'ryan-history-completion',origin:auth.origin,id,digest:hash(JSON.stringify(answer)),iat,exp:iat+604800};const s=Buffer.from(JSON.stringify(p)).toString('base64url');return s+'.'+hmac(auth.key,'ryan-history-completion\0'+s).toString('base64url');}
+function checkReceipt(auth,token,id,answer){try{
+ if(typeof token!=='string'||token.length>2000)return false;const parts=token.split('.');if(parts.length!==2||!parts.every(s=>/^[A-Za-z0-9_-]+$/.test(s)))return false;
+ const [s,h]=parts;if(!eq(Buffer.from(h,'base64url'),hmac(auth.key,'ryan-history-completion\0'+s)))return false;
+ const p=JSON.parse(Buffer.from(s,'base64url').toString('utf8')),now=Math.floor(Date.now()/1000);
+ if(!Number.isSafeInteger(p.exp)||p.exp<=now||p.exp>now+604800||p.id!==id||p.digest!==hash(JSON.stringify(answer)))return false;
+ if(p.v===1)return true;
+ return p.v===2&&p.type==='ryan-history-completion'&&p.origin===auth.origin&&Number.isSafeInteger(p.iat)&&p.iat<=now+30&&p.exp>p.iat&&p.exp-p.iat<=604800;
+}catch{return false;}}
+
 function createService(options={}){
  const env=options.env||process.env;
- const diagnosticRevision = '12OS-answer-recovery';
+ const diagnosticRevision = 'CF35-readback-recovery';
  const storageScope = new AsyncLocalStorage();
  const pending = new Map();
  const questionBudget = options.questionBudgetMs || 2000;
@@ -176,7 +188,19 @@ function createService(options={}){
   return result;
  }
  async function get(s,id){const p=prefix(id),req=await s.get(p+'.request',{type:'json'});if(!req)return null;const answer=await s.get(p+'.answer',{type:'json'});if(answer)return {id,status:'complete',request:req,record:completedRecord(req,answer)};const error=await s.get(p+'.failure',{type:'json'});return {id,status:error?'failed':'pending',request:req,error:error?error.message:null};}
- async function putAnswer(s,id,answer){const key=prefix(id)+'.answer';for(let n=0;n<3;n++){try{const r=await writeNewJSON(s,key,answer);if(r.modified)return true;const old=await s.get(key,{type:'json'});if(old&&hash(JSON.stringify(old))===hash(JSON.stringify(answer)))return true;fail(409,'IMMUTABLE','An answer already exists; it was not overwritten.');}catch(e){if(e.statusCode===409||n===2)throw e;await new Promise(r=>setTimeout(r,80*(n+1)));}}}
+ async function putAnswer(s,id,answer){
+  const key=prefix(id)+'.answer',digest=hash(JSON.stringify(answer));
+  for(let n=0;n<3;n++){
+   try{const r=await writeNewJSON(s,key,answer);const old=await s.get(key,{type:'json',consistency:'strong'});
+    if(old&&hash(JSON.stringify(old))===digest)return true;
+    if(old)fail(409,'IMMUTABLE','An answer already exists with different contents; it was not overwritten.');
+    const e=new Error('Shared answer read-back not confirmed.');e.statusCode=502;e.code='SHARED_READBACK';throw e;
+   }catch(e){if(e.statusCode===409||n===2)throw e;await new Promise(r=>setTimeout(r,80*(n+1)));}
+  }
+ }
+ function samePublishedRequest(a,b){return !!a&&a.origin==='CLIENT_PUBLISHED'&&['id','question','mode','sourceBuild','askedAt'].every(k=>a[k]===b[k]);}
+ function samePublishedAnswer(a,b){return !!a&&['reply','workplan','cost','answeredAt','source','partial','reusable','liveDependent','containsLiveSnapshot','contextKey'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));}
+
  async function begin(event,body){
   // Site/session and request validation MUST succeed before degraded operation is allowed.
   const auth=authorize(event,env),id=body.sharedQuestionId;
@@ -213,7 +237,7 @@ function createService(options={}){
    let ans;try{ans=completion(data,body);}catch(e){data.sharedHistory={id:job.id,saved:false,status:'answer-too-large',error:e.message};return remember(job,{...result,body:JSON.stringify(data)});}
    if(ans){
     if(job.deferred){data.sharedHistory=deferredAnswer(job,ans,job.storageCode);}
-    else {try{await storageCall('answer-save',answerBudget,()=>putAnswer(job.s,job.id,ans));data.sharedHistory={id:job.id,saved:true,status:'complete',diagnosticRevision};}
+    else {try{await storageCall('answer-save',answerBudget,()=>putAnswer(job.s,job.id,ans));data.sharedHistory={id:job.id,saved:true,status:'complete',diagnosticRevision,confirmation:'read-back-confirmed'};}
      catch(e){data.sharedHistory={id:job.id,saved:false,status:'pending-answer-save',diagnosticRevision,error:'Answer is available but its shared save is not confirmed. Retry pending saves without requesting another AI answer.',retry:{sharedHistoryAction:'complete',id:job.id,answer:ans,receipt:receipt(job.auth,job.id,ans)}};}}
    }else data.sharedHistory={id:job.id,saved:!job.deferred,status:job.deferred?'not-saved':'pending',diagnosticRevision,error:'No final textual answer was returned. No completed answer save is claimed.'};
   }else{
@@ -231,30 +255,30 @@ function createService(options={}){
   const s=store(event),p=prefix(body.id),created=await writeNewJSON(s,p+'.request',req);
   if(!created.modified){const old=await s.get(p+'.request',{type:'json'});if(!old||hash(JSON.stringify(old))!==hash(JSON.stringify(req)))fail(409,'ID_CONFLICT','A different question already owns this identifier. Nothing was overwritten.');}
   await putAnswer(s,body.id,ans);pending.delete(body.id);
-  return response(200,{ok:true,id:body.id,saved:true,diagnosticRevision,recovered:true});
+  return response(200,{ok:true,id:body.id,saved:true,diagnosticRevision,recovered:true,confirmation:'read-back-confirmed'});
  }
  async function actionInternal(event,body){const auth=authorize(event,env),a=body.sharedHistoryAction;
   if(a==='recover')return recover(event,body,auth);
   const s=store(event);
   if(a==='list'){
-   const root=await s.list({prefix:'questions/',directories:true});const months=(root.directories||[]).map(x=>String(x).replace(/^questions\//,'').replace(/\/$/,'')).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort().reverse();
-   const month=body.month||months[0]||new Date().toISOString().slice(0,7);if(!/^\d{4}-\d{2}$/.test(month))fail(400,'MONTH','Choose a valid month.');
+   const root=await s.list({prefix:'questions/',directories:true});const months=(root.directories||[]).map(x=>String(x).replace(/^questions\//,'').replace(/\/$/,'')).filter(x=>/^\d{4}-(?:0[1-9]|1[0-2])$/.test(x)).sort().reverse();
+   const month=body.month||months[0]||new Date().toISOString().slice(0,7);if(!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month))fail(400,'MONTH','Choose a valid month.');
    const all=await s.list({prefix:'questions/'+month+'/'});let ids=(all.blobs||[]).map(x=>x.key).filter(k=>k.endsWith('.request')).map(k=>k.split('/').pop().replace(/\.request$/,'')).filter(validId).sort().reverse();
    const total=ids.length;if(body.before){if(!validId(body.before))fail(400,'CURSOR','Invalid history cursor.');ids=ids.filter(id=>id<body.before);}
    const page=ids.slice(0,LIMITS.page),items=await Promise.all(page.map(async(id)=>{const p=prefix(id),req=await s.get(p+'.request',{type:'json'});if(!req)return null;const ans=await s.getMetadata(p+'.answer'),failure=ans?null:await s.getMetadata(p+'.failure');return {id,question:req.question.slice(0,1400),askedAt:req.askedAt,mode:req.mode,sourceBuild:req.sourceBuild,status:ans?'complete':failure?'failed':'pending',published:req.origin==='CLIENT_PUBLISHED'};}));
    return response(200,{ok:true,shared:true,months,month,total,items:items.filter(Boolean),nextBefore:ids.length>page.length?page[page.length-1]:null,scope:'All signed-in site visitors; historical AI output is not verified plant knowledge.'});
   }
   if(a==='get'){const row=await get(s,body.id);if(!row)return response(404,{error:'Shared question not found.'});return response(200,{ok:true,...row});}
-  if(a==='complete'){if(!checkReceipt(auth,body.receipt,body.id,body.answer))fail(403,'RECEIPT','Invalid or expired completion receipt.');if(!await s.get(prefix(body.id)+'.request'))fail(404,'NOT_FOUND','Shared question not found.');await putAnswer(s,body.id,body.answer);return response(200,{ok:true,id:body.id,saved:true});}
+  if(a==='complete'){if(!checkReceipt(auth,body.receipt,body.id,body.answer))fail(403,'RECEIPT','Invalid or expired completion receipt.');if(!await s.get(prefix(body.id)+'.request'))fail(404,'NOT_FOUND','Shared question not found.');await putAnswer(s,body.id,body.answer);return response(200,{ok:true,id:body.id,saved:true,confirmation:'read-back-confirmed'});}
   if(a==='publish'){
    const r=body.record||{};text(r.question,LIMITS.question,'Question');text(r.answer,LIMITS.answer,'Answer');let id=body.id;if(!validId(id))fail(400,'ID','Invalid publish identifier.');
-   const p=prefix(id),req={schemaVersion:1,id,question:r.question,mode:String(r.mode||'qa').slice(0,64),askedAt:Number(r.firstAskedAt)||Number(r.answeredAt)||Date.now(),sourceBuild:String(r.sourceBuild||'').slice(0,100),origin:'CLIENT_PUBLISHED',publishedAt:Date.now()};
-   const previous=await s.get(p+'.request',{type:'json'});if(previous&&(previous.question!==req.question||previous.origin!=='CLIENT_PUBLISHED'))fail(409,'ID_CONFLICT','A different request owns this identifier.');
-   const ans={reply:r.answer,workplan:safeJSON(r.workplan),cost:r.costUsd==null?null:{usd:Number(r.costUsd)},answeredAt:Number(r.answeredAt)||Date.now(),importedAt:Date.now(),source:'Browser-published historical answer - unverified, not server-generated in this request',partial:!!r.partial,reusable:false,liveDependent:true,containsLiveSnapshot:!!r.containsLiveSnapshot,contextKey:''};
+   const p=prefix(id),req={schemaVersion:1,id,question:r.question,mode:String(r.mode||'qa').slice(0,64),askedAt:Number(r.firstAskedAt)||Number(r.answeredAt)||Number(id.slice(0,13)),sourceBuild:String(r.sourceBuild||'').slice(0,100),origin:'CLIENT_PUBLISHED',publishedAt:Date.now()};
+   const previous=await s.get(p+'.request',{type:'json'});if(previous&&!samePublishedRequest(previous,req))fail(409,'ID_CONFLICT','A different request owns this identifier.');
+   const ans={reply:r.answer,workplan:safeJSON(r.workplan),cost:r.costUsd==null?null:{usd:Number(r.costUsd)},answeredAt:Number(r.answeredAt)||Number(id.slice(0,13)),importedAt:Date.now(),source:'Browser-published historical answer - unverified, not server-generated in this request',partial:!!r.partial,reusable:false,liveDependent:true,containsLiveSnapshot:!!r.containsLiveSnapshot,contextKey:''};
    if(Buffer.byteLength(JSON.stringify(ans))>LIMITS.recordBytes)fail(413,'SIZE','Published answer too large.');
-   if(previous){const old=await s.get(p+'.answer',{type:'json'});if(old){if(old.reply!==ans.reply)fail(409,'IMMUTABLE','An existing shared answer was not overwritten.');return response(200,{ok:true,id,saved:true,duplicate:true});}}
-   else {const created=await writeNewJSON(s,p+'.request',req);if(!created.modified){const owner=await s.get(p+'.request',{type:'json'});if(!owner||owner.question!==req.question||owner.origin!=='CLIENT_PUBLISHED')fail(409,'ID_CONFLICT','A different request owns this identifier.');const old=await s.get(p+'.answer',{type:'json'});if(old){if(old.reply!==ans.reply)fail(409,'IMMUTABLE','An existing shared answer was not overwritten.');return response(200,{ok:true,id,saved:true,duplicate:true});}}}
-   await putAnswer(s,id,ans);return response(200,{ok:true,id,saved:true});
+   if(previous){const old=await s.get(p+'.answer',{type:'json'});if(old){if(!samePublishedAnswer(old,ans))fail(409,'IMMUTABLE','An existing shared answer was not overwritten.');return response(200,{ok:true,id,saved:true,duplicate:true,confirmation:'read-back-confirmed'});}}
+   else {const created=await writeNewJSON(s,p+'.request',req);if(!created.modified){const owner=await s.get(p+'.request',{type:'json'});if(!samePublishedRequest(owner,req))fail(409,'ID_CONFLICT','A different request owns this identifier.');const old=await s.get(p+'.answer',{type:'json'});if(old){if(!samePublishedAnswer(old,ans))fail(409,'IMMUTABLE','An existing shared answer was not overwritten.');return response(200,{ok:true,id,saved:true,duplicate:true,confirmation:'read-back-confirmed'});}}}
+   await putAnswer(s,id,ans);return response(200,{ok:true,id,saved:true,confirmation:'read-back-confirmed'});
   }
   fail(400,'ACTION','Unknown shared-history action.');
  }

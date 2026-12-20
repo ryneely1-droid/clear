@@ -4,6 +4,10 @@
 <html lang="en">
 <!--12KE: cumulative source-only filter plate and PetroSkills delta; no geometry/control/storage migration.--> 
 <head>
+<!-- CF-30 / 12QW: pinned dependency intake prepared; vendor bytes still pending. Push held until after CF-40. -->
+<meta name="cf-graphics-mode" content="external-pinned">
+<!-- CF-29 / 12QL: generated matched-file manifest and offline checkpoint validator; push held until CF-40. -->
+<!-- CF-26: cumulative 12QH; working checkpoint, hold deployment and handoff until CF-40. -->
 <!-- CF06: cumulative12QF; exact primary-owned Schedule employee/date commands. Working batch2 request1/10. Not deployed. -->
 <!-- 12QF Batch 1: CF01-CF05 cumulative. Calculator corrections and primary-owned second-screen commands. Prepared, not deployed. -->
 <!--12QB: physical A-1322 supply connection and matching trace; no plant logic changes.-->
@@ -72,7 +76,7 @@
 <!-- 12LL: rendered NGL transform/legacy cleanup, source-sized outlet station and navigation repair. All prior restoration retained. -->
 <!-- 12LK: cumulative 12LI/12LJ plus repaired source/model initialization order, restored cold/flare/flow runtime, and live feature checks. No source facts, equipment routes, controls or user data removed. -->
 <!-- 12LJ: TK-8100 same-plate corroboration, oil relief loops and protection verification. Preserve 12LH and match main/Ryan 12LJ. -->
-<meta name="cf-deployment-package" content="12QH-ROOT">
+<meta name="cf-deployment-package" content="12QW-ROOT">
 <!-- 12KQ: existing expander/booster vendor refinement. Frick 12KP retained; no main-process/control/storage changes. -->
 <!-- 12KP: Frick C-1140/1141/1142 vendor presentation and XV-1000B body plate. Expander untouched; controls/history/storage preserved. Match RYAN-2026-10-13-12KP. -->
 <!--12KM: existing residue suction XV/PV geometry reconciled, body plate source, and deduplicated fractionator-control references. Baseline12KL preserved.-->
@@ -120,14 +124,20 @@
 <link rel="preload" as="script" href="./data-13-cf_plate_audit_12kb.js">
 <link rel="preload" as="script" href="./data-14-cf_source_12ko.js">
 <link rel="preload" as="script" href="./data-15-cf_source_12kp.js">
-<link rel="preload" as="script" href="./clearfork-content.js?v=12QH">
-<link rel="preload" as="script" href="./clearfork-main.js?v=12QH">
+<link rel="preload" as="script" href="./clearfork-content.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-reference.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-recovery.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-historian.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-official-test.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-peer.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-storage.js?v=12QW">
+<link rel="preload" as="script" href="./clearfork-main.js?v=12QW">
 <!-- 12IA: expander visual enhancement; M2145 and targeted M2140 source review; XV-6060 and PV-6050A photos. Paired backend RYAN-2026-10-06-12II. -->
 <!-- 12HW: FCV-1422 actuator-only source; M2120 Rev 8 heater refinement. Matched with RYAN-2026-10-06-12II. No process/storage change. -->
 <!-- 12HU: filter flare clearance / M2110 Rev 8 / XV-1438B. Startup password deferred. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 12HP: matched learn-only handoff release, continuing the 12HO frontend and 12HN backend. Original P&ID PDFs, previews and nameplate photographs remain omitted. Source facts, identities, geometry, controls, history and storage compatibility are retained. Deploy with RYAN-2026-10-06-12II. -->
-<title>12QH | Clear Fork - Batch 3 update</title>
+<title>12QW | Clear Fork - CF-40 release candidate</title>
 <!--
   ============================================================
   CLEARFORK PROCESSING FACILITY - CRYOGENIC UNIT #1
@@ -493,12 +503,153 @@
 })(window,document);
 
 </script>
+<script id="cfPerformanceBootstrapCF27">
+/* CF-27 bounded, local-only observation. No process commands, storage or networking. */
+function CFCreatePerformanceCF27(W,D){
+ 'use strict';
+ var allowed=['control-screen refresh','HMI label layout','HMI faceplate layout','HMI level preparation','HMI level finish','Library paint','Library categories','Library results','Library detail','Library static index','reference index build','reference query','frame CPU submission','visible frame interval','3D fish','3D fishing','3D hunting','3D phase flow','3D cold and flare','3D heater flames','3D fan rotors','3D pump shafts','3D machine shafts','3D blower rotors','3D valve positions','3D detail visibility','3D deer','3D wildlife','3D weather','3D navigation','3D renderer','3D readable tags'];
+ var markNames=['bootstrap','main-entry','base-scene-checkpoint','late-visual-checkpoint','reference-update-complete','main-final-installer','first-native-frame'];
+ var marks={},probe=null,run=null,serial=0,timer=null,observer=null,previousFrame=null,notice=null;
+ var LIMIT=240,LONG_LIMIT=120,allowedSet=new Set(allowed);
+ function now(){return W.performance&&typeof W.performance.now==='function'?W.performance.now():Date.now();}
+ function num(v){return typeof v==='number'&&Number.isFinite(v)?v:null;}
+ function copy(v){return JSON.parse(JSON.stringify(v));}
+ function mark(k){if(markNames.indexOf(k)>=0&&marks[k]===undefined)marks[k]=now();}
+ mark('bootstrap');
+ function recording(){return !!run&&run.active&&now()<=run.deadline;}
+ function stats(r){var a=r.recent.slice().sort(function(a,b){return a-b;}),p=function(f){return a.length?a[Math.floor((a.length-1)*f)]:null;};return {count:r.count,retainedSamples:a.length,firstMs:r.first,totalMs:r.total,maximumMs:r.max,recentP50Ms:p(.5),recentP95Ms:p(.95)};}
+ function sample(k,ms){if(!recording()||!allowedSet.has(k)||num(ms)===null||ms<0)return;var r=run.rows[k]||(run.rows[k]={count:0,first:ms,total:0,max:0,recent:[]});r.count++;r.total+=ms;r.max=Math.max(r.max,ms);if(r.recent.length===LIMIT)r.recent.shift();r.recent.push(ms);}
+ function begin(k){return recording()&&allowedSet.has(k)?{name:k,start:now(),serial:run.serial}:null;}
+ function end(t){if(t&&run&&t.serial===run.serial)sample(t.name,now()-t.start);}
+ function safeProbe(){
+  var raw;try{raw=probe?probe():null;}catch(e){return {available:false};}if(!raw)return {available:false};
+  var out={available:true};['domNodes','boardNodes','libraryNodes','geometryCacheEntries','labelCacheEntries','referenceBuilds','referenceCacheEntries','referenceCacheHits','pixelRatio'].forEach(function(k){out[k]=num(raw[k]);});
+  ['libraryOpen','mainVisible'].forEach(function(k){out[k]=typeof raw[k]==='boolean'?raw[k]:null;});
+  out.quality=['light','balanced','sharp','full'].indexOf(raw.quality)>=0?raw.quality:null;
+  out.renderer={};['geometries','textures','calls','triangles'].forEach(function(k){out.renderer[k]=num(raw.renderer&&raw.renderer[k]);});
+  var mem=W.performance&&W.performance.memory;out.approximateHeapBytes=mem?num(mem.usedJSHeapSize):null;
+  out.memoryScope='Optional browser heap estimate and object counts, not retained-object attribution or proof of a leak. Compare the same view after warm-up; no GC is forced by the app.';return out;
+ }
+ function longEntries(entries){if(!run)return;entries.forEach(function(e){var at=num(e.startTime),ms=num(e.duration);if(at===null||ms===null||ms<0||at<run.started||at>Math.min(run.deadline,run.ended===null?now():run.ended))return;run.longCount++;run.longTotal+=ms;run.longMax=Math.max(run.longMax,ms);if(run.longTasks.length===LONG_LIMIT)run.longTasks.shift();run.longTasks.push({startMs:at-run.started,durationMs:ms});});}
+ function visibility(){previousFrame=null;}
+ function stop(){
+  if(!run||!run.active)return snapshot();run.ended=now();run.active=false;
+  if(timer!==null){W.clearTimeout(timer);timer=null;}
+  if(observer){try{longEntries(observer.takeRecords());observer.disconnect();}catch(e){}observer=null;}
+  D.removeEventListener('visibilitychange',visibility);previousFrame=null;run.after=safeProbe();if(notice)notice();return snapshot();
+ }
+ function start(seconds){
+  stop();var duration=Number.isFinite(seconds)?Math.max(1,Math.min(120,seconds)):30;
+  run={serial:++serial,active:true,started:now(),deadline:0,ended:null,rows:{},longTasks:[],longCount:0,longTotal:0,longMax:0,longTaskSupport:'unavailable',before:safeProbe(),after:null};run.deadline=run.started+duration*1000;
+  previousFrame=null;D.addEventListener('visibilitychange',visibility);
+  if(W.PerformanceObserver&&Array.isArray(W.PerformanceObserver.supportedEntryTypes)&&W.PerformanceObserver.supportedEntryTypes.indexOf('longtask')>=0){try{var observedSerial=run.serial;observer=new W.PerformanceObserver(function(list){if(run&&run.active&&run.serial===observedSerial)longEntries(list.getEntries());});observer.observe({type:'longtask',buffered:false});run.longTaskSupport='supported';}catch(e){observer=null;run.longTaskSupport='unavailable';}}
+  timer=W.setTimeout(stop,duration*1000);if(notice)notice();return {active:true,durationSeconds:duration};
+ }
+ function frame(startTime,cpuMs,visible){
+  if(!recording())return;sample('frame CPU submission',cpuMs);if(num(startTime)===null){previousFrame=null;return;}
+  if(visible!==true||D.hidden){previousFrame=null;return;}if(previousFrame!==null&&startTime>=previousFrame)sample('visible frame interval',startTime-previousFrame);previousFrame=startTime;
+ }
+ function resources(){
+  var entries=[];try{entries=W.performance.getEntriesByType('resource')||[];}catch(e){}
+  var wanted=['clearfork-main.js','clearfork-content.js','clearfork-reference.js','three.min.js','OrbitControls.js','xlsx.full.min.js'];
+  return entries.reduce(function(out,e){var name;try{name=new URL(e.name,W.location&&W.location.href||'https://invalid.example/').pathname.split('/').pop();}catch(err){return out;}
+   if(wanted.indexOf(name)<0&&!/^data-(?:0[1-9]|1[0-5])-cf_[a-z0-9_]+\.js$/.test(name))return out;
+   if(out.length>=40)return out;out.push({asset:name,startMs:num(e.startTime),fetchDurationMs:num(e.duration),responseEndMs:num(e.responseEnd),transferBytes:num(e.transferSize),decodedBytes:num(e.decodedBodySize)});return out;
+  },[]);
+ }
+ function snapshot(){
+  var origin=marks.bootstrap,points=markNames.filter(function(k){return marks[k]!==undefined;}).map(function(k){return {name:k,fromBootstrapMs:marks[k]-origin};});
+  var capture=null;if(run){var rows=Object.keys(run.rows).map(function(k){return Object.assign({stage:k},stats(run.rows[k]));}).sort(function(a,b){return b.totalMs-a.totalMs;});capture={serial:run.serial,active:recording(),waitingForStop:run.active&&!recording(),requestedDurationMs:run.deadline-run.started,elapsedMs:(run.ended===null?now():run.ended)-run.started,rows:rows,longTasks:{support:run.longTaskSupport,count:run.longCount,totalMs:run.longTotal,maximumMs:run.longMax,recent:copy(run.longTasks)},before:copy(run.before),after:run.after?copy(run.after):null};}
+  return {schema:1,revision:'CF-27',build:(D.querySelector('meta[name="cf-deployment-package"]')||{}).content||null,milestones:points,resources:resources(),capture:capture,
+   bounds:{maximumSeconds:120,perStageSamples:LIMIT,maximumStages:allowed.length,longTaskSamples:LONG_LIMIT},
+   scope:'Local CPU wall-time observation. Nested stages overlap and must not be added. 3D substage samples reuse the existing 1-in-30-frame instrumentation. Frame intervals are visible draws, not guaranteed FPS or GPU execution. Resource durations are network timing, not JavaScript parse time. Startup checkpoint intervals include multiple responsibilities.',
+   acceptance:'Instrumentation and a successful capture do not establish full native/live-site/device acceptance. Unavailable timings stay null; no synthetic GPU or parse timings.',
+   privacy:'No query text, DOM text, history, plant readings, URLs, credentials, saved records or network payloads are captured. No storage, telemetry upload, quality change or process command.'};
+ }
+ function exportReport(){var url=W.URL.createObjectURL(new W.Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'})),a=D.createElement('a');a.href=url;a.download='ClearFork_CF27_Performance_Review.json';D.body.appendChild(a);a.click();a.remove();W.setTimeout(function(){W.URL.revokeObjectURL(url);},1000);}
+ function open(){
+  var prior=D.getElementById('cfPerformanceReviewCF27');if(prior)prior.remove();var savedFocus=D.activeElement,dialog=D.createElement('section');dialog.id='cfPerformanceReviewCF27';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Performance review');dialog.style.cssText='position:fixed;inset:3vh 3vw;z-index:1000001;background:#102432;color:#e5f1f6;border:1px solid #6a8fa4;border-radius:10px;padding:18px;overflow:auto;font:14px/1.5 system-ui';
+  var title=D.createElement('h2');title.textContent='Performance review / CF-27';dialog.appendChild(title);
+  var p=D.createElement('p');p.textContent='Start a 30-second capture, close this panel, then use your usual screens and Library. Reopen to inspect or export. Closing the panel leaves only this bounded capture running. Stop ends it immediately. This does not change process state or picture quality.';dialog.appendChild(p);
+  var controls=D.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#102432;padding:8px 0';dialog.appendChild(controls);
+  var status=D.createElement('p');status.setAttribute('role','status');dialog.appendChild(status);var pre=D.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace';dialog.appendChild(pre);
+  function refresh(){var s=snapshot();status.textContent=s.capture&&s.capture.active?'Recording locally; automatic stop is bounded. Close this panel to navigate.':s.capture?'Capture stopped. Nested timings are not additive.':'No capture recorded yet. Startup checkpoints are available.';pre.textContent=JSON.stringify(s,null,2);}
+  function button(label,fn){var b=D.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:40px;padding:8px 12px';b.onclick=fn;controls.appendChild(b);return b;}
+  button('Start 30-second capture',function(){start(30);refresh();});button('Stop capture',function(){stop();refresh();});button('Refresh report',refresh);button('Export JSON',exportReport);
+  function close(){dialog.remove();notice=null;if(savedFocus&&savedFocus.isConnected&&savedFocus.focus)savedFocus.focus();}
+  var closeButton=button('Close',close);notice=function(){if(dialog.isConnected)refresh();};dialog.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='Tab'){var b=Array.from(controls.querySelectorAll('button'));if(e.shiftKey&&D.activeElement===b[0]){e.preventDefault();b[b.length-1].focus();}else if(!e.shiftKey&&D.activeElement===b[b.length-1]){e.preventDefault();b[0].focus();}}});D.body.appendChild(dialog);refresh();closeButton.focus();
+ }
+ return {revision:'CF-27',mark:mark,begin:begin,end:end,sample:sample,frame:frame,start:start,stop:stop,snapshot:snapshot,open:open,exportReport:exportReport,isRecording:recording,setProbe:function(fn){probe=typeof fn==='function'?fn:null;}};
+}
+window.CFPerformanceCF27=CFCreatePerformanceCF27(window,document);
+
+</script>
+<script id="cfReferenceCompatibilityCF28">
+/* CF-28: local companion preflight only; never clears or migrates storage. */
+(function(W,D){
+ 'use strict';var state='waiting';
+ function inspect(p){var m=D.querySelector('meta[name="cf-deployment-package"]'),build=m?String(m.content||'').replace(/-ROOT$/,''):'',r={applicationBuild:build,loadedBuild:null,compatible:false,code:'REFERENCE_MODULE_NOT_AVAILABLE'};
+  if(!p)return r;
+  try{r.loadedBuild=typeof p.build==='string'?p.build:null;if(r.loadedBuild!==build){r.code='REFERENCE_MODULE_BUILD_MISMATCH';return r;}
+   if(p.apiVersion!==1||p.contractId!=="cf-reference-engine-b1a9c96fc1aa27cc5f441f40876637d0e26abefe2ded73a5295cd7643c4c17f8"){r.code='REFERENCE_MODULE_CONTRACT_MISMATCH';return r;}
+   if(!['createEngine','registerStudyExtensions','createLearning','createReview','createMetadata','createLearningCF29','createReviewCF29','createMetadataCF29','createLearningCF30','createReviewCF30','createMetadataCF30','createLearningCF31','createReviewCF31','createMetadataCF31','createLibraryRefinerCF31','createLearningCF32','createReviewCF32','createMetadataCF32','createLearningCF33','createReviewCF33','createMetadataCF33','createLearningCF34','createReviewCF34','createMetadataCF34','createLearningCF35','createReviewCF35','createMetadataCF35','createLearningCF36','createReviewCF36','createMetadataCF36','createLearningCF37','createReviewCF37','createMetadataCF37','createLearningCF38','createReviewCF38','createMetadataCF38','createLearningCF39','createReviewCF39','createMetadataCF39','reviewQuizCF39','applyQuizCorrectionsCF39','createLearningCF40','createReviewCF40','createMetadataCF40','createFieldWorkflowCF40'].every(function(k){return typeof p[k]==='function';})){r.code='REFERENCE_MODULE_API_INCOMPLETE';return r;}
+   r.compatible=true;r.code='REFERENCE_MODULE_COMPATIBLE';return r;
+  }catch(e){r.code='REFERENCE_MODULE_UNREADABLE';return r;}
+ }
+ function message(r){return 'clearfork-reference.js ['+r.code+']\nUse the matching local reference companion beside index.html, clearfork-main.js and clearfork-content.js. Application: '+r.applicationBuild+'; loaded module: '+(r.loadedBuild||'unavailable')+'. Replace matched files together. No saved browser data was changed.';}
+ function failed(r){state='failed';r=r&&r.code?r:inspect(null);if(W.CFAcceptance12OP)W.CFAcceptance12OP.asset('clearfork-reference.js',false);if(W.CF12KQDeploymentD1)W.CF12KQDeploymentD1.fail(message(r));return r;}
+ function loaded(){state='loaded';var r=inspect(W.CFReferenceModuleCF28);if(!r.compatible)return failed(r);if(W.CFAcceptance12OP)W.CFAcceptance12OP.asset('clearfork-reference.js',true);return r;}
+ W.CFReferenceCompatibilityCF28=Object.freeze({inspect:inspect,message:message,failed:failed,loaded:loaded,status:function(){return Object.assign({requestState:state},inspect(W.CFReferenceModuleCF28));}});
+})(window,document);
+
+</script>
+<script id="cfGraphicsDependenciesCF30">
+/* CF-30: observe the declared pinned scripts. No fetch, fallback, timer, storage or plant writes. */
+function CFCreateGraphicsDependenciesCF30(W,D){
+ 'use strict';
+ var rows=[
+  {id:'three-core',name:'Three.js r128',local:'./vendor/three-r128/three.min.js',external:'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'},
+  {id:'orbit-controls',name:'OrbitControls r128',local:'./vendor/three-r128/OrbitControls.js',external:'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'}
+ ],state=Object.create(null),dialog=null;
+ rows.forEach(function(r){state[r.id]='waiting';});
+ function declared(){var m=D.querySelector('meta[name="cf-graphics-mode"]');return m?String(m.content):'undeclared';}
+ function api(id){try{return !!W.THREE&&String(W.THREE.REVISION)==='128'&&typeof W.THREE.WebGLRenderer==='function'&&(id==='three-core'||typeof W.THREE.OrbitControls==='function');}catch(e){return false;}}
+ function inspect(){
+  var mode=declared(),assets=rows.map(function(r){var found=D.querySelectorAll('script[data-cf-asset12op="'+r.id+'"]'),n=found.length===1?found[0]:null,src=n?n.getAttribute('src'):null,expected=mode==='local-pinned'?r.local:mode==='external-pinned'?r.external:null,sri=n?n.getAttribute('integrity'):null,sourceOkay=!!expected&&src===expected,integrityOkay=mode!=='local-pinned'||!!(sri&&/^sha384-[A-Za-z0-9+/]{64}$/.test(sri));
+   return {id:r.id,name:r.name,source:sourceOkay?expected:'missing-or-unexpected-script-source',state:state[r.id],sourceMatches:sourceOkay,integrityDeclared:!!sri,integrityDeclarationValid:integrityOkay,apiCompatible:api(r.id),scriptCount:found.length};});
+  var okay=assets.every(function(a){return a.state==='loaded'&&a.sourceMatches&&a.integrityDeclarationValid&&a.apiCompatible;});
+  return {revision:'CF-30',requiredThreeRevision:'128',mode:mode,ready:okay,localFilesDeclared:mode==='local-pinned',localizationStatus:mode==='local-pinned'?'LOCAL_SCRIPTS_DECLARED_RUNTIME_BYTES_ENFORCED_BY_SRI':'PENDING_VERIFIED_VENDOR_INTAKE_EXTERNAL_PINS_RETAINED',assets:assets,scope:'Script source and API observation, not native rendering or complete application acceptance. The offline release manifest checks exact bytes. SRI is enforced by the browser for declared local scripts; no extra runtime hash pass.',remainingExternal:'The optional spreadsheet reader and authorized Ryan services remain external. Local graphics do not make the whole application offline.'};
+ }
+ function message(id){var r=rows.find(function(x){return x.id===id;}),s=inspect();return 'Pinned graphics dependency needs attention: '+(r?r.name:'graphics pair')+'. Required: Three.js r128 and its matching OrbitControls. Mode: '+s.mode+'. A file may be missing, blocked, incompatible, or rejected by integrity checking. Open the graphics dependency report. Do not replace this pair with a different Three.js version. No saved data was cleared.';}
+ function showFailure(id){var box=D.getElementById('cfGraphicsFailureCF30');if(!box){box=D.createElement('div');box.id='cfGraphicsFailureCF30';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:1000002;padding:14px;border:2px solid #b64030;background:#fff2e8;color:#38150c;font:14px/1.5 system-ui;white-space:pre-wrap';(D.body||D.documentElement).appendChild(box);}box.textContent=message(id);}
+ function loaded(id){if(!Object.prototype.hasOwnProperty.call(state,id))return false;state[id]='loaded';var a=inspect().assets.find(function(x){return x.id===id;}),ok=a.sourceMatches&&a.integrityDeclarationValid&&a.apiCompatible;if(!ok)state[id]='incompatible';if(W.CFAcceptance12OP)W.CFAcceptance12OP.asset(id,ok);if(!ok)showFailure(id);return ok;}
+ function failed(id){if(!Object.prototype.hasOwnProperty.call(state,id))return false;state[id]='load-failed';if(W.CFAcceptance12OP)W.CFAcceptance12OP.asset(id,false);showFailure(id);return false;}
+ function requireReady(){var s=inspect();if(!s.ready)showFailure(null);return s.ready;}
+ function open(){
+  if(dialog)dialog.remove();var focus=D.activeElement,snapshot=inspect();dialog=D.createElement('section');dialog.id='cfGraphicsReportCF30';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Pinned graphics dependencies');dialog.style.cssText='position:fixed;inset:4vh 3vw;z-index:1000003;overflow:auto;padding:18px;background:#102432;color:#e4f0f6;border:1px solid #7199ae;border-radius:10px;font:14px/1.5 system-ui;box-sizing:border-box';
+  var bar=D.createElement('div');bar.style.cssText='display:flex;gap:12px;align-items:start;justify-content:space-between;position:sticky;top:0;background:#102432;padding-bottom:8px';dialog.appendChild(bar);
+  var h=D.createElement('h2');h.textContent='Pinned graphics / CF-30';h.style.cssText='margin:0;font-size:18px';bar.appendChild(h);
+  var b=D.createElement('button');b.type='button';b.textContent='Close';b.style.cssText='min-height:40px;padding:8px 16px;flex:none';b.onclick=function(){dialog.remove();dialog=null;if(focus&&focus.isConnected&&focus.focus)focus.focus();};bar.appendChild(b);
+  var p=D.createElement('p');p.textContent=snapshot.mode==='local-pinned'?'Local pinned scripts are declared with browser integrity checks. Native rendering and full application acceptance remain separate.':'Local graphics intake is still pending. The existing pinned external scripts are retained; this is not a locally bundled or fully offline application.';dialog.appendChild(p);
+  var status=D.createElement('p');status.textContent=snapshot.ready?'Required pair: script-source and API checks passed.':'Required pair: not ready. Review the individual states below.';dialog.appendChild(status);
+  snapshot.assets.forEach(function(a){var item=D.createElement('p');item.textContent=a.name+': '+a.state+'. Source '+(a.sourceMatches?'matches':'does not match')+'; API '+(a.apiCompatible?'compatible':'unavailable or incompatible')+'.';dialog.appendChild(item);});
+  var detail=D.createElement('details'),summary=D.createElement('summary');summary.textContent='Technical details';summary.style.cssText='cursor:pointer;padding:8px 0';detail.appendChild(summary);
+  var pre=D.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace';pre.textContent=JSON.stringify(snapshot,null,2);detail.appendChild(pre);dialog.appendChild(detail);
+  var foot=D.createElement('p');foot.textContent='Read-only. No alternate engine, saved-data reset or automatic network retry. The optional spreadsheet reader and authorized Ryan services remain external.';dialog.appendChild(foot);
+  dialog.addEventListener('keydown',function(e){if(e.key==='Escape')b.click();if(e.key==='Tab'){var targets=[b,summary],i=targets.indexOf(D.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();summary.focus();}else if(!e.shiftKey&&i===1){e.preventDefault();b.focus();}}});D.body.appendChild(dialog);b.focus();
+ }
+
+ return Object.freeze({inspect:inspect,status:inspect,loaded:loaded,failed:failed,requireReady:requireReady,open:open});
+}
+window.CFGraphicsDependenciesCF30=CFCreateGraphicsDependenciesCF30(window,document);
+
+</script>
 <script id="cfAcceptanceBootstrap12OP">
 /* 12OP: read-only startup observation. Never executes plant commands or reads saved records. */
 function CFCreateAcceptance12OP(W,D){
  'use strict';
  var meta=D.querySelector('meta[name="cf-deployment-package"]'),BUILD=meta?String(meta.content||'').replace(/-ROOT$/,''):'',start=now(),entered=false,ended=false,domReady=false,mainBuild=null,probe=null,frames=0,firstFrame=null,lastFrame=null,samples=[],issues=[],assets={},lastGraphics=null,dialog=null,rendererRef=null,lastGraphicsPoll=-Infinity;
- var definitions=[['three-core','Three.js r128','graphics'],['orbit-controls','OrbitControls r128','graphics'],['spreadsheet-reader','Spreadsheet reader','optional'],['clearfork-content.js','clearfork-content.js','content'],['main','clearfork-main.js','main']];
+ var definitions=[['three-core','Three.js r128','graphics'],['orbit-controls','OrbitControls r128','graphics'],['spreadsheet-reader','Spreadsheet reader','optional'],['clearfork-content.js','clearfork-content.js','content'],['main','clearfork-main.js','main'],['clearfork-reference.js','clearfork-reference.js','reference'],['clearfork-peer.js','clearfork-peer.js','paired messaging'],['clearfork-storage.js','clearfork-storage.js','local save checks']];
  var dataNames=['data-01-cf_text_pool_12kg.js','data-02-cf_color_plan_12jf.js','data-03-cf_drain_audit_12jl.js','data-04-cf_drain_audit_12jn.js','data-05-cf_drain_audit_12jr.js','data-06-cf_source_12jv.js','data-07-cf_source_12jw.js','data-08-cf_source_12jx.js','data-09-cf_model_12jy.js','data-10-cf_model_12jz.js','data-11-cf_trace_data_12iz.js','data-12-cf_phase_plan_12jh.js','data-13-cf_plate_audit_12kb.js','data-14-cf_source_12ko.js','data-15-cf_source_12kp.js'];
  dataNames.forEach(function(n){definitions.push([n,n,'data']);});
  definitions.forEach(function(a){assets[a[0]]={id:a[0],name:a[1],kind:a[2],state:'waiting'};});
@@ -523,7 +674,7 @@ function CFCreateAcceptance12OP(W,D){
   var lost=true;try{lost=!rendererRef||rendererRef.getContext().isContextLost();}catch(e){}
   if(lastGraphics)lastGraphics.contextLost=lost;
   var native=!!lastGraphics&&lastGraphics.nativeWebGL===true&&!lost&&lastGraphics.width>0&&lastGraphics.height>0;
-  var complete=ended&&domReady&&versions&&dataLoaded===15&&assets['clearfork-content.js'].state==='loaded'&&assets.main.state==='loaded';
+  var complete=ended&&domReady&&versions&&dataLoaded===15&&assets['clearfork-content.js'].state==='loaded'&&assets.main.state==='loaded'&&assets['clearfork-reference.js'].state==='loaded';
   var okay=complete&&native&&frames>0&&!requiredErrors&&!legacyErrors&&!featureFailures&&!visualErrors&&!(s&&s.fault);
   return {phase:requiredErrors?'blocked-or-error':!entered?'waiting-for-main':!ended?'initializing':!domReady?'waiting-for-document':!native||!frames?'waiting-for-native-frame':okay?'startup-observed':'review-required',startupObserved:okay,terminalReached:ended,documentReady:domReady,versionPairMatches:versions,contentCompatible:!!(W.CFContentCompatibility12QC&&W.CFContentCompatibility12QC.inspect(W.CFContent12PJ).compatible),dataLoaded:dataLoaded,legacyErrors:legacyErrors,featureFailures:featureFailures,visualErrors:visualErrors,clockFault:!!(s&&s.fault)};
  }
@@ -545,12 +696,13 @@ function CFCreateAcceptance12OP(W,D){
   }
   if(!W.THREE||typeof W.THREE.OrbitControls!=='function'){issue('REQUIRED_ORBIT_CONTROLS_UNAVAILABLE','graphics','OrbitControls.js');ok=false;}
   if(dataNames.some(function(n){return assets[n].state!=='loaded';})){issue('REQUIRED_DATA_FILES_INCOMPLETE','data');ok=false;}
+  var referenceCheck=W.CFReferenceCompatibilityCF28&&W.CFReferenceCompatibilityCF28.inspect(W.CFReferenceModuleCF28);if(!referenceCheck||!referenceCheck.compatible){issue(referenceCheck?referenceCheck.code:'REFERENCE_MODULE_PREFLIGHT_UNAVAILABLE','reference','clearfork-reference.js');ok=false;}
   var contentCheck=W.CFContentCompatibility12QC&&W.CFContentCompatibility12QC.inspect(W.CFContent12PJ);
   if(!contentCheck||!contentCheck.compatible){issue(contentCheck?contentCheck.code:'REQUIRED_CONTENT_COMPANION_UNAVAILABLE','data','clearfork-content.js');ok=false;}
   if(!ok){W.CFMainScript12LJ={build:mainBuild,phase:'blocked before initialization',endReached12OP:false};paint();}
   return ok;
  }
- function finishMain(readOnlyProbe){ended=true;probe=typeof readOnlyProbe==='function'?readOnlyProbe:null;if(W.CFMainScript12LJ)W.CFMainScript12LJ.endReached12OP=true;paint();}
+ function finishMain(readOnlyProbe){if(W.CFPerformanceCF27)W.CFPerformanceCF27.mark('main-final-installer');ended=true;probe=typeof readOnlyProbe==='function'?readOnlyProbe:null;if(W.CFMainScript12LJ)W.CFMainScript12LJ.endReached12OP=true;paint();}
  function observeFrame(renderer,cpuMs){
   try{
    var t=now(),poll=!lastGraphics||rendererRef!==renderer||t-lastGraphicsPoll>=1000;
@@ -562,7 +714,7 @@ function CFCreateAcceptance12OP(W,D){
     lastGraphics={nativeWebGL:nativeContext&&nativeRenderer&&String(W.THREE.REVISION)==='128',threeRevision:W.THREE&&String(W.THREE.REVISION)||null,contextLost:!gl||!!gl.isContextLost(),width:rect?rect.width:0,height:rect?rect.height:0,rendererClass:nativeRenderer?'THREE.WebGLRenderer':'not-verified',contextType:nativeContext?Object.prototype.toString.call(gl):'not-native'};
    }
    if(!lastGraphics.nativeWebGL||lastGraphics.contextLost||lastGraphics.width<=0||lastGraphics.height<=0)return;
-   frames++;if(firstFrame===null){firstFrame=t-start;paint();}lastFrame=t;
+   frames++;if(firstFrame===null){firstFrame=t-start;if(W.CFPerformanceCF27)W.CFPerformanceCF27.mark('first-native-frame');paint();}lastFrame=t;
    if(Number.isFinite(cpuMs)&&cpuMs>=0){samples.push(cpuMs);if(samples.length>120)samples.shift();}
    if(frames===2)paint();
   }catch(e){issue('RENDER_OBSERVATION_FAILED','graphics');}
@@ -570,7 +722,7 @@ function CFCreateAcceptance12OP(W,D){
  function snapshot(){
   var r=null;try{r=probe?probe():null;}catch(e){issue('RUNTIME_READ_ONLY_PROBE_FAILED','main');}
   var ordered=samples.slice().sort(function(a,b){return a-b;}),pct=function(p){return ordered.length?ordered[Math.min(ordered.length-1,Math.floor((ordered.length-1)*p))]:null;};
-  return {schema:1,build:BUILD,basis:'Observation of this actual page; not a field, deployment or all-workflow certification.',startup:basic(),contentCompatibility:W.CFContentCompatibility12QC?W.CFContentCompatibility12QC.snapshot():null,main:{entered:entered,build:mainBuild,terminalReached:ended},assets:definitions.map(function(a){return Object.assign({},assets[a[0]]);}),graphics:lastGraphics?Object.assign({},lastGraphics):null,performance:{elapsedMs:now()-start,firstNativeFrameMs:firstFrame,nativeFrames:frames,lastFrameAgeMs:lastFrame===null?null:now()-lastFrame,frameCpuSubmissionMs:{samples:ordered.length,p50:pct(.5),p95:pct(.95),maximum:ordered.length?ordered[ordered.length-1]:null},scope:'Bounded frame submission sample, not measured GPU execution or guaranteed device FPS.'},events:issues.slice(),runtime:r,workflows:{sceneRaycast:'not asserted by startup',finderLibrary:'requires journey test',allTrainers:'requires journey test',savedDataRetention:'requires isolated-profile reload test',liveNetlifyAndCloud:'not tested by this report'},privacy:'No saved-data values, credentials, chat text or request bodies are collected.'};
+  return {schema:1,build:BUILD,basis:'Observation of this actual page; not a field, deployment or all-workflow certification.',startup:basic(),contentCompatibility:W.CFContentCompatibility12QC?W.CFContentCompatibility12QC.snapshot():null,referenceCompatibility:W.CFReferenceCompatibilityCF28?W.CFReferenceCompatibilityCF28.status():null,graphicsDependencies:W.CFGraphicsDependenciesCF30?W.CFGraphicsDependenciesCF30.status():null,main:{entered:entered,build:mainBuild,terminalReached:ended},assets:definitions.map(function(a){return Object.assign({},assets[a[0]]);}),graphics:lastGraphics?Object.assign({},lastGraphics):null,performance:{elapsedMs:now()-start,firstNativeFrameMs:firstFrame,nativeFrames:frames,lastFrameAgeMs:lastFrame===null?null:now()-lastFrame,frameCpuSubmissionMs:{samples:ordered.length,p50:pct(.5),p95:pct(.95),maximum:ordered.length?ordered[ordered.length-1]:null},scope:'Bounded frame submission sample, not measured GPU execution or guaranteed device FPS.'},events:issues.slice(),runtime:r,workflows:{sceneRaycast:'not asserted by startup',finderLibrary:'requires journey test',allTrainers:'requires journey test',savedDataRetention:'requires isolated-profile reload test',liveNetlifyAndCloud:'not tested by this report'},privacy:'No saved-data values, credentials, chat text or request bodies are collected.'};
  }
  function button(parent,label,fn){var n=D.createElement('button');n.type='button';n.style.cssText='min-height:40px;padding:8px 12px;border:1px solid #688ba0;border-radius:7px;background:#1c4056;color:#eef8fd;font:600 12px/1.4 system-ui;cursor:pointer';n.textContent=label;n.onclick=fn;parent.appendChild(n);return n;}
  function exportReport(){var text=JSON.stringify(snapshot(),null,2),url=W.URL.createObjectURL(new W.Blob([text],{type:'application/json'})),a=D.createElement('a');a.href=url;a.download='ClearFork_'+BUILD+'_Runtime_Acceptance.json';D.body.appendChild(a);a.click();a.remove();W.setTimeout(function(){W.URL.revokeObjectURL(url);},1000);}
@@ -582,7 +734,9 @@ function CFCreateAcceptance12OP(W,D){
   var bar=D.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#102432;padding:8px 0';dialog.appendChild(bar);
   var pre=D.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace';
   var refresh=function(){pre.textContent=JSON.stringify(snapshot(),null,2);};
-  button(bar,'Refresh report',refresh);button(bar,'Export read-only JSON',exportReport);var close=button(bar,'Close',function(){dialog.remove();dialog=null;});dialog.appendChild(pre);D.body.appendChild(dialog);refresh();close.focus();
+  button(bar,'Refresh report',refresh);button(bar,'Export read-only JSON',exportReport);if(W.CFGraphicsDependenciesCF30)button(bar,'Graphics dependencies',W.CFGraphicsDependenciesCF30.open);if(W.CFPairedWindowCF34)button(bar,'Paired-window connection',W.CFPairedWindowCF34.open);if(W.CFServiceReviewCF35)button(bar,'Access and shared history',W.CFServiceReviewCF35.open);if(W.CFStorageReviewCF36)button(bar,'Saved-data status',W.CFStorageReviewCF36.open);if(W.CFFlowExplanationCF37)button(bar,'Why flow / level?',function(){W.CFFlowExplanationCF37.open('slug');});var close=button(bar,'Close',function(){dialog.remove();dialog=null;});dialog.appendChild(pre);D.body.appendChild(dialog);refresh();close.focus();
+   button(bar,'Quiz / study review',function(){if(W.CFQuizReviewCF39)W.CFQuizReviewCF39.open();});
+   button(bar,'Field collection / review',function(){if(W.CFFieldWorkflowCF40)W.CFFieldWorkflowCF40.open();});
   dialog.addEventListener('keydown',function(e){if(e.key==='Escape'){close.click();}if(e.key==='Tab'){var b=Array.from(dialog.querySelectorAll('button'));if(e.shiftKey&&D.activeElement===b[0]){e.preventDefault();b[b.length-1].focus();}else if(!e.shiftKey&&D.activeElement===b[b.length-1]){e.preventDefault();b[0].focus();}}});
  }
  function addReportButton(host){if(!host||host.querySelector('[data-acceptance12op]'))return;var b=button(host,'Open acceptance report',open);b.setAttribute('data-acceptance12op','');}
@@ -966,6 +1120,16 @@ body #introWalkthrough12PD:focus-visible,body [data-intro-launch12pd]:focus-visi
 @media(max-width:600px){#trendpanel>div{width:calc(100% - 12px);max-height:96vh;max-height:96dvh;margin:2vh auto!important}#cfControlModelBar12PS{padding:10px}#trendBody{padding:10px!important}.cf-cm-tabs12ps button{flex:1;min-width:180px}}
 </style>
 <!--12PT: residue steps0-9; current transmitter navigation and compact workspace retained.-->
+<style id="cf26ReadableBoards">
+#eqt .mwrap[data-cf26-viewport]{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-gutter:stable;}
+#eqt [data-cf26-viewbar]{display:none;}
+@media(max-width:900px){
+ #eqt .mwrap[data-cf26-viewport]>svg{display:block;width:100%;height:auto;min-width:var(--cf26-readable-width,1080px);}
+ #eqt .mwrap[data-cf26-overview="true"]>svg{min-width:0;}
+ #eqt [data-cf26-viewbar]{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;color:#294454;font:12px/1.4 system-ui;}
+ #eqt [data-cf26-viewbar] button{min-height:36px;padding:6px 10px;background:#e7eff3;color:#173849;border:1px solid #6f8b9c;}
+}
+</style>
 </head>
 <body>
 <!-- 12JK: source-supported NGL pig-launcher station. Existing controls and12JJ flow-popup fix preserved. -->
@@ -1621,19 +1785,20 @@ window.CFCreateDashboard12KL=function cfCreateDashboard12KL(D,options){
 };
 try{window.CFDashboard12KL=window.CFCreateDashboard12KL(document);}catch(e){window.CFStartup12LJ.note("Early dashboard",e);}
 </script>
-<script data-cf-asset12op="three-core" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onload="window.CFAcceptance12OP.asset('three-core',true)" onerror="window.CFAcceptance12OP.asset('three-core',false)"></script>
-<script data-cf-asset12op="orbit-controls" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" onload="window.CFAcceptance12OP.asset('orbit-controls',true)" onerror="window.CFAcceptance12OP.asset('orbit-controls',false)"></script>
+<script data-cf-asset12op="three-core" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onload="window.CFGraphicsDependenciesCF30.loaded('three-core')" onerror="window.CFGraphicsDependenciesCF30.failed('three-core')"></script>
+<script data-cf-asset12op="orbit-controls" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" onload="window.CFGraphicsDependenciesCF30.loaded('orbit-controls')" onerror="window.CFGraphicsDependenciesCF30.failed('orbit-controls')"></script>
 <!-- 12LJ-ROOT: cumulative 12KT plus Frick parts-reference update. Current batch request 1 of 3; root scripts required. -->
 <script id="cf12kqDeploymentBootstrap">
 (function () {
   'use strict';
+  var indexMeta=document.querySelector('meta[name="cf-deployment-package"]'),deploymentBuild=indexMeta?String(indexMeta.content).replace(/-ROOT$/,''):'UNAVAILABLE';
   var pending = Object.create(null);
   var consumed = [];
   var failure = null;
   var expected = ["CF_TEXT_POOL_12KG","CF_COLOR_PLAN_12JF","CF_DRAIN_AUDIT_12JL","CF_DRAIN_AUDIT_12JN","CF_DRAIN_AUDIT_12JR","CF_SOURCE_12JV","CF_SOURCE_12JW","CF_SOURCE_12JX","CF_MODEL_12JY","CF_MODEL_12JZ","CF_TRACE_DATA_12IZ","CF_PHASE_PLAN_12JH","CF_PLATE_AUDIT_12KB","CF_SOURCE_12KO","CF_SOURCE_12KP"];
   window.CF12KQDeploymentD1 = {
-    package: '12QH-ROOT',
-    applicationRelease: '12QH',
+    package: deploymentBuild+'-ROOT',
+    applicationRelease: deploymentBuild,
     pending: pending,
     fail: function (name) {
       failure = String(name);
@@ -1645,14 +1810,14 @@ try{window.CFDashboard12KL=window.CFCreateDashboard12KL(document);}catch(e){wind
         box.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:999999;padding:16px;border:2px solid #b64030;background:#fff2e8;color:#38150c;font:16px/1.5 Arial,sans-serif;white-space:pre-wrap';
         (document.body || document.documentElement).appendChild(box);
       }
-      box.textContent = 'Clear Fork 12QH-ROOT: a required local asset is unavailable or incompatible: ' + failure +
-        '\nKeep clearfork-main.js, clearfork-content.js and all 15 data-*.js files in the SAME folder as index.html, using their original filenames. Do not upload the index alone.' +
+      box.textContent = 'Clear Fork '+deploymentBuild+'-ROOT: a required local asset is unavailable or incompatible: ' + failure +
+        '\nKeep clearfork-main.js, clearfork-content.js, clearfork-reference.js, clearfork-recovery.js, clearfork-historian.js, clearfork-official-test.js, clearfork-peer.js, clearfork-storage.js and all 15 data-*.js files in the SAME folder as index.html, using their original filenames. Do not upload the index alone.' +
         '\nThis message does not clear or change saved browser data.';
     },
     take: function (name) {
       if (!Object.prototype.hasOwnProperty.call(pending, name)) {
         this.fail(name);
-        throw new Error('12QH-ROOT required static data not loaded: ' + name);
+        throw new Error('12QK-ROOT required static data not loaded: ' + name);
       }
       var value = pending[name];
       delete pending[name];
@@ -1660,7 +1825,7 @@ try{window.CFDashboard12KL=window.CFCreateDashboard12KL(document);}catch(e){wind
       return value;
     },
     status: function () {
-      return { package: '12QH-ROOT', applicationRelease: '12QH', expectedDataAssets: expected.length,
+      return { package: deploymentBuild+'-ROOT', applicationRelease: deploymentBuild, expectedDataAssets: expected.length,
         availableDataAssets: Object.keys(pending).length, consumedDataAssets: consumed.length,
         failedAsset: failure,
         note: 'Packaging diagnostic only. Loaded files do not establish correct process behavior or field authorization.' };
@@ -1683,8 +1848,14 @@ try{window.CFDashboard12KL=window.CFCreateDashboard12KL(document);}catch(e){wind
 <script data-cf-asset12op="data-13-cf_plate_audit_12kb.js" src="./data-13-cf_plate_audit_12kb.js" onload="window.CFLoadProgress12ML.asset();window.CFAcceptance12OP.asset('data-13-cf_plate_audit_12kb.js',true)" onerror="window.CFAcceptance12OP.asset('data-13-cf_plate_audit_12kb.js',false);window.CF12KQDeploymentD1.fail('data-13-cf_plate_audit_12kb.js')"></script>
 <script data-cf-asset12op="data-14-cf_source_12ko.js" src="./data-14-cf_source_12ko.js" onload="window.CFLoadProgress12ML.asset();window.CFAcceptance12OP.asset('data-14-cf_source_12ko.js',true)" onerror="window.CFAcceptance12OP.asset('data-14-cf_source_12ko.js',false);window.CF12KQDeploymentD1.fail('data-14-cf_source_12ko.js')"></script>
 <script data-cf-asset12op="data-15-cf_source_12kp.js" src="./data-15-cf_source_12kp.js" onload="window.CFLoadProgress12ML.asset();window.CFAcceptance12OP.asset('data-15-cf_source_12kp.js',true)" onerror="window.CFAcceptance12OP.asset('data-15-cf_source_12kp.js',false);window.CF12KQDeploymentD1.fail('data-15-cf_source_12kp.js')"></script>
-<script data-cf-asset12op="clearfork-content.js" src="./clearfork-content.js?v=12QH" onload="window.CFContentCompatibility12QC.loaded()" onerror="window.CFContentCompatibility12QC.failed()"></script>
-<script data-cf-asset12op="main" src="./clearfork-main.js?v=12QH" onload="window.CFAcceptance12OP.asset('main',true)" onerror="window.CFAcceptance12OP.asset('main',false);window.CF12KQDeploymentD1.fail('clearfork-main.js')"></script><!-- BATCH UPDATE 1/5: popup-scroll + plant-inlet labels + E221 labels + coldsep arrows -->
+<script data-cf-asset12op="clearfork-content.js" src="./clearfork-content.js?v=12QW" onload="window.CFContentCompatibility12QC.loaded()" onerror="window.CFContentCompatibility12QC.failed()"></script>
+<script data-cf-asset12op="clearfork-reference.js" src="./clearfork-reference.js?v=12QW" onload="window.CFReferenceCompatibilityCF28.loaded()" onerror="window.CFReferenceCompatibilityCF28.failed()"></script>
+<script src="./clearfork-recovery.js?v=12QW" onerror="if(window.CF12KQDeploymentD1)window.CF12KQDeploymentD1.fail('clearfork-recovery.js')"></script>
+<script src="./clearfork-historian.js?v=12QW" onerror="if(window.CF12KQDeploymentD1)window.CF12KQDeploymentD1.fail('clearfork-historian.js')"></script>
+<script src="./clearfork-official-test.js?v=12QW" onerror="if(window.CF12KQDeploymentD1)window.CF12KQDeploymentD1.fail('clearfork-official-test.js')"></script>
+<script data-cf-asset12op="clearfork-peer.js" src="./clearfork-peer.js?v=12QW" onload="window.CFAcceptance12OP.asset('clearfork-peer.js',true)" onerror="window.CFAcceptance12OP.asset('clearfork-peer.js',false);window.CF12KQDeploymentD1.fail('clearfork-peer.js')"></script>
+<script data-cf-asset12op="clearfork-storage.js" src="./clearfork-storage.js?v=12QW" onload="window.CFAcceptance12OP.asset('clearfork-storage.js',true)" onerror="window.CFAcceptance12OP.asset('clearfork-storage.js',false);window.CF12KQDeploymentD1.fail('clearfork-storage.js')"></script>
+<script data-cf-asset12op="main" src="./clearfork-main.js?v=12QW" onload="window.CFAcceptance12OP.asset('main',true)" onerror="window.CFAcceptance12OP.asset('main',false);window.CF12KQDeploymentD1.fail('clearfork-main.js')"></script><!-- BATCH UPDATE 1/5: popup-scroll + plant-inlet labels + E221 labels + coldsep arrows -->
 
 <script>
 window.PETROSKILLS_12BX_REFERENCE = {
