@@ -1,27 +1,40 @@
 {
   "backend": {
     "build": "RYAN-2026-12-19-12QW",
-    "signature": "CF-RYAN-CF40-12QW-20261219-PID9"
+    "signature": "CF-RYAN-CF40-12QW-20261219-PID16"
   },
-  "baseline": "12QW-PID8 exact cumulative application",
+  "baseline": "Exact cumulative 12QW-PID15 + Mobile M1",
   "batch": {
-    "count": 4,
+    "closedEarlyByUser": true,
+    "count": 2,
     "drawings": [
-      "M2165",
-      "M2170",
-      "M2200",
-      "M2225"
+      "M2750",
+      "M2830"
     ],
     "hold": false,
-    "id": "PID-BATCH-02",
+    "id": "PID-BATCH-04",
     "plannedTotal": 5,
-    "position": 4,
+    "position": 2,
     "publication": "NOT_DEPLOYED_HERE",
-    "reason": "User requested compilation after this fourth drawing to end the night.",
     "remaining": 0,
-    "status": "COMPILED_EARLY_PER_USER_REQUEST_PRIVATE_PREVIEW_REQUIRED",
-    "total": 4
+    "status": "EARLY_COMPILED_PRIVATE_PREVIEW_REQUIRED",
+    "total": 2
   },
+  "batchStagingHistory": [
+    {
+      "count": 1,
+      "drawings": [
+        "M2750"
+      ],
+      "hold": true,
+      "id": "PID-BATCH-04",
+      "position": 1,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 4,
+      "status": "STAGED_NOT_DEPLOYED",
+      "total": 5
+    }
+  ],
   "browser": {
     "externalScripts": [
       "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
@@ -78,16 +91,16 @@
   "contentInventory": {
     "canonicalQuestions": 800,
     "canonicalQuestionsSHA256": "133eb3d7bc59afe8be1f465f69e611a6a287271894cd8cd1aa550cfb05b50529",
-    "componentIdentitySHA256": "04683fef558c068496f33cb61b496c10345d44bc5755a96ec01f8e42d0ad69d8",
-    "components": 7809,
+    "componentIdentitySHA256": "84fc4b82aafe0697786ca50ea776fa45f9e1b22e431af1386ad26787e7d1cc8e",
+    "components": 7837,
     "contentFactories": 193,
     "contentFactoryOutputsSHA256": "d5d8b89ac2fb0760e1e953023eef3f2ed4324de36c6f8c8226090877728b47ee",
-    "pipeRecordsSHA256": "c844e821b26ce1ef56332e86a5512c6383cd983cad96b1fccbf00130620d8ff3",
-    "pipeRoutes": 2123,
+    "pipeRecordsSHA256": "f5d016ecdab8246eeda8b3e24f6ff26d4968b8d9af07460c98625fc6efa77ad6",
+    "pipeRoutes": 2142,
     "processTopics": 72,
-    "referenceNotes": 4010,
-    "sourceDefinitionNamesSHA256": "02aa3cf692a7b88c59201e2a1608efb0da02e4c1ae652cfd43454ff4b4a4ce0d",
-    "sourceDefinitions": 263,
+    "referenceNotes": 4090,
+    "sourceDefinitionNamesSHA256": "e880865a0cb1d3984a5ee0bc18ab31180fa7900b530bff919b6434071ed7bc78",
+    "sourceDefinitions": 270,
     "trainerFunctionSHA256": "5377b5e0f970a82ae3c43b449484f246a5e9d0ce50c6079102fb89b8d287214d"
   },
   "dependencyReview": {
@@ -125,7 +138,7 @@
       }
     ]
   },
-  "deploymentGate": "USER_EARLY_BATCH_COMPILED_PRIVATE_PREVIEW_REQUIRED",
+  "deploymentGate": "EARLY_TWO_DRAWING_BATCH_COMPILED_PRIVATE_PREVIEW_REQUIRED",
   "exclusions": [
     "Original P&ID/photo media not bundled; source provenance is retained.",
     "Private browser records, credentials and cloud histories are not collected.",
@@ -154,11 +167,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 9014669,
+      "bytes": 9556395,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "21d5b718b2b7fad31c448cab74386b232b152c4021dc5b5cd10f2374b70996c9"
+      "sha256": "c1223f44c835d7622a6b44840b743f2477e899e93816cf6436003dd33c386e5f"
     },
     {
       "bytes": 13333,
@@ -301,11 +314,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 342525,
+      "bytes": 342592,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "da8b79516bc29c91becae7eeb9c612c84b739d879c8ec88e311d7938478aa8c6"
+      "sha256": "6f8bdfc7f3d3b7d7e0f7823b6e7bdf74d2441ccdeff7e33865ebc6722bdff65f"
     },
     {
       "bytes": 24301,
@@ -315,11 +328,11 @@
       "sha256": "59e31b1de20d6b99354b80bdad39335c3fcd3ea884ff190c309a830048a93cff"
     },
     {
-      "bytes": 10488583,
+      "bytes": 10855809,
       "installationPath": "netlify/functions/ryan.js",
       "path": "netlify/functions/ryan.js",
       "role": "server-function-source",
-      "sha256": "0c9347ff7b581bd74c900939efb5f255ef5e9807cc2146587f00cd041fa7e679"
+      "sha256": "a93517e480d440af7f05ad40331a8d12e305ff21e924ac817894273aff7fe186"
     },
     {
       "bytes": 489,
@@ -378,10 +391,24 @@
     "upstreamTag": "r128",
     "version": "0.128.0"
   },
-  "handoffAfter": "PID-BATCH-02 early closeout / P9",
+  "handoffAfter": "Batch4 early closeout at two distinct drawings",
   "manifestHashScope": "All application inputs except this generated manifest. The enclosing archive hash covers the manifest too. These hashes are integrity checks, not signatures or field approval.",
-  "nextDeploymentAfter": "Current matched private preview; user requested early closeout after four drawings",
-  "nextRoadmapItem": "P&ID batch3 drawing1of5",
+  "mobileStabilityRepair": {
+    "labelCacheSoftTargetMobile": 96,
+    "labelIdleExpiryMobileMilliseconds": 12000,
+    "mobileDrawingPixelBudget": 900000,
+    "mobileFrameRateMaximum": 24,
+    "mobilePixelRatioMaximum": 1,
+    "nativePhoneAccepted": false,
+    "processChanged": false,
+    "recentLabelsPinnedMilliseconds": 2000,
+    "revision": "M1",
+    "scope": "Display resource management only; exact user-device crash cause unconfirmed",
+    "sourceDrawingCount": 16,
+    "storageReset": false
+  },
+  "nextDeploymentAfter": "Current early two-drawing batch: authorized private preview before production",
+  "nextRoadmapItem": "PID batch5 drawing1of5",
   "openAcceptance": [
     "Netlify bundler/dependency closure in actual project environment",
     "Atomic authorized live deployment and existing-tab version compatibility",
@@ -412,8 +439,21 @@
     "P8 native rendered picking/FlyTo framing and whole-scene clearances remain open",
     "M2200 retained simplified two-head process-manifold representation, source-only remaining accessories, LCV size/graphic discrepancy and unshown7006/7025 terminals remain qualified",
     "P9 native rendered picking/FlyTo framing and whole-scene clearance acceptance remains open",
-    "M2225 printed revision date; 7507/7511 remote terminals; inherited cooler third-nozzle/equalizing circuit and full drip-leg representation remain qualified"
+    "M2225 printed revision date; 7507/7511 remote terminals; inherited cooler third-nozzle/equalizing circuit and full drip-leg representation remain qualified",
+    "P10 native rendered picking/FlyTo framing and whole-scene clearance acceptance remains open",
+    "M2410 complete impulse/manifold routing, actual strainer insert/installation, 241004 correspondence, 241005/241008 remote ends, RO1559 correspondence and lower auxiliary model completion remain qualified",
+    "P11 native rendered picking/FlyTo framing and whole-scene clearance acceptance remains open",
+    "M2420 complete impulse/manifold routing, actual strainer insert/installation, 242004 correspondence, 242005/242008 remote ends, RO1559 correspondence and lower auxiliary model completion remain qualified",
+    "P12 native rendered picking/FlyTo framing and whole-scene clearance acceptance remains open",
+    "M2500 small-branch remote destinations, field check label, individual plate/rating discrepancy and unmodeled fine instrument/air/methanol accessories remain qualified",
+    "P13 native rendered picking/FlyTo framing and whole-scene clearance acceptance remains open",
+    "M2570 field-label confirmation, remote suction drains, full impulse/vendor/catch-gauge and pneumatic accessory geometry remain qualified",
+    "P14 native rendered picking/FlyTo framing and whole-scene clearance remain open",
+    "M2690 alternate seal-gas remote M2170 tie, field lineup, exact meter hardware and other small accessories remain qualified",
+    "M1 exact affected phone/browser crash reproduction, real memory/GPU behavior and sustained use remain unaccepted",
+    "P16 native rendered picking, exact camera framing and whole-scene clearance remain unaccepted"
   ],
+  "patch": "12QW-PID16-M1",
   "pidBatchHistory": [
     {
       "drawings": [
@@ -429,6 +469,41 @@
       "publication": "NOT_DEPLOYED_HERE",
       "remaining": 0,
       "status": "FIVE_DRAWINGS_REVIEWED_MATCHED_PACKAGE_PREPARED_NOT_DEPLOYED",
+      "total": 5
+    },
+    {
+      "count": 4,
+      "drawings": [
+        "M2165",
+        "M2170",
+        "M2200",
+        "M2225"
+      ],
+      "hold": false,
+      "id": "PID-BATCH-02",
+      "plannedTotal": 5,
+      "position": 4,
+      "publication": "NOT_DEPLOYED_HERE",
+      "reason": "User requested compilation after this fourth drawing to end the night.",
+      "remaining": 0,
+      "status": "COMPILED_EARLY_PER_USER_REQUEST_PRIVATE_PREVIEW_REQUIRED",
+      "total": 4
+    },
+    {
+      "count": 5,
+      "drawings": [
+        "M2410",
+        "M2420",
+        "M2500",
+        "M2570",
+        "M2690"
+      ],
+      "hold": false,
+      "id": "PID-BATCH-03",
+      "position": 5,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 0,
+      "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
       "total": 5
     }
   ],
@@ -623,6 +698,157 @@
       "revision": "12QW-PID9",
       "sourceMediaBundledInApp": false,
       "sourceSHA256": "a023a4ca2947208e128de628765815eddb2d8c4c800571f3815f7b0453e7d111"
+    },
+    {
+      "drawingRevision": "0A",
+      "existingMainCenterlinesChanged": 0,
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 4,
+      "newPhysicalSourceIdentities": 3,
+      "number": "020185-AE-DW-M2410",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A AS-BUILT and 07/24/26 are readable in page 2 revision row; received/reviewed date is separate.",
+      "qualification": "MV-4101/MV-4102 sensing roots, existing STR-4101 and corrected existing241005 upstream ofPV-4100A, new241008 downstream. Keep unmatched241004 pending; source-only241016 becomes check role. Sensing terminal continuations and bleed destinations unresolved. No process, live signal or protection change.",
+      "receivedDate": "2026-12-22",
+      "reusedSourceIdentitiesNewGeometry": 2,
+      "revision": "12QW-PID10",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "e61075a48c1147f1c0785171858e22b87c224fed45d128f916a53ce151cecbb0"
+    },
+    {
+      "drawingRevision": "0A",
+      "existingMainCenterlinesChanged": 0,
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 4,
+      "newPhysicalSourceIdentities": 3,
+      "number": "020185-AE-DW-M2420",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A AS-BUILT and 07/24/26 are readable in page 2 revision row; received/reviewed date is separate.",
+      "qualification": "As-printed MV-4101/MV-4102 belong to separate C-4200 records; bare labels require unit selection. Existing STR-4201 and242008 gain geometry, new242005 beforePV-4200A. Keep unmatched242004 pending; source-only242016 becomes check role. Sensing terminal continuations and bleed destinations unresolved. No process, live signal or protection change.",
+      "receivedDate": "2026-12-22",
+      "reusedSourceIdentitiesNewGeometry": 2,
+      "revision": "12QW-PID11",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "ea4c655e66dbbfc709ccaf7b4e0b3ba961564cd668b28eb8b98acfb769352236"
+    },
+    {
+      "drawingRevision": "0A",
+      "existingMainCenterlinesChanged": 0,
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 7,
+      "newPhysicalSourceIdentities": 0,
+      "number": "020185-AE-DW-M2500",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A AS-BUILT and 07/24/26 are readable in both scan views. Printed revision date is separate from receipt/review.",
+      "qualification": "Seven existing bleed/drain identities gain seven local branches. Existing PSV outlet and remote route remain on the same centerlines, corrected to 1094/two-inch/M2902 using current sheet plus retained M2902 evidence. Same check body relabeled 250056; old 250054 retained as history. Unshown branch receivers unresolved; setting 720 PSIG and all process/control code unchanged.",
+      "receivedDate": "2026-12-22",
+      "reusedSourceIdentitiesNewGeometry": 7,
+      "revision": "12QW-PID12",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "3e5f6b264dff0e85f6f0a9f68e7d2d2762217e02bc3ea508079c940546b8f3d7"
+    },
+    {
+      "correctedExistingDetails": 7,
+      "drawingRevision": "0A",
+      "existingMainCenterlinesChanged": 0,
+      "existingSmallBranchReroutes": 1,
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 0,
+      "newPhysicalSourceIdentities": 1,
+      "number": "020185-AE-DW-M2570",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A and AS-BUILT 07/24/26 read from the two supplied revision blocks; source date is separate from receipt/review.",
+      "qualification": "Add257039 on existing pre-XV branch. Keep and correct existing strainer/root/drain/needle labels. Reuse257021 at a shared half-inch root feeding separate PIT-A/B needles; retire only the extra257042 graphic, retaining its history. Correct two PV-side drains to three-quarter-inch. Major routes, instrument identities, controls and protections remain unchanged.",
+      "receivedDate": "2026-12-22",
+      "retiredGraphicRecordsRetained": 1,
+      "revision": "12QW-PID13",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "9c771ad54d35fab87b17d231980f9dfe58b5b9fa4949a9df9f32fa767e61a197"
+    },
+    {
+      "drawingRevision": "0A",
+      "existingMainCenterlinesChanged": 0,
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 3,
+      "newPhysicalSourceIdentities": 1,
+      "number": "020185-AE-DW-M2690",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2,
+        3
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A / AS-BUILT / 07/24/26 visually readable on page 2 revision row; receipt/review date is separate.",
+      "qualification": "One-inch269020 alternate seal-gas branch on filter side BEFORE2813; named M2170 remote boundary remains unresolved geometrically. Reuse half-inch2821 upstream and2822 downstream at the existing meter, replacing only two generic tap necks. Original single meter, live channels, controls and nameplates preserved.",
+      "receivedDate": "2026-12-22",
+      "replacedGenericMeterTapGraphics": 2,
+      "reusedSourceIdentitiesNewGeometry": 2,
+      "revision": "12QW-PID14",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "cd5f2023697c9407b08775595b1666955bacb7a9ff7223e1e75df227f5bc1945"
+    },
+    {
+      "drawingRevision": "0A",
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 0,
+      "newPhysicalSourceIdentities": 0,
+      "number": "020185-AE-DW-M2750",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A / AS-BUILT / 07/24/26 visually read on supplied scan. Not independent document-register verification.",
+      "qualification": "275045 same identity moved into series below275002 toPI7505A; old lateral branch history retained. No new pressure reading or gauge.",
+      "receivedDate": "2026-12-22",
+      "retiredModelBranches": 1,
+      "reusedSourceIdentitiesCorrected": 1,
+      "revision": "12QW-PID15",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "164cb50f443a89e989173f54b36e98ace95df7c964d3f64d7442453b50a312aa"
+    },
+    {
+      "drawingRevision": "0A",
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 1,
+      "newPhysicalSourceIdentities": 1,
+      "number": "020185-AE-DW-M2830",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A AS-BUILT 07/24/26 visually read on supplied revision row; not independent register verification.",
+      "qualification": "283046 becomes outlet-side bleed after new manual283047CSO; unsupported pressure-side bypass retained as history. Current2220PSIG drawing reference replaces2270readback, not field setting or protection change.",
+      "receivedDate": "2026-12-22",
+      "retiredModelBranches": 1,
+      "reusedSourceIdentitiesCorrected": 1,
+      "revision": "12QW-PID16",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "b9018789934ab0997dce8fcf3a6857845481817d5168b2650b2157a32047f2e9"
     }
   ],
   "preparedOnly": true,
@@ -645,5 +871,5 @@
   "schema": "clearfork-release-manifest",
   "schemaVersion": 1,
   "status": "RELEASE_CANDIDATE_FOR_EXISTING_PROJECT",
-  "task": "P&ID batch 2 / four drawings compiled early / P9 M2225"
+  "task": "P16 M2830 / Batch4 user-requested early two-drawing closeout plus Mobile M1"
 }
