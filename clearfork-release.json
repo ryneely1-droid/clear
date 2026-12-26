@@ -1,24 +1,25 @@
 {
   "backend": {
     "build": "RYAN-2026-12-19-12QW",
-    "signature": "CF-RYAN-CF40-12QW-20261219-PID16"
+    "signature": "CF-RYAN-CF40-12QW-20261219-PID21-C4200R1"
   },
-  "baseline": "Exact cumulative 12QW-PID15 + Mobile M1",
+  "baseline": "Exact P20 + Mobile M1 + C4200R1 checkpoint",
   "batch": {
-    "closedEarlyByUser": true,
-    "count": 2,
+    "count": 5,
     "drawings": [
-      "M2750",
-      "M2830"
+      "M2902",
+      "M2922",
+      "M2020",
+      "M2025",
+      "M2030"
     ],
     "hold": false,
-    "id": "PID-BATCH-04",
-    "plannedTotal": 5,
-    "position": 2,
+    "id": "PID-BATCH-05",
+    "position": 5,
     "publication": "NOT_DEPLOYED_HERE",
     "remaining": 0,
-    "status": "EARLY_COMPILED_PRIVATE_PREVIEW_REQUIRED",
-    "total": 2
+    "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
+    "total": 5
   },
   "batchStagingHistory": [
     {
@@ -32,6 +33,64 @@
       "publication": "NOT_DEPLOYED_HERE",
       "remaining": 4,
       "status": "STAGED_NOT_DEPLOYED",
+      "total": 5
+    },
+    {
+      "count": 1,
+      "drawings": [
+        "M2902"
+      ],
+      "hold": true,
+      "id": "PID-BATCH-05",
+      "position": 1,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 4,
+      "status": "STAGED_NOT_DEPLOYED_HOLD_FOR_FIVE",
+      "total": 5
+    },
+    {
+      "count": 2,
+      "drawings": [
+        "M2902",
+        "M2922"
+      ],
+      "hold": true,
+      "id": "PID-BATCH-05",
+      "position": 2,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 3,
+      "status": "STAGED_NOT_DEPLOYED_HOLD_FOR_FIVE",
+      "total": 5
+    },
+    {
+      "count": 3,
+      "drawings": [
+        "M2902",
+        "M2922",
+        "M2020"
+      ],
+      "hold": true,
+      "id": "PID-BATCH-05",
+      "position": 3,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 2,
+      "status": "STAGED_NOT_DEPLOYED_HOLD_FOR_FIVE",
+      "total": 5
+    },
+    {
+      "count": 4,
+      "drawings": [
+        "M2902",
+        "M2922",
+        "M2020",
+        "M2025"
+      ],
+      "hold": true,
+      "id": "PID-BATCH-05",
+      "position": 4,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 1,
+      "status": "STAGED_NOT_DEPLOYED_HOLD_FOR_FIVE",
       "total": 5
     }
   ],
@@ -91,16 +150,16 @@
   "contentInventory": {
     "canonicalQuestions": 800,
     "canonicalQuestionsSHA256": "133eb3d7bc59afe8be1f465f69e611a6a287271894cd8cd1aa550cfb05b50529",
-    "componentIdentitySHA256": "84fc4b82aafe0697786ca50ea776fa45f9e1b22e431af1386ad26787e7d1cc8e",
-    "components": 7837,
+    "componentIdentitySHA256": "ee63fd0f855d03e51d6646580224933ae3e571d3bbe18c816313a0de3c86daac",
+    "components": 7856,
     "contentFactories": 193,
     "contentFactoryOutputsSHA256": "d5d8b89ac2fb0760e1e953023eef3f2ed4324de36c6f8c8226090877728b47ee",
-    "pipeRecordsSHA256": "f5d016ecdab8246eeda8b3e24f6ff26d4968b8d9af07460c98625fc6efa77ad6",
-    "pipeRoutes": 2142,
+    "pipeRecordsSHA256": "380baa3d308310c5b5a9030da387ec17612fdc24bcd58faac5de2c1ded5f7c0b",
+    "pipeRoutes": 2151,
     "processTopics": 72,
-    "referenceNotes": 4090,
-    "sourceDefinitionNamesSHA256": "e880865a0cb1d3984a5ee0bc18ab31180fa7900b530bff919b6434071ed7bc78",
-    "sourceDefinitions": 270,
+    "referenceNotes": 4121,
+    "sourceDefinitionNamesSHA256": "ad5e251bd9d71c7f8e6675e16a8fd87ceee2480b0d9a83f1d915d4497c9462fa",
+    "sourceDefinitions": 275,
     "trainerFunctionSHA256": "5377b5e0f970a82ae3c43b449484f246a5e9d0ce50c6079102fb89b8d287214d"
   },
   "dependencyReview": {
@@ -138,7 +197,7 @@
       }
     ]
   },
-  "deploymentGate": "EARLY_TWO_DRAWING_BATCH_COMPILED_PRIVATE_PREVIEW_REQUIRED",
+  "deploymentGate": "PID_BATCH05_COMPILED_PRIVATE_PREVIEW_REQUIRED",
   "exclusions": [
     "Original P&ID/photo media not bundled; source provenance is retained.",
     "Private browser records, credentials and cloud histories are not collected.",
@@ -167,11 +226,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 9556395,
+      "bytes": 9900218,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "c1223f44c835d7622a6b44840b743f2477e899e93816cf6436003dd33c386e5f"
+      "sha256": "a85b6c51e742d9e323788d82dac7730c139ed552711c0393a45698b7f84a9dd5"
     },
     {
       "bytes": 13333,
@@ -314,11 +373,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 342592,
+      "bytes": 343069,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "6f8bdfc7f3d3b7d7e0f7823b6e7bdf74d2441ccdeff7e33865ebc6722bdff65f"
+      "sha256": "6c3ea7ceea8dd13dea196de2472fabfeff81540b09a002d013a11e530e6a6df7"
     },
     {
       "bytes": 24301,
@@ -328,11 +387,11 @@
       "sha256": "59e31b1de20d6b99354b80bdad39335c3fcd3ea884ff190c309a830048a93cff"
     },
     {
-      "bytes": 10855809,
+      "bytes": 11112842,
       "installationPath": "netlify/functions/ryan.js",
       "path": "netlify/functions/ryan.js",
       "role": "server-function-source",
-      "sha256": "a93517e480d440af7f05ad40331a8d12e305ff21e924ac817894273aff7fe186"
+      "sha256": "b48f8b8fcb18f9accb01c90f36623caba9d55a0f95075358e3e3959c9da03f2e"
     },
     {
       "bytes": 489,
@@ -391,7 +450,7 @@
     "upstreamTag": "r128",
     "version": "0.128.0"
   },
-  "handoffAfter": "Batch4 early closeout at two distinct drawings",
+  "handoffAfter": "Compiled Batch5 five distinct drawings",
   "manifestHashScope": "All application inputs except this generated manifest. The enclosing archive hash covers the manifest too. These hashes are integrity checks, not signatures or field approval.",
   "mobileStabilityRepair": {
     "labelCacheSoftTargetMobile": 96,
@@ -404,11 +463,11 @@
     "recentLabelsPinnedMilliseconds": 2000,
     "revision": "M1",
     "scope": "Display resource management only; exact user-device crash cause unconfirmed",
-    "sourceDrawingCount": 16,
+    "sourceDrawingCount": 21,
     "storageReset": false
   },
-  "nextDeploymentAfter": "Current early two-drawing batch: authorized private preview before production",
-  "nextRoadmapItem": "PID batch5 drawing1of5",
+  "nextDeploymentAfter": "Current cumulative P21 private preview before production",
+  "nextRoadmapItem": "PID batch6 drawing1of5",
   "openAcceptance": [
     "Netlify bundler/dependency closure in actual project environment",
     "Atomic authorized live deployment and existing-tab version compatibility",
@@ -451,9 +510,23 @@
     "P14 native rendered picking/FlyTo framing and whole-scene clearance remain open",
     "M2690 alternate seal-gas remote M2170 tie, field lineup, exact meter hardware and other small accessories remain qualified",
     "M1 exact affected phone/browser crash reproduction, real memory/GPU behavior and sustained use remain unaccepted",
-    "P16 native rendered picking, exact camera framing and whole-scene clearance remain unaccepted"
+    "P16 native rendered picking, exact camera framing and whole-scene clearance remain unaccepted",
+    "P17 native rendered picking, exact camera framing and whole-scene clearance remain unaccepted",
+    "M2902 1495 hose station versus inherited1416 source/model correspondence remains unresolved",
+    "P18 native rendered picking, exact camera framing and whole-scene clearance remain unaccepted",
+    "M2922 named M2923 boundary and downstream consumer pneumatic ports are not a completed surveyed remote route",
+    "Current M2425/field cooler identity must resolve M2420 AC-4202 versus retained AC-4201 / CLR-4201 correspondence.",
+    "M2020 Rev3 fine printed revision date and AS-BUILT/IFC issue-history correspondence need a higher-resolution controlled original.",
+    "M2020 full bridles, fine inlet-drain readback and complete main-nozzle/equalization representation are not completed by the one-bleed addition.",
+    "P19 native rendered selection/FlyTo framing and unknown 202006 remote termination remain open.",
+    "M2025 Rev3 fine printed revision date and AS-BUILT/IFC issue-history correspondence need a higher-resolution controlled original.",
+    "M2025 full bridles, fine inlet-drain readback and complete main-nozzle/equalization representation are not completed by the three-branch addition.",
+    "P20 native rendered selection/FlyTo framing and unknown202502/202510/202511remote terminations remain open.",
+    "M2030 Rev3 fine printed revision date and AS-BUILT/IFC issue-history correspondence need a higher-resolution controlled original.",
+    "M2030 full bridles, fine inlet-drain readback and complete main-nozzle/equalization representation are not completed by the three-branch addition.",
+    "P21 native rendered selection/FlyTo framing and unknown203002/203012/203013remote terminations remain open."
   ],
-  "patch": "12QW-PID16-M1",
+  "patch": "12QW-PID21-M1-C4200R1",
   "pidBatchHistory": [
     {
       "drawings": [
@@ -505,6 +578,22 @@
       "remaining": 0,
       "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
       "total": 5
+    },
+    {
+      "closedEarlyByUser": true,
+      "count": 2,
+      "drawings": [
+        "M2750",
+        "M2830"
+      ],
+      "hold": false,
+      "id": "PID-BATCH-04",
+      "plannedTotal": 5,
+      "position": 2,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 0,
+      "status": "EARLY_COMPILED_PRIVATE_PREVIEW_REQUIRED",
+      "total": 2
     }
   ],
   "pidUpdates": [
@@ -849,6 +938,103 @@
       "revision": "12QW-PID16",
       "sourceMediaBundledInApp": false,
       "sourceSHA256": "b9018789934ab0997dce8fcf3a6857845481817d5168b2650b2157a32047f2e9"
+    },
+    {
+      "drawingRevision": "0A",
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 2,
+      "newPhysicalSourceIdentities": 1,
+      "number": "020185-AE-DW-M2902",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2,
+        3
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A AS-BUILT and 07/24/26 read across the first and third supplied scan views; not independent register verification.",
+      "qualification": "290238 bleed on purge bypass and existing290227 moved to level-leg side bleed. Separate1495/290239/290340 hose station remains unmodeled, with inherited1416 correspondence flagged; no guessed receiver, remote routing or live state.",
+      "receivedDate": "2026-12-25",
+      "reusedSourceIdentitiesCorrected": 1,
+      "revision": "12QW-PID17",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "ddb83cb1c7a795bbbe39b19d84287fbd4aa3afce706d7ef57d475946225cf118"
+    },
+    {
+      "drawingRevision": "0A",
+      "issueMarking": "AS-BUILT",
+      "newLocalBranches": 0,
+      "newNumberedValves": 0,
+      "newPhysicalSourceIdentities": 2,
+      "number": "020185-AE-DW-M2922",
+      "operatingLogicChanged": false,
+      "pages": [
+        1,
+        2,
+        3
+      ],
+      "printedRevisionDate": "2026-07-24",
+      "printedRevisionDateStatus": "Rev 0A AS-BUILT and 07/24/26 visually read in the first photograph revision row; third view used for connections. Not independent register verification.",
+      "qualification": "Two passive unnumbered1x3/4-inch air-drop reductions before existing292233/292232. Exact pipe centerlines and numbered valve bodies retained.1455recipient corrected toNGLsampling/vaporizerM2800 and1308namedM2923boundary; no invented remote nozzle.1314and1315remain independent.",
+      "receivedDate": "2026-12-25",
+      "referenceRecipientCorrections": 2,
+      "revision": "12QW-PID18",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "8ad3fbac1bd0d963f9850520aaa64c61c24b89cc296d237768d2e1aed34fdd5e"
+    },
+    {
+      "drawingRevision": "3",
+      "issueMarking": "AS-BUILT revision row; separate ISSUED FOR CONSTRUCTION stamp remains visible",
+      "newLocalBranches": 1,
+      "newNumberedValves": 1,
+      "newPhysicalSourceIdentities": 1,
+      "number": "020185-AE-DW-M2020",
+      "operatingLogicChanged": false,
+      "printedRevisionDate": null,
+      "printedRevisionDateStatus": "Revision 3 and AS-BUILT row readable. Fine revision-date digits are not confidently resolved in this screenshot; no date borrowed from other sheets.",
+      "qualification": "One half-inch 202006 side bleed after202005 and beforePSV1020A. Unknown termination remains pending. Rev3 AS-BUILT row and IFC stamp both retained; fine revision date unconfirmed. No other inlet-drain or whole-bridle completion claimed.",
+      "receivedDate": "2026-12-25",
+      "revision": "12QW-PID19",
+      "sourceFile": "image(20261226-033650).webp",
+      "sourceKind": "USER_SCREENSHOT",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "fa55f778b9cb20a2865260e8940b12628aae670ecf3fe36df36d0dfbc8a76651"
+    },
+    {
+      "drawingRevision": "3",
+      "issueMarking": "AS-BUILT revision row; separate ISSUED FOR CONSTRUCTION stamp remains visible",
+      "newLocalBranches": 3,
+      "newNumberedValves": 3,
+      "newPhysicalSourceIdentities": 3,
+      "number": "020185-AE-DW-M2025",
+      "operatingLogicChanged": false,
+      "printedRevisionDate": null,
+      "printedRevisionDateStatus": "Rev 3 and AS-BUILT row readable. Fine date digits and the bottom of the title block are not sufficiently resolved in the supplied screenshot; no date borrowed from another sheet.",
+      "qualification": "Three small local branches: half-inch202502 and202510, three-quarter-inch202511. Original GWR chamber/blocks retained; unknown terminations pending. Rev3 AS-BUILT row and IFC stamp both retained; fine revision date unconfirmed. No other inlet-drain or whole-bridle completion claimed.",
+      "receivedDate": "2026-12-25",
+      "revision": "12QW-PID20",
+      "sourceFile": "image(20261226-041152).webp",
+      "sourceKind": "USER_SCREENSHOT",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "2febeee198c0a631e0cf10e16da23f7354635c15f77bfb3d25986db75e4082cf"
+    },
+    {
+      "drawingRevision": "3",
+      "issueMarking": "AS-BUILT revision row; separate ISSUED FOR CONSTRUCTION stamp remains visible",
+      "newLocalBranches": 3,
+      "newNumberedValves": 3,
+      "newPhysicalSourceIdentities": 3,
+      "number": "020185-AE-DW-M2030",
+      "operatingLogicChanged": false,
+      "printedRevisionDate": null,
+      "printedRevisionDateStatus": "Rev 3 and AS-BUILT row are readable. Fine printed revision-date digits cannot be confidently established from this screenshot; no date borrowed from another drawing or the upload filename.",
+      "qualification": "Three small local branches: half-inch203002 and203012, three-quarter-inch203013. Original GWR chamber/blocks retained; unknown terminations pending. Rev3 AS-BUILT row and IFC stamp both retained; fine revision date unconfirmed. No other inlet-drain or whole-bridle completion claimed.",
+      "receivedDate": "2026-12-25",
+      "revision": "12QW-PID21",
+      "sourceFile": "image(20261226-043349).webp",
+      "sourceKind": "USER_SCREENSHOT",
+      "sourceMediaBundledInApp": false,
+      "sourceSHA256": "5217fc2076318eab2c8b0715b670254c356e9860ca01726968f0c96150553440"
     }
   ],
   "preparedOnly": true,
@@ -871,5 +1057,21 @@
   "schema": "clearfork-release-manifest",
   "schemaVersion": 1,
   "status": "RELEASE_CANDIDATE_FOR_EXISTING_PROJECT",
-  "task": "P16 M2830 / Batch4 user-requested early two-drawing closeout plus Mobile M1"
+  "supplementalSourceReviews": [
+    {
+      "geometryChanged": false,
+      "id": "M2420-C4200-R1",
+      "newDistinctDrawingCount": 0,
+      "number": "020185-AE-DW-M2420",
+      "printedRevisionDate": "2026-07-24",
+      "qualification": "M2420 current off-sheet caption AC-4202 versus retained M2425/vendor AC-4201/CLR-4201 correspondence unresolved. No physical cooler rename, duplicate, pipe reroute or operating change. Primary PDF source and history retained.",
+      "receivedDate": "2026-12-25",
+      "reviewedDate": "2026-12-25",
+      "revision": "0A",
+      "sameDrawingAndRevision": true,
+      "sha256": "3be5aa442560d4fbb50fae8996eec2d3692391dce663ca66165b6e7eadb8d5ee",
+      "sourceFile": "image(20261226-032331).webp"
+    }
+  ],
+  "task": "M2030 Rev3/P21: three small inlet/GWR branches; Batch5 compiled5of5"
 }
