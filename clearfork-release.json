@@ -1,25 +1,23 @@
 {
   "backend": {
     "build": "RYAN-2026-12-19-12QW",
-    "signature": "CF-RYAN-CF40-12QW-20261219-PID21-C4200R1"
+    "signature": "CF-RYAN-CF40-12QW-20261219-PID26-C4200R1"
   },
-  "baseline": "Exact P20 + Mobile M1 + C4200R1 checkpoint",
+  "baseline": "Exact P25 checkpoint 4f5afd98e80c0747cf52c6ee84056a7c1ef312747938078ed094ef75a5864493",
   "batch": {
-    "count": 5,
-    "drawings": [
-      "M2902",
-      "M2922",
-      "M2020",
-      "M2025",
-      "M2030"
-    ],
-    "hold": false,
-    "id": "PID-BATCH-05",
+    "id": "PID-BATCH-06",
     "position": 5,
-    "publication": "NOT_DEPLOYED_HERE",
+    "total": 5,
     "remaining": 0,
-    "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
-    "total": 5
+    "hold": false,
+    "drawings": [
+      "M2040",
+      "M2045",
+      "M2050",
+      "M2100",
+      "M2105"
+    ],
+    "pushPolicy": "CUMULATIVE_REPLACEMENTS_FOR_EXISTING_PROJECT_PRIVATE_PREVIEW_FIRST"
   },
   "batchStagingHistory": [
     {
@@ -92,6 +90,75 @@
       "remaining": 1,
       "status": "STAGED_NOT_DEPLOYED_HOLD_FOR_FIVE",
       "total": 5
+    },
+    {
+      "id": "PID-BATCH-06",
+      "position": 1,
+      "count": 1,
+      "total": 5,
+      "remaining": 4,
+      "hold": true,
+      "drawings": [
+        "M2040"
+      ],
+      "status": "STAGED_NOT_DEPLOYED_HOLD_FOR_FIVE",
+      "publication": "NOT_DEPLOYED_HERE"
+    },
+    {
+      "id": "PID-BATCH-06",
+      "position": 2,
+      "count": 2,
+      "total": 5,
+      "remaining": 3,
+      "hold": true,
+      "drawings": [
+        "M2040",
+        "M2045"
+      ],
+      "status": "STAGED_NOT_DEPLOYED_HOLD_FOR_FIVE",
+      "publication": "NOT_DEPLOYED_HERE"
+    },
+    {
+      "id": "PID-BATCH-06",
+      "position": 3,
+      "total": 5,
+      "remaining": 2,
+      "hold": true,
+      "status": "WORKING_CHECKPOINT_NOT_FOR_PUSH",
+      "drawings": [
+        "M2040",
+        "M2045",
+        "M2050"
+      ]
+    },
+    {
+      "id": "PID-BATCH-06",
+      "position": 4,
+      "total": 5,
+      "remaining": 1,
+      "hold": true,
+      "drawings": [
+        "M2040",
+        "M2045",
+        "M2050",
+        "M2100"
+      ],
+      "pushPolicy": "HOLD_UNTIL_REQUEST_5_OF_5"
+    },
+    {
+      "id": "PID-BATCH-06",
+      "position": 5,
+      "total": 5,
+      "remaining": 0,
+      "hold": false,
+      "drawings": [
+        "M2040",
+        "M2045",
+        "M2050",
+        "M2100",
+        "M2105"
+      ],
+      "pushPolicy": "CUMULATIVE_REPLACEMENTS_FOR_EXISTING_PROJECT_PRIVATE_PREVIEW_FIRST"
     }
   ],
   "browser": {
@@ -160,7 +227,8 @@
     "referenceNotes": 4121,
     "sourceDefinitionNamesSHA256": "ad5e251bd9d71c7f8e6675e16a8fd87ceee2480b0d9a83f1d915d4497c9462fa",
     "sourceDefinitions": 275,
-    "trainerFunctionSHA256": "5377b5e0f970a82ae3c43b449484f246a5e9d0ce50c6079102fb89b8d287214d"
+    "trainerFunctionSHA256": "5377b5e0f970a82ae3c43b449484f246a5e9d0ce50c6079102fb89b8d287214d",
+    "scope": "Retained P21 inventory snapshot, not recalculated full-app counts. Batch06 additions are reported separately; original companion files are unavailable."
   },
   "dependencyReview": {
     "bundlerVerified": false,
@@ -197,7 +265,7 @@
       }
     ]
   },
-  "deploymentGate": "PID_BATCH05_COMPILED_PRIVATE_PREVIEW_REQUIRED",
+  "deploymentGate": "PRIVATE_PREVIEW_REQUIRED_NATIVE_ACCEPTANCE_OPEN",
   "exclusions": [
     "Original P&ID/photo media not bundled; source provenance is retained.",
     "Private browser records, credentials and cloud histories are not collected.",
@@ -226,11 +294,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 9900218,
+      "bytes": 10514320,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "a85b6c51e742d9e323788d82dac7730c139ed552711c0393a45698b7f84a9dd5"
+      "sha256": "fec1ccfb414615f3d4a2aec652620a4d9a83c58222b6da4ec19442b939a9e15a"
     },
     {
       "bytes": 13333,
@@ -373,11 +441,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 343069,
+      "bytes": 343676,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "6c3ea7ceea8dd13dea196de2472fabfeff81540b09a002d013a11e530e6a6df7"
+      "sha256": "edb5d38ccd53e7db6b58c6bb21e9cadb039b7100e529936bd706f32bf4f728af"
     },
     {
       "bytes": 24301,
@@ -387,11 +455,11 @@
       "sha256": "59e31b1de20d6b99354b80bdad39335c3fcd3ea884ff190c309a830048a93cff"
     },
     {
-      "bytes": 11112842,
+      "bytes": 11660287,
       "installationPath": "netlify/functions/ryan.js",
       "path": "netlify/functions/ryan.js",
       "role": "server-function-source",
-      "sha256": "b48f8b8fcb18f9accb01c90f36623caba9d55a0f95075358e3e3959c9da03f2e"
+      "sha256": "5a7424dce781bd8610c014a85502047e708582eb668af25229814f5ba41aa8dd"
     },
     {
       "bytes": 489,
@@ -450,7 +518,7 @@
     "upstreamTag": "r128",
     "version": "0.128.0"
   },
-  "handoffAfter": "Compiled Batch5 five distinct drawings",
+  "handoffAfter": "Batch06 five reviewed requests compiled; next Batch07 request1of5",
   "manifestHashScope": "All application inputs except this generated manifest. The enclosing archive hash covers the manifest too. These hashes are integrity checks, not signatures or field approval.",
   "mobileStabilityRepair": {
     "labelCacheSoftTargetMobile": 96,
@@ -466,8 +534,8 @@
     "sourceDrawingCount": 21,
     "storageReset": false
   },
-  "nextDeploymentAfter": "Current cumulative P21 private preview before production",
-  "nextRoadmapItem": "PID batch6 drawing1of5",
+  "nextDeploymentAfter": "Batch06 package prepared now; private-preview native acceptance required before production",
+  "nextRoadmapItem": "PID batch7 request1of5",
   "openAcceptance": [
     "Netlify bundler/dependency closure in actual project environment",
     "Atomic authorized live deployment and existing-tab version compatibility",
@@ -524,9 +592,18 @@
     "P20 native rendered selection/FlyTo framing and unknown202502/202510/202511remote terminations remain open.",
     "M2030 Rev3 fine printed revision date and AS-BUILT/IFC issue-history correspondence need a higher-resolution controlled original.",
     "M2030 full bridles, fine inlet-drain readback and complete main-nozzle/equalization representation are not completed by the three-branch addition.",
-    "P21 native rendered selection/FlyTo framing and unknown203002/203012/203013remote terminations remain open."
+    "P21 native rendered selection/FlyTo framing and unknown203002/203012/203013remote terminations remain open.",
+    "Batch06 full original-page rendering, native exact-tag picking, Fly-To, whole-scene clash and actual-device acceptance",
+    "P22 reconstructed implementation versus unavailable prior staged source; not byte-identical acceptance",
+    "P24 source-linked geometry/search integration is isolated-tested only; full app and native rendering/picking/Fly-To, collision clearance and complete backend remain unverified.",
+    "P25: native full-app picking/Fly-To and original startup remain open; displayed values in isolated previews use explicitly synthetic fixture states. Four M2100 source-only numbered items and legacy1412/PT1410B correspondence remain open.",
+    "1572 and1527 internal small-connection topology remains unresolved; both stay searchable reference-only, not falsely modeled.",
+    "Manifold takeoffs1575-1589 and air roots210504/210505 have bounded schematic representations, not verified remote supply/actuator consumer routing. Unshown bleed/vent/sample destinations remain explicit source boundaries.",
+    "Detailed current symbol/specification readback and all surveyed dimensions, nozzle elevations, internal trim, instrument ranges, ratings and individual manufacturer/model/serials require clearer drawings or dedicated plate evidence. Earlier fine-spec transcriptions remain individually labeled historical provenance.",
+    "Two printed1515 contexts remain distinct. No global alias collapses them. Associated alarm/controller functions are searchable under their field owner, not extra field housings.",
+    "Full native-app startup, native picking/Fly-To, whole-scene collision clearance, complete backend and deployment remain OPEN because26 companion files are absent from the starting replacement upload. This does not imply they are absent from the existing project."
   ],
-  "patch": "12QW-PID21-M1-C4200R1",
+  "patch": "12QW-PID26-M1-C4200R1",
   "pidBatchHistory": [
     {
       "drawings": [
@@ -594,6 +671,40 @@
       "remaining": 0,
       "status": "EARLY_COMPILED_PRIVATE_PREVIEW_REQUIRED",
       "total": 2
+    },
+    {
+      "count": 5,
+      "drawings": [
+        "M2902",
+        "M2922",
+        "M2020",
+        "M2025",
+        "M2030"
+      ],
+      "hold": false,
+      "id": "PID-BATCH-05",
+      "position": 5,
+      "publication": "NOT_DEPLOYED_HERE",
+      "remaining": 0,
+      "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
+      "total": 5
+    },
+    {
+      "id": "PID-BATCH-06",
+      "position": 5,
+      "total": 5,
+      "remaining": 0,
+      "hold": false,
+      "drawings": [
+        "M2040",
+        "M2045",
+        "M2050",
+        "M2100",
+        "M2105"
+      ],
+      "pushPolicy": "CUMULATIVE_REPLACEMENTS_FOR_EXISTING_PROJECT_PRIVATE_PREVIEW_FIRST",
+      "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
+      "publication": "NOT_DEPLOYED_HERE"
     }
   ],
   "pidUpdates": [
@@ -1035,6 +1146,111 @@
       "sourceKind": "USER_SCREENSHOT",
       "sourceMediaBundledInApp": false,
       "sourceSHA256": "5217fc2076318eab2c8b0715b670254c356e9860ca01726968f0c96150553440"
+    },
+    {
+      "revision": "12QW-PID22-M1-C4200R1",
+      "number": "020185-AE-DW-M2040",
+      "drawingRevision": "3",
+      "sourceSHA256": "b6740d1e022709bfc4beebee9edb46ff03779fdfb6688832ab709409fc026719",
+      "receivedDate": "2026-12-26",
+      "newModelManualValves": 6,
+      "newLocalBranches": 5,
+      "operatingLogicChanged": false,
+      "mainRoutesChanged": 0,
+      "sameRevisionSupplement": false,
+      "scope": "Source-linked schematic detail. Not surveyed geometry, operating authority, live valve feedback or a full native application acceptance test."
+    },
+    {
+      "revision": "12QW-PID23-M1-C4200R1",
+      "number": "020185-AE-DW-M2045",
+      "drawingRevision": "0A",
+      "sourceSHA256": "7e5cf4ba7d82b512d664d2a28eae93600c368acbe4c199eb2da2336b141216e5",
+      "receivedDate": "2026-12-26",
+      "newModelManualValves": 11,
+      "newLocalBranches": 6,
+      "operatingLogicChanged": false,
+      "mainRoutesChanged": 0,
+      "sameRevisionSupplement": true,
+      "scope": "Source-linked schematic detail. Not surveyed geometry, operating authority, live valve feedback or a full native application acceptance test."
+    },
+    {
+      "revision": "12QW-PID24-M1-C4200R1",
+      "number": "020185-AE-DW-M2050",
+      "drawingRevision": "3",
+      "sourceSHA256": "bc8b5e4f2a52453834233c10070ab6af39ddde135ef8029a61fc89ef20a5a173",
+      "newModelManualValves": 10,
+      "newFieldInstrumentIdentities": 9,
+      "associatedPanelFunctions": 2,
+      "identifiedInventory": 68,
+      "newLocalBranches": 8,
+      "mainRoutesChanged": 0,
+      "operatingLogicChanged": false,
+      "scope": "Source/model/search coverage only. Preserve process equations, filter change/no-flow behavior, physical main-route coordinates, alarms, interlocks, prior P22/P23 updates, M1 and C4200R1. Instrument locations and tubing are schematic; no field ranges, readings, serials or settings invented."
+    },
+    {
+      "revision": "12QW-PID25-M1-C4200R1",
+      "number": "020185-AE-DW-M2100",
+      "drawingRevision": "0A",
+      "sourceSHA256": "66774c71b8a0dd8468bb2fa1e109854375cc82f5f11829546371f084aa727a65",
+      "existingInstrumentsGivenBodies": 8,
+      "newLiveMirrors": 4,
+      "newSensingBranches": 2,
+      "mainRoutesChanged": 0,
+      "processLogicChanged": false,
+      "scope": "Display-only exact control-screen links, source-connected schematic instrument bodies and source-owned searchable inventory. No process algorithm, threshold, tag renaming, field sensor or operating command is introduced."
+    },
+    {
+      "revision": "12QW-PID26-M1-C4200R1",
+      "number": "020185-AE-DW-M2105",
+      "drawingRevision": "3",
+      "sourceSHA256": "e2ceb67851b48211a614b50e00be061ca70ed6c213ea688a97ea7b3668802e57",
+      "existingValveRecordsGivenBodies": 58,
+      "existingInstrumentRecordsGivenBodies": 22,
+      "retainedExactScreenLinks": 6,
+      "newSchematicConnections": 59,
+      "sizeCorrections": [
+        {
+          "key": "cf3d_m2105_1500",
+          "tag": "1500",
+          "routeId": "route12ln_ln_1500_bypass",
+          "routeKey": "ln_1500_bypass",
+          "previousNps": 14,
+          "currentNps": 12,
+          "previousRadius": 0.5833333333333334,
+          "radius": 0.5,
+          "points": [
+            [
+              3.4,
+              9.8,
+              116.2
+            ],
+            [
+              -0.25,
+              9.8,
+              116.2
+            ],
+            [
+              -0.25,
+              9.8,
+              111.8
+            ],
+            [
+              8.5,
+              9.8,
+              111.8
+            ],
+            [
+              8.5,
+              9.8,
+              116.2
+            ]
+          ],
+          "basis": "Current Rev3 image at 1500 is legibly 12 in, corroborating original Rev1 register; supersedes later 12LN 14-in interpretation. No centerline change."
+        }
+      ],
+      "mainRouteCenterlinesChanged": 0,
+      "processLogicChanged": false,
+      "scope": "Source-linked schematic geometry and searchable reference completion; retain current exact-screen simulator readings. No operating equation, valve state, permissive, alarm threshold, shutdown, persistent data or process-flow command changes."
     }
   ],
   "preparedOnly": true,
@@ -1056,7 +1272,7 @@
   "release": "12QW",
   "schema": "clearfork-release-manifest",
   "schemaVersion": 1,
-  "status": "RELEASE_CANDIDATE_FOR_EXISTING_PROJECT",
+  "status": "PREPARED_NOT_DEPLOYED_PRIVATE_PREVIEW_REQUIRED",
   "supplementalSourceReviews": [
     {
       "geometryChanged": false,
@@ -1073,5 +1289,114 @@
       "sourceFile": "image(20261226-032331).webp"
     }
   ],
-  "task": "M2030 Rev3/P21: three small inlet/GWR branches; Batch5 compiled5of5"
+  "task": "Batch06 request5: M2105 Rev3 schematic component completion; exact current-screen links retained; 1500 12-inch readback correction",
+  "p22Restoration": {
+    "basis": "P22 review notes and original supplied M2040 screenshot, reapplied to actual uploaded P21 bytes",
+    "byteIdenticalToLostStagedP22": false,
+    "reason": "Prior staged source files did not carry into this session; prior screenshots and review notes did."
+  },
+  "batch06Scope": {
+    "mainRoutesChanged": 0,
+    "operatingLogicChanged": false,
+    "newLocalConnections": 80,
+    "nativeAcceptance": "OPEN",
+    "completeProjectCompanionsSupplied": false,
+    "stagedSourceRestorationByteIdentical": false,
+    "newFieldInstrumentIdentities": 9,
+    "associatedPanelFunctions": 2,
+    "inventoryM2050": 68,
+    "existingInstrumentsGivenBodiesP25": 8,
+    "newLiveDisplayMirrorsP25": 4,
+    "inventoryM2100": 53,
+    "existingInstrumentsGivenBodiesP26": 22,
+    "existingValvesGivenBodiesP26": 58,
+    "retainedLiveDisplayLinksP26": 6,
+    "inventoryM2105": 129,
+    "referenceOnlyM2105": [
+      "1527",
+      "1572"
+    ],
+    "sizeCorrectionP26": "1500 bypass branch and valve:14 to12in; centerlines unchanged",
+    "numberedValveBodiesP22ThroughP24": 27,
+    "additionalManualValveBodiesP26": 58,
+    "totalValveBodyAdditions": 85,
+    "totalInstrumentBodyAdditions": 39,
+    "mainRouteCenterlinesChanged": 0,
+    "bypassNominalSizeCorrections": 1
+  },
+  "p24Evidence": {
+    "sourceReadability": "Rev 3 and equipment/service relationships reviewed in supplied WEBP; fine numbered items and sizes are corroborated by the retained M2050 Rev 2 register where the new image is too small. Prior originals were not reopened. Retained specifications are explicitly identified, not silently promoted to freshly read Rev 3 values.",
+    "currentSourceSHA256": "bc8b5e4f2a52453834233c10070ab6af39ddde135ef8029a61fc89ef20a5a173",
+    "priorSourceProvenancePreserved": true,
+    "fieldMeasurementsInvented": false
+  },
+  "p24Validation": {
+    "fullJavaScriptSyntax": "PASS: main + Ryan",
+    "isolatedAssertions": 441,
+    "exactTagDomSearches": 136,
+    "desktopWidth": 1200,
+    "mobileWidth": 390,
+    "callbackIdSpyChecks": 3,
+    "nativeFullApplication": "OPEN",
+    "geometryPreview": "ISOLATED_CODE_DERIVED_NOT_FULL_APP",
+    "fullSceneClashAcceptance": "OPEN",
+    "deployed": false
+  },
+  "p25Evidence": {
+    "sourceReadability": "Current supplied image confirms M2100 Rev0A and component relationships. Fine item sizes/specification codes retain separately identified P3 Rev0A or older Rev2 transcription; the earlier PDF files are not available to reopen. No new installed ratings or field coordinates are claimed.",
+    "currentSourceSHA256": "66774c71b8a0dd8468bb2fa1e109854375cc82f5f11829546371f084aa727a65",
+    "earlierSourcePreserved": true,
+    "simulatedValuesNotFieldTelemetry": true
+  },
+  "p25Validation": {
+    "fullJavaScriptSyntax": "PASS: main + Ryan",
+    "isolatedAssertions": 322,
+    "exactTagDomSearches": 106,
+    "liveBrowserAssertions": 28,
+    "desktopWidth": 1200,
+    "mobileWidth": 390,
+    "nativeFullApplication": "OPEN",
+    "fullBackendExecution": "OPEN",
+    "pictures": "ISOLATED_GEOMETRY_AND_UI_PREVIEWS_SYNTHETIC_VALUES_NOT_FULL_APP",
+    "deployed": false
+  },
+  "p26Evidence": {
+    "sourceReadability": "Current supplied image establishes M2105 Rev3 and the reviewed component relationships, including the clearly marked 12-inch bypass 1500. Fine specifications not independently readable retain their Rev1 register / later 12LN provenance. Earlier PDFs are not available to reopen; no current installed dimensions or nameplate ratings are inferred.",
+    "currentSourceSHA256": "e2ceb67851b48211a614b50e00be061ca70ed6c213ea688a97ea7b3668802e57",
+    "earlierSourcePreserved": true,
+    "simulatedValuesNotFieldTelemetry": true,
+    "nativeWholeSceneAccepted": false
+  },
+  "replacementPackage": {
+    "type": "OVERLAY_ON_EXISTING_COMPLETE_PROJECT",
+    "replace": [
+      "index.html",
+      "clearfork-main.js",
+      "netlify/functions/ryan.js",
+      "clearfork-release.json"
+    ],
+    "doNotDeleteOtherFiles": true,
+    "absentCompanionFilesInStartingUpload": 26,
+    "productionAccepted": false,
+    "deployPerformed": false
+  },
+  "companionInventoryProvenance": "Expected unchanged companion file hashes retained from original P21 release manifest; their bytes were not supplied here and are NOT newly verified. Existing complete project must satisfy the checker.",
+  "p26Validation": {
+    "fullJavaScriptSyntax": "PASS: complete main + complete Ryan",
+    "isolatedSourceGeometryAssertions": 762,
+    "isolatedReadingRegressionAssertions": 60,
+    "exactTagBrowserSearches": 258,
+    "browserReadoutAssertions": 34,
+    "widths": [
+      1200,
+      390
+    ],
+    "nativeFullApp": "OPEN",
+    "wholeSceneClash": "OPEN",
+    "backendModuleLoad": "BLOCKED_LOCAL: supplied upload omits netlify/lib/ryan-shared.cjs; no substitute dependency used",
+    "fullBackendExecution": "OPEN",
+    "geometryPictures": "ISOLATED_CODE_DERIVED_NOT_FULL_APP",
+    "UIReadoutPictures": "EXACT_FUNCTIONS_SYNTHETIC_TEST_INPUTS",
+    "deployed": false
+  }
 }
