@@ -1,23 +1,23 @@
 {
   "backend": {
     "build": "RYAN-2026-12-19-12QW",
-    "signature": "CF-RYAN-CF40-12QW-20261219-PID26-C4200R1"
+    "signature": "CF-RYAN-CF40-12QW-20261219-PID31-C4200R1"
   },
-  "baseline": "Exact P25 checkpoint 4f5afd98e80c0747cf52c6ee84056a7c1ef312747938078ed094ef75a5864493",
+  "baseline": "Exact verified P30 archive 04160b45a65529fbea01b0b8224c743c6087069aa022a5714ba9d9cf0c6c1a72",
   "batch": {
-    "id": "PID-BATCH-06",
+    "id": "PID-BATCH-07",
     "position": 5,
     "total": 5,
     "remaining": 0,
     "hold": false,
     "drawings": [
-      "M2040",
-      "M2045",
-      "M2050",
-      "M2100",
-      "M2105"
+      "M2110",
+      "M2115",
+      "M2120",
+      "M2121",
+      "M2130"
     ],
-    "pushPolicy": "CUMULATIVE_REPLACEMENTS_FOR_EXISTING_PROJECT_PRIVATE_PREVIEW_FIRST"
+    "pushPolicy": "CUMULATIVE_FOUR_FILE_OVERLAY_FOR_EXISTING_COMPLETE_PROJECT; PRIVATE_PREVIEW_ACCEPTANCE_REQUIRED"
   },
   "batchStagingHistory": [
     {
@@ -159,6 +159,71 @@
         "M2105"
       ],
       "pushPolicy": "CUMULATIVE_REPLACEMENTS_FOR_EXISTING_PROJECT_PRIVATE_PREVIEW_FIRST"
+    },
+    {
+      "id": "PID-BATCH-07",
+      "position": 1,
+      "total": 5,
+      "remaining": 4,
+      "hold": true,
+      "drawings": [
+        "M2110"
+      ],
+      "pushPolicy": "CUMULATIVE_PUSH_AFTER_REQUEST_5; CURRENT_STAGE_NOT_FOR_PUSH"
+    },
+    {
+      "id": "PID-BATCH-07",
+      "position": 2,
+      "total": 5,
+      "remaining": 3,
+      "hold": true,
+      "drawings": [
+        "M2110",
+        "M2115"
+      ],
+      "pushPolicy": "CUMULATIVE_PUSH_AFTER_REQUEST_5; CURRENT_STAGE_NOT_FOR_PUSH"
+    },
+    {
+      "id": "PID-BATCH-07",
+      "position": 3,
+      "total": 5,
+      "remaining": 2,
+      "hold": true,
+      "drawings": [
+        "M2110",
+        "M2115",
+        "M2120"
+      ],
+      "pushPolicy": "CUMULATIVE_PUSH_AFTER_REQUEST_5; CURRENT_STAGE_NOT_FOR_PUSH"
+    },
+    {
+      "id": "PID-BATCH-07",
+      "position": 4,
+      "total": 5,
+      "remaining": 1,
+      "hold": true,
+      "drawings": [
+        "M2110",
+        "M2115",
+        "M2120",
+        "M2121"
+      ],
+      "pushPolicy": "CUMULATIVE_PUSH_AFTER_REQUEST_5; CURRENT_STAGE_NOT_FOR_PUSH"
+    },
+    {
+      "id": "PID-BATCH-07",
+      "position": 5,
+      "total": 5,
+      "remaining": 0,
+      "hold": false,
+      "drawings": [
+        "M2110",
+        "M2115",
+        "M2120",
+        "M2121",
+        "M2130"
+      ],
+      "pushPolicy": "CUMULATIVE_FOUR_FILE_OVERLAY_FOR_EXISTING_COMPLETE_PROJECT; PRIVATE_PREVIEW_ACCEPTANCE_REQUIRED"
     }
   ],
   "browser": {
@@ -265,7 +330,7 @@
       }
     ]
   },
-  "deploymentGate": "PRIVATE_PREVIEW_REQUIRED_NATIVE_ACCEPTANCE_OPEN",
+  "deploymentGate": "PRIVATE_PREVIEW_ACCEPTANCE_REQUIRED",
   "exclusions": [
     "Original P&ID/photo media not bundled; source provenance is retained.",
     "Private browser records, credentials and cloud histories are not collected.",
@@ -294,11 +359,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 10514320,
+      "bytes": 11378047,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "fec1ccfb414615f3d4a2aec652620a4d9a83c58222b6da4ec19442b939a9e15a"
+      "sha256": "a5864877953e4838581177f6e6bfbee6ef167f04c7eadbf4316755a6eddf4a8f"
     },
     {
       "bytes": 13333,
@@ -441,11 +506,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 343676,
+      "bytes": 344463,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "edb5d38ccd53e7db6b58c6bb21e9cadb039b7100e529936bd706f32bf4f728af"
+      "sha256": "807916ad0a733d2e009191220261c30dfef104a6c094cb85bd78204c39cfc7ad"
     },
     {
       "bytes": 24301,
@@ -455,11 +520,11 @@
       "sha256": "59e31b1de20d6b99354b80bdad39335c3fcd3ea884ff190c309a830048a93cff"
     },
     {
-      "bytes": 11660287,
+      "bytes": 12428349,
       "installationPath": "netlify/functions/ryan.js",
       "path": "netlify/functions/ryan.js",
       "role": "server-function-source",
-      "sha256": "5a7424dce781bd8610c014a85502047e708582eb668af25229814f5ba41aa8dd"
+      "sha256": "67f2783d275d4b5ee274487fd48d33d54ddfa37cffd3649586c2acb88de2aa79"
     },
     {
       "bytes": 489,
@@ -518,7 +583,7 @@
     "upstreamTag": "r128",
     "version": "0.128.0"
   },
-  "handoffAfter": "Batch06 five reviewed requests compiled; next Batch07 request1of5",
+  "handoffAfter": "Batch07 five reviewed requests compiled; next Batch08 request1of5. Native/private-preview acceptance remains OPEN.",
   "manifestHashScope": "All application inputs except this generated manifest. The enclosing archive hash covers the manifest too. These hashes are integrity checks, not signatures or field approval.",
   "mobileStabilityRepair": {
     "labelCacheSoftTargetMobile": 96,
@@ -534,8 +599,8 @@
     "sourceDrawingCount": 21,
     "storageReset": false
   },
-  "nextDeploymentAfter": "Batch06 package prepared now; private-preview native acceptance required before production",
-  "nextRoadmapItem": "PID batch7 request1of5",
+  "nextDeploymentAfter": "Merge into complete existing project, then private preview acceptance before production",
+  "nextRoadmapItem": "PID batch8 request1of5",
   "openAcceptance": [
     "Netlify bundler/dependency closure in actual project environment",
     "Atomic authorized live deployment and existing-tab version compatibility",
@@ -601,9 +666,46 @@
     "Manifold takeoffs1575-1589 and air roots210504/210505 have bounded schematic representations, not verified remote supply/actuator consumer routing. Unshown bleed/vent/sample destinations remain explicit source boundaries.",
     "Detailed current symbol/specification readback and all surveyed dimensions, nozzle elevations, internal trim, instrument ranges, ratings and individual manufacturer/model/serials require clearer drawings or dedicated plate evidence. Earlier fine-spec transcriptions remain individually labeled historical provenance.",
     "Two printed1515 contexts remain distinct. No global alias collapses them. Associated alarm/controller functions are searchable under their field owner, not extra field housings.",
-    "Full native-app startup, native picking/Fly-To, whole-scene collision clearance, complete backend and deployment remain OPEN because26 companion files are absent from the starting replacement upload. This does not imply they are absent from the existing project."
+    "Full native-app startup, native picking/Fly-To, whole-scene collision clearance, complete backend and deployment remain OPEN because26 companion files are absent from the starting replacement upload. This does not imply they are absent from the existing project.",
+    "Current source fine-print pilot/limit-switch suffixes and instrument-air tubing/terminations remain under review; do not invent additional validated controllers or remap existing switch loops.",
+    "New common-header instruments require the missing actual control-screen companion definitions to verify exact tag/unit/display bindings. Local bed TI/PI devices must not reuse shared regenerating-bed model proxies.",
+    "Installed strainer internals and startup-tap terminal fittings,PSV/data plates,instrument calibration ranges and surveyed coordinates remain unverified. Existing source-supported specifications are retained with their own provenance.",
+    "Future inlet moisture-probe connection remains a provision,not installed hardware. Off-sheet RF and remote process continuations retain existing model routing rather than field-certified claims.",
+    "Full native startup,picking/Fly-To,whole-scene clearance,complete backend and deployment remain OPEN:26 companion files absent from the original replacement upload.",
+    "Full original application startup, native Three.js rendering/picking/Fly-To, whole-scene collision/clearance, backend execution and deployment acceptance remain OPEN: starting upload omits26 referenced companion files.",
+    "LT-1418 upper-root item1724 is historical; current last digit unresolved. Original-resolution source/field tag needed before any renumbering.",
+    "Remaining main FCV/bypass/check stations and vendor oil system retain explicit source-only records. No claim that every M2115 symbol has fully connected physical geometry.",
+    "Small instrument-air distribution item numbers, pilot/limit-switch signal suffixes, unnumbered vendor roots and motor/control details remain pending clearer source/GA evidence.",
+    "Local bridle drains1719/1723 and prior1759/1760 unshown terminals are not connected to invented receivers. Note2 F-1411 side drain and1761 safe-location vent remain separate from common drain and RF.",
+    "Six links are current simulator values, not field telemetry. Other analog/switch readings are unavailable without exact source-screen associations.",
+    "Schematic positions and sensing-line diameters do not certify field dimensions, slope, supports or clearance. Historical sizes/codes are explicitly attributed.",
+    "Preserve V-1418 individual field-plate evidence including operator-confirmed positive20 degF MDMT; do not overwrite with a drawing temperature or another vessel plate.",
+    "Existing M1 mobile changes, C4200R1 review, P25/P26 live links, P27 geometry and unlinked header limits, process equations, shutdown settings, valve commands and browser data unchanged.",
+    "Full native app startup/rendering, canvas picking/Fly-To, whole-scene overlap/clearance, full backend execution and deployment remain OPEN:26 companion files absent from starting replacement upload.",
+    "Remote block1811 and localESD XSD-1711A field locations require verified minimum50ft separation. No surveyed placement is invented.",
+    "M2121 internal vendor fuel/air/control identities remain source-qualified and unchanged. Fine pilot/solenoid suffixes, signal states, utility vent endpoints and exact source-to-vendor equivalence remain pending.",
+    "Unshown STR-1711 drain destination is explicitly unresolved. Retain RA safe-location relief/utility designations; do not guess a flare or closed-drain connection.",
+    "Current Rev9 title and readable relationships are verified; fine valve codes, connection specifications, original notes and numerical design values retain prior Rev8 provenance where unreadable.",
+    "No main-route centerline, process equation, valve command, interlock, alarm limit, browser storage or simulator timer is changed. All P25-P28 verified display associations remain retained.",
+    "This is a scoped H-1711 deduplication audit and source-local installer test, not proof that all pre-existing whole-plant meshes are free of duplicates.",
+    "Fine instrument-air regulators, additional hand valves, unnumbered gauge root/drain fittings and flexible connection particulars remain to be independently reconciled; the 39-entry scope is not whole-sheet completion.",
+    "Pressure switch trip settings, calibration and wiring/cause-and-effect approval are not supplied. No burner/purge/ignition or safety logic is altered.",
+    "PI-106 and its HV-515 root use the current pressure branch and qualified retained PI-106 transcription; tiny pilot-line characters require a sharper source for independent full re-read.",
+    "Process thermocouple aliases and dual-element / well relationships require vendor-to-plant crosswalk. No new TE/TW duplicates are fabricated.",
+    "Main/pilot vent endpoints retain explicit safe-location boundaries; not connected to guessed flare/atmosphere/drain receivers.",
+    "H-1711 existing M2120 and vendor package strainer/regulator correspondence remains unresolved. Whole-scene physical duplication cannot be certified without the complete native app and field/vendor crosswalk.",
+    "Exact remote ESD placement, optional LSLL-101 template applicability and installed classifications/serials remain unresolved.",
+    "26 original companion files are absent. Full native application startup/render/picking/Fly-To/whole-scene/back-end/deployment acceptance remains OPEN.",
+    "Full original-app startup, native selection/Fly-To, full-scene duplicate/clearance checks and backend execution remain OPEN because26 original companion files were absent from the initial replacement upload.",
+    "Remaining methanol blocks/checks, NC bleed and drain destinations, control-station blocks/bypasses, dryout connections, FE-1222 physical correspondence and PDT-1222B detailed mounting remain source-only; no invented endpoints.",
+    "TE-1221D appears on the supplied Rev11 warm-outlet detail and has a retained HMI channel, but a separate physical/well identity is not established in the canonical register. Resolve assembly correspondence before adding another sensor or reusing a well.",
+    "TE-1221A/TE-1221F HMI versus P&ID service-placement discrepancy remains open. Same-tag existing current indications are preserved with qualifications, not certified as field sensor equivalence.",
+    "TE-1222A and TE-1222C do not have exact live bindings in the available catalog; no assigned snapshot or nearby temperature is borrowed.",
+    "Current-image unreadable fine specs and obstructed upper pressure detail retain qualified historical provenance, not a false complete Rev11 transcription.",
+    "Detailed impulse piping and new local bodies are schematic. Native clearance near the combined assembly and full-scene collisions remain open. No unchanged-process or native acceptance claim extends beyond performed tests.",
+    "All prior valve/controller action, alarm limits, two-route JT/expander logic, storage, mobile work, component plates and P27-P30 changes remain unchanged."
   ],
-  "patch": "12QW-PID26-M1-C4200R1",
+  "patch": "12QW-PID31-M1-C4200R1",
   "pidBatchHistory": [
     {
       "drawings": [
@@ -703,6 +805,23 @@
         "M2105"
       ],
       "pushPolicy": "CUMULATIVE_REPLACEMENTS_FOR_EXISTING_PROJECT_PRIVATE_PREVIEW_FIRST",
+      "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
+      "publication": "NOT_DEPLOYED_HERE"
+    },
+    {
+      "id": "PID-BATCH-07",
+      "position": 5,
+      "total": 5,
+      "remaining": 0,
+      "hold": false,
+      "drawings": [
+        "M2110",
+        "M2115",
+        "M2120",
+        "M2121",
+        "M2130"
+      ],
+      "pushPolicy": "CUMULATIVE_FOUR_FILE_OVERLAY_FOR_EXISTING_COMPLETE_PROJECT; PRIVATE_PREVIEW_ACCEPTANCE_REQUIRED",
       "status": "COMPILED_PRIVATE_PREVIEW_REQUIRED",
       "publication": "NOT_DEPLOYED_HERE"
     }
@@ -1251,6 +1370,114 @@
       "mainRouteCenterlinesChanged": 0,
       "processLogicChanged": false,
       "scope": "Source-linked schematic geometry and searchable reference completion; retain current exact-screen simulator readings. No operating equation, valve state, permissive, alarm threshold, shutdown, persistent data or process-flow command changes."
+    },
+    {
+      "revision": "12QW-PID27-M1-C4200R1",
+      "number": "020185-AE-DW-M2110",
+      "drawingRevision": "9",
+      "sourceSHA256": "e8e4781c437a73845a70eb4d2ac2f662b27d132843936ad85ff0c02f1da63092",
+      "counts": {
+        "inventory": 77,
+        "existingRecords": 63,
+        "newRecords": 14,
+        "newValveBodies": 7,
+        "newInstrumentBodies": 19,
+        "newStrainerBodies": 3,
+        "newSchematicConnections": 7,
+        "physicalDefinitions": 77,
+        "newLiveBindings": 0,
+        "switchingValvesRetained": 12
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID28-M1-C4200R1",
+      "number": "020185-AE-DW-M2115",
+      "drawingRevision": "0A",
+      "sourceSHA256": "98c1b66dd7db86399e11e92a13b2f4f697cecbf1d8296dafcda82f71fb482fb7",
+      "counts": {
+        "inventory": 91,
+        "newComponentRecords": 34,
+        "newManualValveBodies": 15,
+        "newInstrumentBodies": 18,
+        "newStrainerBodies": 0,
+        "newLocalRoutes": 16,
+        "liveScreenLinks": 6,
+        "physicalDefinitions": 69,
+        "sourceOnly": 22
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID29-M1-C4200R1",
+      "number": "020185-AE-DW-M2120",
+      "drawingRevision": "9",
+      "sourceSHA256": "c32ea1835a4c7efc46a5ac668a9f0a7e81ba6f456b12b8b83bda61053a1e972e",
+      "counts": {
+        "inventory": 33,
+        "newComponentRecords": 0,
+        "newManualValveBodies": 5,
+        "newInstrumentBodies": 8,
+        "newStrainerBodies": 1,
+        "newBodies": 14,
+        "newLocalRoutes": 5,
+        "liveScreenLinks": 3,
+        "newLiveScreenLinks": 0,
+        "retainedLiveScreenLinks": 3,
+        "physicalDefinitions": 25,
+        "sourceOnly": 8
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID30-M1-C4200R1",
+      "number": "020185-AE-DW-M2121",
+      "drawingRevision": "0A",
+      "sourceSHA256": "640c351e16ed298d0653efae3bc339a5ce7082825555caf81a5fe21f68108a5e",
+      "counts": {
+        "inventory": 39,
+        "retainedComponentIdentities": 27,
+        "reusedPhysicalIdentities": 19,
+        "newComponentRecords": 12,
+        "newInstrumentBodies": 7,
+        "newValveBodies": 5,
+        "newLocalSensingRoutes": 7,
+        "referenceFunctions": 8,
+        "physicalDefinitions": 31,
+        "newHeaters": 0,
+        "newBlowers": 0,
+        "newPanels": 0,
+        "newControlScreenLinks": 0,
+        "globalProcessRouteWrites": 0
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID31-M1-C4200R1",
+      "number": "020185-AE-DW-M2130",
+      "drawingRevision": "11",
+      "sourceSHA256": "87963e5e223856ca114f33bc0d5f75038f0739cec203787f11c1288948977389",
+      "counts": {
+        "inventory": 99,
+        "newComponentRecords": 0,
+        "newManualValveBodies": 8,
+        "newInstrumentBodies": 20,
+        "newStrainerBodies": 4,
+        "newBodies": 32,
+        "newLocalRoutes": 8,
+        "retainedLiveInstrumentLinks": 11,
+        "retainedScreenAssociations": 13,
+        "newLiveScreenLinks": 0,
+        "physicalDefinitions": 45,
+        "sourceOnly": 54,
+        "associatedFunctions": 27
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
     }
   ],
   "preparedOnly": true,
@@ -1272,7 +1499,7 @@
   "release": "12QW",
   "schema": "clearfork-release-manifest",
   "schemaVersion": 1,
-  "status": "PREPARED_NOT_DEPLOYED_PRIVATE_PREVIEW_REQUIRED",
+  "status": "BATCH07_5OF5_COMPILED_PRIVATE_PREVIEW_REQUIRED_NOT_DEPLOYED",
   "supplementalSourceReviews": [
     {
       "geometryChanged": false,
@@ -1289,7 +1516,7 @@
       "sourceFile": "image(20261226-032331).webp"
     }
   ],
-  "task": "Batch06 request5: M2105 Rev3 schematic component completion; exact current-screen links retained; 1500 12-inch readback correction",
+  "task": "M2130 Rev11 source-local instruments, roots and strainers; cumulative five-request overlay",
   "p22Restoration": {
     "basis": "P22 review notes and original supplied M2040 screenshot, reapplied to actual uploaded P21 bytes",
     "byteIdenticalToLostStagedP22": false,
@@ -1368,17 +1595,10 @@
     "nativeWholeSceneAccepted": false
   },
   "replacementPackage": {
-    "type": "OVERLAY_ON_EXISTING_COMPLETE_PROJECT",
-    "replace": [
-      "index.html",
-      "clearfork-main.js",
-      "netlify/functions/ryan.js",
-      "clearfork-release.json"
-    ],
-    "doNotDeleteOtherFiles": true,
-    "absentCompanionFilesInStartingUpload": 26,
+    "type": "CUMULATIVE_FOUR_FILE_OVERLAY_NOT_STANDALONE_SITE",
     "productionAccepted": false,
-    "deployPerformed": false
+    "deployPerformed": false,
+    "originalCompanionFilesMissingInSession": 26
   },
   "companionInventoryProvenance": "Expected unchanged companion file hashes retained from original P21 release manifest; their bytes were not supplied here and are NOT newly verified. Existing complete project must satisfy the checker.",
   "p26Validation": {
@@ -1398,5 +1618,130 @@
     "geometryPictures": "ISOLATED_CODE_DERIVED_NOT_FULL_APP",
     "UIReadoutPictures": "EXACT_FUNCTIONS_SYNTHETIC_TEST_INPUTS",
     "deployed": false
+  },
+  "batch07Scope": {
+    "drawings": [
+      "M2110",
+      "M2115",
+      "M2120",
+      "M2121",
+      "M2130"
+    ],
+    "position": 5,
+    "pushAfter": 5,
+    "currentCounts": {
+      "inventory": 99,
+      "newComponentRecords": 0,
+      "newManualValveBodies": 8,
+      "newInstrumentBodies": 20,
+      "newStrainerBodies": 4,
+      "newBodies": 32,
+      "newLocalRoutes": 8,
+      "retainedLiveInstrumentLinks": 11,
+      "retainedScreenAssociations": 13,
+      "newLiveScreenLinks": 0,
+      "physicalDefinitions": 45,
+      "sourceOnly": 54,
+      "associatedFunctions": 27
+    },
+    "cumulativeBodyAdditions": {
+      "manualValves": 40,
+      "instrumentsAndWells": 72,
+      "strainers": 8,
+      "total": 120,
+      "basis": "Source-local primitive/body additions across P27-P31, not native whole-scene counts."
+    },
+    "cumulativeLocalConnections": 43,
+    "processLogicChanged": false,
+    "mainRouteCenterlinesChanged": 0
+  },
+  "p27Evidence": {
+    "sourceReadability": "Current uploaded image establishes M2110 Rev9 and reviewed local relationships. Readable new identities include startup taps211007-211012, root1615, PIT-1413C, TI/TW-1413C, TE/TW-1413D and TE/TW-417. Fine ratings/specification codes retain earlierRev8/12LN provenance where unreadable; no field survey or original PDF re-read is claimed.",
+    "currentSourceSHA256": "e8e4781c437a73845a70eb4d2ac2f662b27d132843936ad85ff0c02f1da63092",
+    "nativeWholeSceneAccepted": false
+  },
+  "p28Evidence": {
+    "sourceReadability": "Current image establishes M2115 Rev0A and instrument relationships. Same revision previously reviewed in P4, not a new revision. Fine sizes/codes retain earlier Rev9/P4 provenance where unreadable. LT-1418 upper-root number1724 is historical and not independently resolved in this image; do not silently relabel it1726. Schematic placement, not a field survey.",
+    "currentSourceSHA256": "98c1b66dd7db86399e11e92a13b2f4f697cecbf1d8296dafcda82f71fb482fb7",
+    "nativeWholeSceneAccepted": false
+  },
+  "p29Evidence": {
+    "sourceReadability": "Current image establishes M2120 Rev9 and local outlet/fuel instrument relationships. Earlier Rev8 facts/specifications remain historical where fine print is not independently resolved. Schematic geometry, not surveyed equipment layout.",
+    "currentSourceSHA256": "c32ea1835a4c7efc46a5ac668a9f0a7e81ba6f456b12b8b83bda61053a1e972e",
+    "nativeWholeSceneAccepted": false,
+    "newComponentRecords": 0,
+    "localTests": {
+      "sourceAssertions": 238,
+      "readoutAssertions": 67,
+      "exactTagBrowserQueries": 66,
+      "browserReadoutAssertions": 18,
+      "nativeAppAccepted": false,
+      "backendExecutionAccepted": false
+    },
+    "duplicateAudit": {
+      "newComponentIDs": 0,
+      "newRouteFinderIDs": 5,
+      "canonicalRecordIDsUnique": true,
+      "wholeSceneDuplicateFreeCertified": false,
+      "preExistingSourceQualifiedRepeatedTagGroups": 3
+    }
+  },
+  "p30Evidence": {
+    "sourceReadability": "Current image establishes M2121 Rev0A and the local pressure-sensing relationships. Fine-specs retain qualified 12KS history. Tiny manual-valve suffixes outside the five pressure roots, detailed instrument-air regulator IDs, sensor crosswalks and note applicability remain pending.",
+    "sourceSHA256": "640c351e16ed298d0653efae3bc339a5ce7082825555caf81a5fe21f68108a5e",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 39,
+      "retainedComponentIdentities": 27,
+      "reusedPhysicalIdentities": 19,
+      "newComponentRecords": 12,
+      "newInstrumentBodies": 7,
+      "newValveBodies": 5,
+      "newLocalSensingRoutes": 7,
+      "referenceFunctions": 8,
+      "physicalDefinitions": 31,
+      "newHeaters": 0,
+      "newBlowers": 0,
+      "newPanels": 0,
+      "newControlScreenLinks": 0,
+      "globalProcessRouteWrites": 0
+    }
+  },
+  "p31Evidence": {
+    "sourceReadability": "Current supplied image establishes Rev11, the separate exchanger circuits and visible instrument/root relationships. Fine specifications retain explicit Rev9 history where not independently legible. Uppermost pressure detail is partly obscured by the Rename file overlay.",
+    "sourceSHA256": "87963e5e223856ca114f33bc0d5f75038f0739cec203787f11c1288948977389",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 99,
+      "newComponentRecords": 0,
+      "newManualValveBodies": 8,
+      "newInstrumentBodies": 20,
+      "newStrainerBodies": 4,
+      "newBodies": 32,
+      "newLocalRoutes": 8,
+      "retainedLiveInstrumentLinks": 11,
+      "retainedScreenAssociations": 13,
+      "newLiveScreenLinks": 0,
+      "physicalDefinitions": 45,
+      "sourceOnly": 54,
+      "associatedFunctions": 27
+    }
+  },
+  "p31Validation": {
+    "fullJavaScriptSyntax": "PASS: complete main and complete Ryan",
+    "isolatedSourceGeometryAssertions": 584,
+    "isolatedReadingRegressionAssertions": 118,
+    "exactTagBrowserQueries": 198,
+    "browserReadoutAssertions": 20,
+    "widths": [
+      1200,
+      390
+    ],
+    "nativeFullApp": "OPEN",
+    "wholeSceneUniquenessAndClearance": "OPEN",
+    "fullBackendExecution": "OPEN - missing netlify/lib/ryan-shared.cjs",
+    "geometryPictures": "ISOLATED_CODE_DERIVED_NEW_PRIMITIVES_SIMPLIFIED_RETAINED_CONTEXT",
+    "readoutPictures": "EXACT_RETAINED_FUNCTIONS_SYNTHETIC_TEST_VALUES",
+    "deployPerformed": false
   }
 }
