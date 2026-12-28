@@ -1,27 +1,18 @@
 {
   "backend": {
     "build": "RYAN-2026-12-19-12QW",
-    "signature": "CF-RYAN-CF40-12QW-20261219-PID41-C4200R1"
+    "signature": "CF-RYAN-CF40-12QW-20261219-PID63-C4200R1"
   },
-  "baseline": "Exact P40 recovery archive af5cc8d6f223e1bf516649cc557c2d38cc47849a5720b97d8d103dc38b3bad1c",
+  "baseline": "Exact P62 recovery SHA256 6db47fbae117d234accdb8e0b4bfb6007c0dc5921f7d858d42c5186b1c0245d7; CRC and all65 member hashes verified",
   "batch": {
-    "id": "PID-BATCH-08",
-    "position": 10,
+    "id": "PID-BATCH-11",
+    "position": 2,
     "total": 10,
-    "next": 1,
-    "nextBatch": "PID-BATCH-09",
     "pushDueAfter": 10,
+    "status": "PRIVATE_REPLACEMENT_REQUESTED_NOT_DEPLOYED",
     "drawings": [
-      "M2135",
-      "M2140",
-      "M2145",
-      "M2146A",
-      "M2146C",
-      "M2146D",
-      "M2150",
-      "M2155",
-      "M2160",
-      "M2165"
+      "M2416B",
+      "M2416C"
     ]
   },
   "batchStagingHistory": [
@@ -381,6 +372,318 @@
         "M2160",
         "M2165"
       ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 1,
+      "total": 10,
+      "next": 2,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 2,
+      "total": 10,
+      "next": 3,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 3,
+      "total": 10,
+      "next": 4,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 4,
+      "total": 10,
+      "next": 5,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200",
+        "M2205"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 5,
+      "total": 10,
+      "next": 6,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200",
+        "M2205",
+        "M2210"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 6,
+      "total": 10,
+      "next": 7,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200",
+        "M2205",
+        "M2210",
+        "M2215"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 7,
+      "total": 10,
+      "next": 8,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200",
+        "M2205",
+        "M2210",
+        "M2215",
+        "M2216B"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 8,
+      "total": 10,
+      "next": 9,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200",
+        "M2205",
+        "M2210",
+        "M2215",
+        "M2216B",
+        "M2216C"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 9,
+      "total": 10,
+      "next": 10,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200",
+        "M2205",
+        "M2210",
+        "M2215",
+        "M2216B",
+        "M2216C",
+        "M2220"
+      ]
+    },
+    {
+      "id": "PID-BATCH-09",
+      "position": 10,
+      "total": 10,
+      "next": 1,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2170",
+        "M2175",
+        "M2200",
+        "M2205",
+        "M2210",
+        "M2215",
+        "M2216B",
+        "M2216C",
+        "M2220",
+        "M2221B"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 1,
+      "total": 10,
+      "next": 2,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 2,
+      "total": 10,
+      "next": 3,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 3,
+      "total": 10,
+      "next": 4,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 4,
+      "total": 10,
+      "next": 5,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B",
+        "M2226C"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 5,
+      "total": 10,
+      "next": 6,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B",
+        "M2226C",
+        "M2240"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 6,
+      "total": 10,
+      "next": 7,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B",
+        "M2226C",
+        "M2240",
+        "M2250"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 7,
+      "total": 10,
+      "next": 8,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B",
+        "M2226C",
+        "M2240",
+        "M2250",
+        "M2260"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 8,
+      "total": 10,
+      "next": 9,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B",
+        "M2226C",
+        "M2240",
+        "M2250",
+        "M2260",
+        "M2410"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 9,
+      "total": 10,
+      "next": 10,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B",
+        "M2226C",
+        "M2240",
+        "M2250",
+        "M2260",
+        "M2410",
+        "M2415"
+      ]
+    },
+    {
+      "id": "PID-BATCH-10",
+      "position": 10,
+      "total": 10,
+      "nextBatch": "PID-BATCH-11",
+      "nextPosition": 1,
+      "pushDueAfter": 10,
+      "drawings": [
+        "M2221C",
+        "M2225",
+        "M2226B",
+        "M2226C",
+        "M2240",
+        "M2250",
+        "M2260",
+        "M2410",
+        "M2415 (cropped current title block)",
+        "C-4100 vendor legend (cropped current title block)"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 1,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 2,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "PRIVATE_REPLACEMENT_REQUESTED_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C"
+      ]
     }
   ],
   "browser": {
@@ -487,7 +790,7 @@
       }
     ]
   },
-  "deploymentGate": "PRIVATE_PREVIEW_ACCEPTANCE_REQUIRED",
+  "deploymentGate": "PRIVATE_PREVIEW_REQUIRED_FULL_ACCEPTANCE_OPEN",
   "exclusions": [
     "Original P&ID/photo media not bundled; source provenance is retained.",
     "Private browser records, credentials and cloud histories are not collected.",
@@ -516,11 +819,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 12649460,
+      "bytes": 15244565,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "a6c8bbdc44bd5d1b4def2602c099d4420799b6882fe6ffced4deadab360c3a09"
+      "sha256": "581c7d56fa91a9af9fcbf3b16def70ba69022eaab326a8ba06032efd0dc6cc29"
     },
     {
       "bytes": 13333,
@@ -663,11 +966,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 346569,
+      "bytes": 350970,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "b00d03fa1cecd2835700c8b3141051d1bd95fb874a4a144474809f41f3920220"
+      "sha256": "b396338515e706af7275d97f8e714b1f6a7790a09f4b82f7f17f7317075b345a"
     },
     {
       "bytes": 24301,
@@ -677,11 +980,11 @@
       "sha256": "59e31b1de20d6b99354b80bdad39335c3fcd3ea884ff190c309a830048a93cff"
     },
     {
-      "bytes": 13502066,
+      "bytes": 15690854,
       "installationPath": "netlify/functions/ryan.js",
       "path": "netlify/functions/ryan.js",
       "role": "server-function-source",
-      "sha256": "a5018307edc3ededf12ffde3c41abed2df1fe4c3d3c9b5860c648faf34e4bd12"
+      "sha256": "05c8a0cf651545e091de05c675a30adf26fa6d13403a0e22d085e4858bcd25c7"
     },
     {
       "bytes": 489,
@@ -757,7 +1060,7 @@
     "storageReset": false
   },
   "nextDeploymentAfter": "Merge overlay into complete project; native/private-preview acceptance before production",
-  "nextRoadmapItem": "PID batch9 request1of10",
+  "nextRoadmapItem": "PID batch11 request3of10",
   "openAcceptance": [
     "Netlify bundler/dependency closure in actual project environment",
     "Atomic authorized live deployment and existing-tab version compatibility",
@@ -924,9 +1227,90 @@
     "PDIT1223A physical source connection is supported, but exact independent live strainer channel is not; existing PDT1223A pass-proxy retained without reassignment.",
     "TE1223B/C source-to-screen service correspondence and TE1223A/TE1224A physical identity remain qualified; no certified field I/O crosswalk.",
     "Small dryout/spool/interface details,2603 remote destination, sensor ranges and installed geometry remain unresolved.",
-    "Schematic H/L impulse layout and elevations are illustrative; no new calibration, setpoint, restriction equation or approved operating lineup."
+    "Schematic H/L impulse layout and elevations are illustrative; no new calibration, setpoint, restriction equation or approved operating lineup.",
+    "Full native startup, picking/Fly-To, whole-scene clearance/duplicate inspection and full Ryan execution remain open:26 original companion files absent.",
+    "Fine inlet/pressure-root numbers and adjacent small branches remain unresolved; no renumbering by guesswork.",
+    "Heater body/high-limit sensor prefix/suffix, electrical element/control-panel hardware, source-to-HMI TIT1227B and TE1227C correspondence need clearer source/I/O evidence; not silently mapped.",
+    "Individual heater/regulator/PSV/instrument plates, exact field dimensions, ranges and calibration remain unverified; earlier specs retain provenance.",
+    "Remote upper-source, bleed/drain and relief-header geometry remains bounded/unresolved where previously open; no second active source or invented receiver.",
+    "Full native startup, picking/Fly-To, whole-scene clearance/duplicate inspection and complete Ryan execution remain open:26 original companion files absent.",
+    "PIT1630B versus existing PT1630B physical identity remains unresolved: do not add the second pressure body or roots217559/217521 until reconciled.",
+    "Generic suction-pressure roots versus numbered217510/217511/217527/217528 need exact geometry ownership reconciliation before body additions.",
+    "Individual discharge PIT/FIT/FE versus common-header HMI physical-channel mapping remains unresolved; no signal swaps or copied values.",
+    "Small FIT manifold roots, relief blocks/bleeds, upper1057 joins and remaining drain ports need exact placements; source-only records remain searchable.",
+    "Startup strainer installed/removed condition, range/calibration, field wiring, precise geometry and individual pump/support nameplates remain unverified.",
+    "Full native startup, picking/Fly-To, whole-scene inspection and complete backend acceptance remain open;26 original companion files absent.",
+    "Fine vents/methanol/propane makeup/reclaimer pressure regulation,RO/strainer and individual oil return locations need further exact geometry ownership/connection review.",
+    "601-line temperature suffix / legacy TI1241D/TE1241D physical correspondence unresolved; existing same-service display alias preserved with qualification, no new body.",
+    "Reclaimer heater A/B existing cover ownership,TS mounting/root details and switch proof states remain unresolved; no duplicates or guessed trip thresholds.",
+    "All new measurement/sight-gauge mounting dimensions are illustrative; no independent field I/O/range/serial or complete installed-device census claim.",
+    "Full native startup, picking/Fly-To, whole-scene duplicate/clearance and backend acceptance remain open;26 original companions absent.",
+    "Remaining local level cages/gauges, numbered drains/vents/fill and IA manifold placement require explicit geometry ownership; no complete installed-device census claim.",
+    "Existing PT1441C generic root versus7153 and downstream PT1441/7157 station require source-to-geometry reconciliation; no duplicate hardware added.",
+    "PCV1444 corrected3D hot-vapor vs retained HMI liquid-service depiction remains qualified; no control/signal swap.",
+    "Fine ranges, thresholds, hardware dimensions and current manual valve position are unverified. Separate vessel/valve plates retained without copying serials or design limits.",
+    "Individual bank manifolds/nozzles/valves/vents and TI1343A/B/C placement remain source-only; existing combined condenser is not replaced.",
+    "632 branch221001 routing is not established; no guessed connection or duplicated valve.",
+    "Drain7200 receiver and real low-point/elevation/free-draining compliance remain unverified.",
+    "Fine fan/switch suffixes, instrument ranges, exact valve technology, current manual positions and individual nameplates remain unverified.",
+    "PIC1343/PIC1342 naming and existing611-screen versus609/612-vapor service mismatch remain qualified; no signal/control rewrite.",
+    "No exact analog channels for local TI/TW identities; never borrow aggregate Condensing T or compressor temperature.",
+    "26 original companion files absent: native startup/picking/Fly-To/whole-scene/complete backend/deployment acceptance OPEN.",
+    "No exact analog screen-channel crosswalk for local PI1140A/B/C or TI1140B/C. Do not borrow unit or common-header values.",
+    "Oil-temperature suffixes, high-point auxiliary drain numbers and fine fan/panel symbol suffixes remain unreadable; no inferred tags.",
+    "673 restriction/return circuit, reclaimer-return/suction/interstage small drains and IA7311 geometry remain unplaced pending actual port/route reconciliation.",
+    "Pipe code 2.5-inch oil cooler ports vs retained generic loop radius remains qualified; do not silently resize process pipes without reviewing adapters/nozzles.",
+    "Vent/drain destinations and actual field low/high-point elevations not established. No operating instructions or safety setpoints changed.",
+    "26 original companion files absent; native startup/picking/Fly-To/whole-scene/full backend/deployment acceptance OPEN.",
+    "26 original companion files absent; native startup/render/picking/Fly-To/full backend/whole-scene acceptance OPEN.",
+    "Fine vendor valves, drains, sight gauges and pneumatic/hydraulic suffixes not all reconciled.",
+    "Do not copy individual plate serials, settings or sister-unit data.",
+    "HV1401/HV1402 existing placement conflicts held; physical equivalence not established.",
+    "Small bleed outlets are bounded UNKNOWN endpoints, not approved discharge destinations.",
+    "26 original companion files absent; full native startup/render/picking/Fly-To/backend/whole-scene acceptance remains OPEN.",
+    "Actual probe angles and internal RTD/heater/wiring locations unresolved; no installed calibration or proof state claimed.",
+    "Pneumatic header, HV1811/1812/1813 and corrected PCV1811/PCV1321 remain unplaced; no guessed utility endpoints.",
+    "Motor/source rating and unit-letter tables do not transfer installed serial/nameplate data.",
+    "HV1401/HV1402 prior physical interpretation discrepancy remains held.",
+    "Full original-app startup/render/picking/Fly-To/backend/whole-scene acceptance OPEN; 26 original companion files absent from supplied replacement package.",
+    "Descriptive TI/TW identities retain unreadable suffix status and have no verified control-screen/field-I-O correspondence.",
+    "Remote drain/vent endpoints, 671 oil-return circuit, package drain ports, exact elevations and free-draining slopes remain unresolved.",
+    "Local instrument ranges, calibration, exact manufacturer and installed valve state unverified.",
+    "Descriptive TI/TW identities retain unreadable suffix status and have no verified control-screen/field-I-O correspondence. Dip-leg gauges/switches have no invented level/proof values.",
+    "Remote drain/vent endpoints, 672 oil-return circuit, package drain ports, both shared-header dip legs/collector endpoints, exact elevations and free-draining slopes remain unresolved.",
+    "M2225 high-high interlock rows are existing constant-true placeholders; no measured/proof state inferred. Full analog/digital channel association remains unresolved.",
+    "Full native startup, actual picking/Fly-To, whole-scene duplicate/clearance and full Ryan execution remain open;26 original companion files absent.",
+    "Remaining source-only valves/air connections/relief accessories and fine hardware identity require clearer source or verified mounting; no guessed receivers.",
+    "Existing V1460 level and LSHH behavior are simulator-derived; no independently measured field proof or new threshold.",
+    "Local mounting elevations and instrument dimensions are illustrative; individual plate evidence unchanged.",
+    "Full native startup, picking/Fly-To, whole-scene clash/duplicate checks and backend execution remain open;26 original companions are absent.",
+    "No verified screen signals for tank local gauges or relief/vent/fill components; no borrowed reading or proof.",
+    "Current-source dimensions, relief units/capacity/installed settings, accessory internals and spare top connections require vendor/field evidence.",
+    "Earlier Rev1 supplier valves/drain and bent vent geometry remain qualified, not independently re-confirmed by Rev2.",
+    "P-1629 remote routing and unrelated field plates remain unchanged.",
+    "Original application still lacks26 companion files; native startup/render/picking/Fly-To/whole-scene/full backend acceptance OPEN.",
+    "Exact small valve subtypes, manufacturers, remote bleed destinations, slopes/supports and field I/O are unverified. Current image does not independently resolve every prior fine specification.",
+    "Remaining226020,226021,226030 and indication-onlyPI1650A/LAHH1650 stay reference-only; no invented geometry.",
+    "LSHH1650 constant screen placeholder is not a sensor value. No localPI/LG/manual-valve state is synthesized.",
+    "Current flow-screen placement mismatch retained and disclosed; independent field signal/service match not certified.",
+    "26 original companion files remain absent: full native startup/render/picking/Fly-To/whole-scene/backend acceptance OPEN.",
+    "Exact pressure manifold, impulse tubing construction, mount, transmitter range and field I/O unverified. No current control-screen association asserted.",
+    "Lower package-drain circuit, remote terminals, solenoid/positioner assemblies and some source numbers remain unresolved; source-only records have no physical navigation target.",
+    "Legacy PIT4101 parent proxy is not a validated individual instrument location. Earlier241004 andRO1559 correspondence remain unresolved.",
+    "No individual serials, sister-unit performance settings, alarm thresholds, fail actions or current valve states inferred.",
+    "26 original companion files absent; full native startup/picking/Fly-To/whole-scene/backend acceptance OPEN.",
+    "Current final revision box is cropped; historical M2415 Rev2 not relabeled as current certified revision.",
+    "Lower pressure-root number, vendor/EPC pressure-tap crosswalk and exact installed transmitter hardware remain unresolved.",
+    "PSV4102 setting conflict, two-bay manifold routing, fan/louver instrumentation and XV4155A/ABV4104 identity remain unresolved.",
+    "No exact individual PIT4104 or TE4108 control-screen association. No analog proxy or independently calibrated field signal claimed.",
+    "Effective plant drawing number and revision remain unverified because the final title block is cropped. No assumed M2416A revision is applied.",
+    "Fine code spacing, miniature diagram interiors and numeric tag examples are not used as installed hardware specifications.",
+    "Column-specific terms are retained as printed; do not replace these vendor meanings with a generic standard.",
+    "Legend definitions do not resolve MV-4104/NV-4106/PTM-4104 equivalence, XV-4155A/ABV-4104 identity, PSV-4102 setting conflict or missing live channels.",
+    "No field lineup, calibration, live feedback, I/O address, automatic tag crosswalk, alarm threshold or failure proof is established.",
+    "Native startup, picking/Fly-To, whole-scene and complete backend acceptance remain open: 26 original companion files absent."
   ],
-  "patch": "12QW-PID41-M1-C4200R1",
+  "patch": "12QW-PID63-M1-C4200R1",
   "pidBatchHistory": [
     {
       "drawings": [
@@ -1912,6 +2296,463 @@
       },
       "processLogicChanged": false,
       "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID42-M1-C4200R1",
+      "number": "020185-AE-DW-M2170",
+      "drawingRevision": "0A",
+      "sourceSHA256": "c95627c13e1bc5dc0fcf7a09319dc780806d9e889cced1d33367c729097a682d",
+      "counts": {
+        "inventory": 27,
+        "newComponentIds": 6,
+        "newManualBodies": 0,
+        "newInstrumentBodies": 6,
+        "newBodies": 6,
+        "newLocalRoutes": 0,
+        "physicalDefinitions": 27,
+        "sourceOnly": 0,
+        "functionOnly": 0,
+        "newLiveBindings": 2,
+        "retainedBindingOwners": 0,
+        "retainedScreenAssociations": 0
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID43-M1-C4200R1",
+      "number": "020185-AE-DW-M2175",
+      "drawingRevision": "2",
+      "sourceSHA256": "b71f9153f1fb53e2080d3bd251c711d98450b3e2fc703cfe7441185eb419c470",
+      "counts": {
+        "inventory": 76,
+        "newComponentIds": 0,
+        "newManualBodies": 2,
+        "newInstrumentBodies": 1,
+        "newStrainerBodies": 2,
+        "newBodies": 5,
+        "newLocalRoutes": 1,
+        "physicalDefinitions": 39,
+        "sourceOnly": 37,
+        "functionOnly": 13,
+        "newLiveBindings": 0,
+        "retainedBindingOwners": 4,
+        "retainedScreenAssociations": 4
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID44-M1-C4200R1",
+      "number": "020185-AE-DW-M2200",
+      "drawingRevision": "0A",
+      "sourceSHA256": "c2bc6271a4f828eafc29eee48fc7d66ff490644d297a21c6e42270b034c36b5f",
+      "counts": {
+        "inventory": 64,
+        "newComponentIds": 0,
+        "newManualBodies": 3,
+        "newInstrumentBodies": 12,
+        "newBodies": 15,
+        "newLocalRoutes": 5,
+        "physicalDefinitions": 37,
+        "sourceOnly": 27,
+        "functionOnly": 7,
+        "newLiveBindings": 0,
+        "retainedBindingOwners": 4,
+        "retainedScreenAssociations": 4
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID45-M1-C4200R1",
+      "number": "020185-AE-DW-M2205",
+      "drawingRevision": "9",
+      "sourceSHA256": "42edbb42080a2a47f9eb1b45ea0cab8f2d0d27c461936f58aee801e1a54c7e22",
+      "counts": {
+        "inventory": 126,
+        "newComponentIds": 0,
+        "newManualBodies": 6,
+        "newInstrumentBodies": 8,
+        "newBodies": 14,
+        "newLocalRoutes": 6,
+        "physicalDefinitions": 44,
+        "sourceOnly": 82,
+        "functionOnly": 21,
+        "newLiveBindings": 0,
+        "retainedBindingOwners": 6,
+        "retainedScreenAssociations": 7
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID46-M1-C4200R1",
+      "number": "020185-AE-DW-M2210",
+      "drawingRevision": "10",
+      "sourceSHA256": "ad26107437e5185c9f0ca3397f165c5dcc997fc2b7aec3fa5257c5ed103e54fa",
+      "counts": {
+        "inventory": 22,
+        "newComponentIds": 0,
+        "newManualBodies": 2,
+        "newInstrumentBodies": 3,
+        "newBodies": 5,
+        "newLocalRoutes": 2,
+        "physicalDefinitions": 7,
+        "sourceOnly": 15,
+        "functionOnly": 2,
+        "newLiveBindings": 0,
+        "retainedBindingOwners": 2,
+        "retainedScreenAssociations": 2
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID47-M1-C4200R1",
+      "number": "020185-AE-DW-M2215",
+      "drawingRevision": "11",
+      "sourceSHA256": "4b86e57b4d04dde08be44dcb32d5045258b95e4e53357ca4ccb795ed4b5b809c",
+      "counts": {
+        "inventory": 30,
+        "newComponentIds": 23,
+        "newManualBodies": 5,
+        "newInstrumentBodies": 5,
+        "newBodies": 10,
+        "newLocalRoutes": 5,
+        "physicalDefinitions": 17,
+        "sourceOnly": 13,
+        "functionOnly": 2,
+        "newLiveBindings": 0,
+        "retainedBindingOwners": 0,
+        "retainedScreenAssociations": 0
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID48-M1-C4200R1",
+      "number": "020185-AE-DW-M2216B",
+      "drawingRevision": "1",
+      "sourceSHA256": "326377bc29c58e15dab4878c91d0040f450dcb1510c0a80d0d6208bbcd7bca9f",
+      "counts": {
+        "inventory": 67,
+        "newComponentIds": 4,
+        "newBodies": 5,
+        "reusedBodies": 15,
+        "newLocalConnections": 2,
+        "newLiveBindings": 7,
+        "physicalDefinitions": 21,
+        "referenceOnly": 46
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID49-M1-C4200R1",
+      "number": "020185-AE-DW-M2216C",
+      "drawingRevision": "1",
+      "sourceSHA256": "8e883519dd5830b5efe6d6d7815e85846f7b418e5c6fecee0a3cb2642f1e6916",
+      "counts": {
+        "inventory": 28,
+        "newComponentIds": 4,
+        "newBodies": 4,
+        "reusedBodies": 2,
+        "newLocalConnections": 0,
+        "newLiveBindings": 3,
+        "physicalDefinitions": 15,
+        "referenceOnly": 13
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID50-M1-C4200R1",
+      "number": "020185-AE-DW-M2220",
+      "drawingRevision": "11",
+      "sourceSHA256": "213c7315a4c060ba9f8b0731cc2a9eed8cbf8d58644cb3b1dbe21dfbee04cf24",
+      "counts": {
+        "inventory": 22,
+        "newComponentIds": 15,
+        "newBodies": 4,
+        "newManualBodies": 2,
+        "newInstrumentBodies": 2,
+        "newLocalConnections": 2,
+        "newLiveBindings": 0,
+        "physicalDefinitions": 11,
+        "sourceOnly": 11,
+        "retainedBindingOwners": 0,
+        "retainedScreenAssociations": 0
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID51-M1-C4200R1",
+      "number": "020185-AE-DW-M2221B",
+      "drawingRevision": "1",
+      "sourceSHA256": "954f742bf0ee6c1b3ff19f4930c48f6f4267d35382fc95f704e1418f0b12840d",
+      "counts": {
+        "inventory": 69,
+        "newComponentIds": 6,
+        "newBodies": 6,
+        "reusedBodies": 15,
+        "newLocalConnections": 3,
+        "newLiveBindings": 7,
+        "physicalDefinitions": 22,
+        "referenceOnly": 47
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID52-M1-C4200R1",
+      "number": "020185-AE-DW-M2221C",
+      "drawingRevision": "1",
+      "sourceSHA256": "77dab794d09e2e94b5912963bb0e5d0c410f8de673aaea8009aa76011888e140",
+      "counts": {
+        "inventory": 28,
+        "newComponentIds": 4,
+        "newBodies": 4,
+        "reusedBodies": 2,
+        "newLocalConnections": 0,
+        "newLiveBindings": 3,
+        "physicalDefinitions": 15,
+        "referenceOnly": 13
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID53-M1-C4200R1",
+      "number": "020185-AE-DW-M2225",
+      "drawingRevision": "0A",
+      "sourceSHA256": "003652faf7c4d253e1e99dd91e543ff9eaf91b8c168b0cbbaa0c0546e4cf7942",
+      "counts": {
+        "inventory": 53,
+        "newComponentIds": 42,
+        "newBodies": 0,
+        "newManualBodies": 0,
+        "newInstrumentBodies": 0,
+        "newLocalConnections": 0,
+        "newLiveBindings": 0,
+        "physicalDefinitions": 11,
+        "sourceOnly": 42,
+        "retainedBindingOwners": 0,
+        "retainedScreenAssociations": 0,
+        "reusedP9Bodies": 4,
+        "recoveredExistingRuntimeRecords": 6
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID54-M1-C4200R1",
+      "number": "020185-AE-DW-M2226B",
+      "drawingRevision": "1",
+      "sourceSHA256": "286e33695bfb518e0f6b8ce0e581ca66f9563efd0d6d5e049a9b079ab6e68cff",
+      "counts": {
+        "inventory": 70,
+        "newComponentIds": 7,
+        "newBodies": 8,
+        "reusedBodies": 15,
+        "newLocalConnections": 4,
+        "newLiveBindings": 7,
+        "physicalDefinitions": 24,
+        "referenceOnly": 46
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID55-M1-C4200R1",
+      "number": "020185-AE-DW-M2226C",
+      "drawingRevision": "1",
+      "sourceSHA256": "d62f4e2fc3c828f3641febc0b90bfa4214f33cd03cb4fb46a373bcc1026dbbab",
+      "counts": {
+        "inventory": 28,
+        "newComponentIds": 4,
+        "newBodies": 4,
+        "reusedBodies": 2,
+        "newLocalConnections": 0,
+        "newLiveBindings": 3,
+        "physicalDefinitions": 15,
+        "referenceOnly": 13
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID56-M1-C4200R1",
+      "number": "020185-AE-DW-M2240",
+      "drawingRevision": "9",
+      "sourceSHA256": "0e7fd0d5ce4d222845c96181df29036202e525e6e0de06c15fd025710e0ae044",
+      "counts": {
+        "inventory": 59,
+        "newComponentIds": 0,
+        "newManualBodies": 9,
+        "newInstrumentBodies": 6,
+        "newBodies": 15,
+        "newLocalRoutes": 9,
+        "physicalDefinitions": 19,
+        "sourceOnly": 40,
+        "functionOnly": 11,
+        "newLiveBindings": 0,
+        "retainedBindingOwners": 3,
+        "retainedScreenAssociations": 3
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID57-M1-C4200R1",
+      "number": "020185-AE-DW-M2250",
+      "drawingRevision": "2",
+      "sourceSHA256": "2533f1bc9573907c3b71602ac340d17f28d72c15ddcea05c0ba893da5735d711",
+      "counts": {
+        "inventory": 12,
+        "newComponentIds": 4,
+        "newBodies": 5,
+        "newManualBodies": 0,
+        "newInstrumentBodies": 5,
+        "newLocalRoutes": 0,
+        "physicalDefinitions": 12,
+        "sourceOnly": 0,
+        "functionOnly": 0,
+        "newLiveBindings": 0,
+        "retainedBindingOwners": 0,
+        "retainedScreenAssociations": 0,
+        "reusedAccessoryOwner": 1,
+        "legacyOnly": 4
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID58-M1-C4200R1",
+      "number": "020185-AE-DW-M2260",
+      "drawingRevision": "3",
+      "sourceSHA256": "04546a11b7d92e25ce80da567d993f8fc8c91e6baea9edc6200fb825d1fceba9",
+      "counts": {
+        "inventory": 56,
+        "retainedRecords": 46,
+        "newComponentIds": 10,
+        "newValveBodies": 5,
+        "newInstrumentBodies": 0,
+        "newPhysicalBodies": 5,
+        "newRoutes": 2,
+        "physicalDefinitions": 41,
+        "sourceOnly": 15,
+        "functionOnly": 2,
+        "newLiveAssociations": 1,
+        "retainedLiveAssociations": 2,
+        "newProcessChannels": 0
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID59-M1-C4200R1",
+      "number": "020185-AE-DW-M2410",
+      "drawingRevision": "0A",
+      "sourceSHA256": "d60dc73fd53e496fd4bd9721b59077b588bbb557d88c4f2a215513b2b7b1c082",
+      "counts": {
+        "inventory": 37,
+        "retainedRecords": 31,
+        "newComponentIds": 6,
+        "newValveBodies": 0,
+        "newInstrumentBodies": 1,
+        "newPhysicalBodies": 1,
+        "newRoutes": 2,
+        "physicalDefinitions": 11,
+        "sourceOnly": 26,
+        "functionOnly": 8,
+        "newLiveAssociations": 0,
+        "retainedLiveAssociations": 0,
+        "newProcessChannels": 0
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID60-M1-C4200R1",
+      "number": "020185-AE-DW-M2415",
+      "drawingRevision": "UNVERIFIED_CROPPED",
+      "sourceSHA256": "e6213126a11c2f7625e3ad6f374ed04c0f5700926dc515712f3d3be2752cd9a5",
+      "counts": {
+        "inventory": 33,
+        "retainedRecords": 31,
+        "newComponentIds": 2,
+        "newValveBodies": 2,
+        "newInstrumentBodies": 2,
+        "newPhysicalBodies": 4,
+        "newRoutes": 1,
+        "physicalDefinitions": 9,
+        "sourceOnly": 24,
+        "functionOnly": 6,
+        "sharedModelRecords": 1,
+        "newLiveAssociations": 0,
+        "retainedLiveAssociations": 0,
+        "newProcessChannels": 0,
+        "distinctModelOwners": 8
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID61-M1-C4200R1",
+      "number": "C4100-VENDOR-LEGEND-P61",
+      "drawingRevision": "UNVERIFIED_CROPPED",
+      "sourceSHA256": "68331f1c428a9e67a6cbbde897681e42b693f8a893bbfd02d13066d679512a49",
+      "counts": {
+        "newComponentIds": 0,
+        "newReferenceRecords": 1,
+        "newBodies": 0,
+        "newRoutes": 0,
+        "newLiveBindings": 0,
+        "canonicalRecordsBefore": 8261,
+        "legendTopics": 154
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID62-M1-C4200R1",
+      "number": "020185-AE-DW-M2416B",
+      "drawingRevision": "2",
+      "sourceSHA256": "e2463f1c2aaac9fa4e1f4dd15aafcec87b2b39f7f811e91ac5e1a7acfec07360",
+      "counts": {
+        "inventory": 91,
+        "newComponentIds": 4,
+        "newBodies": 9,
+        "newRoutes": 0,
+        "newProcessChannels": 0,
+        "newLiveBindings": 0,
+        "modelLinkedRecords": 36,
+        "distinctModelOwners": 27,
+        "sourceOnly": 55
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID63-M1-C4200R1",
+      "number": "020185-AE-DW-M2416C",
+      "drawingRevision": "2",
+      "sourceSHA256": "783d26df122d526bdf0d5f230ee5470bc74ef35fe93d71c3b7b835db62800610",
+      "counts": {
+        "inventory": 97,
+        "newComponentIds": 0,
+        "newBodies": 9,
+        "newRoutes": 0,
+        "newProcessChannels": 0,
+        "newLiveBindings": 0,
+        "modelLinkedRecords": 29,
+        "distinctModelOwners": 19,
+        "sourceOnly": 68
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
     }
   ],
   "preparedOnly": true,
@@ -1933,7 +2774,7 @@
   "release": "12QW",
   "schema": "clearfork-release-manifest",
   "schemaVersion": 1,
-  "status": "BATCH08_10OF10_COMPILED_PRIVATE_PREVIEW_NOT_DEPLOYED",
+  "status": "BATCH11_2OF10_PRIVATE_REPLACEMENT_REQUESTED_NOT_DEPLOYED",
   "supplementalSourceReviews": [
     {
       "geometryChanged": false,
@@ -1950,7 +2791,7 @@
       "sourceFile": "image(20261226-032331).webp"
     }
   ],
-  "task": "Reuse combined reboiler and all P6 strainers/roots/test points; add one existing PDIT identity with two separate impulse extensions. Preserve original screen values with explicit service qualifications; compile ten-request cumulative overlay.",
+  "task": "C-4100 only. Nine temperature assemblies reuse existing canonical IDs. Exact P62 and earlier code retained outside marked additions/signature. Corrected delivery is a four-file root-layout replacement overlay requested now; normal ten-request cadence continues. No new process channels, hydraulic routes, controls, state or storage changes.",
   "p22Restoration": {
     "basis": "P22 review notes and original supplied M2040 screenshot, reapplied to actual uploaded P21 bytes",
     "byteIdenticalToLostStagedP22": false,
@@ -3114,5 +3955,1051 @@
       "newRoutes": 7
     },
     "scope": "Exact existing P6 reference function executed; already present in P40 runtime. Not new P41 component creation."
+  },
+  "batch09Scope": {
+    "drawings": [
+      "M2170",
+      "M2175",
+      "M2200",
+      "M2205",
+      "M2210",
+      "M2215",
+      "M2216B",
+      "M2216C",
+      "M2220",
+      "M2221B"
+    ],
+    "position": 10,
+    "pushAfter": 10,
+    "currentCounts": {
+      "inventory": 69,
+      "newComponentIds": 6,
+      "newBodies": 6,
+      "reusedBodies": 15,
+      "newLocalConnections": 3,
+      "newLiveBindings": 7,
+      "physicalDefinitions": 22,
+      "referenceOnly": 47
+    },
+    "cumulativeStages": [
+      "P42",
+      "P43",
+      "P44",
+      "P45",
+      "P46",
+      "P47",
+      "P48",
+      "P49",
+      "P50",
+      "P51"
+    ],
+    "notStandaloneSite": true,
+    "newLocalBodyDefinitions": 74,
+    "newLocalConnectionDefinitions": 26,
+    "countsNotNativeWholeScene": true
+  },
+  "p42Evidence": {
+    "sourceReadability": "Current image shows M2170 Rev0A, PT-1227 outlet, separate inlet TI/TW-1227B, outlet TI/TW-1227A and TE/TW-1227. Small root/upper-branch item numbers, heater body sensor suffixes, rating fine print and issue-row dates remain source-qualified/unresolved. Prior original PDFs are not newly reread.",
+    "sourceSHA256": "c95627c13e1bc5dc0fcf7a09319dc780806d9e889cced1d33367c729097a682d",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 27,
+      "newComponentIds": 6,
+      "newManualBodies": 0,
+      "newInstrumentBodies": 6,
+      "newBodies": 6,
+      "newLocalRoutes": 0,
+      "physicalDefinitions": 27,
+      "sourceOnly": 0,
+      "functionOnly": 0,
+      "newLiveBindings": 2,
+      "retainedBindingOwners": 0,
+      "retainedScreenAssociations": 0
+    },
+    "testResults": {
+      "sourceAssertions": 170,
+      "readoutAssertions": 113,
+      "browserAssertions": 140,
+      "exactIdLookups": 8079,
+      "tagQueries": 54,
+      "locationQueries": 12,
+      "browserReadoutChecks": 48,
+      "fullNativeAccepted": false
+    },
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ]
+  },
+  "p43Evidence": {
+    "sourceReadability": "Current image shows M2175 Rev2, separate suction and discharge instruments, startup strainers, support reservoirs and header services. Small valve fine-spec/number details retain earlier Rev1 transcription where current pixels are uncertain. No original earlier PDF reread and no field installation certification.",
+    "sourceSHA256": "b71f9153f1fb53e2080d3bd251c711d98450b3e2fc703cfe7441185eb419c470",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 76,
+      "newComponentIds": 0,
+      "newManualBodies": 2,
+      "newInstrumentBodies": 1,
+      "newStrainerBodies": 2,
+      "newBodies": 5,
+      "newLocalRoutes": 1,
+      "physicalDefinitions": 39,
+      "sourceOnly": 37,
+      "functionOnly": 13,
+      "newLiveBindings": 0,
+      "retainedBindingOwners": 4,
+      "retainedScreenAssociations": 4
+    },
+    "testResults": {
+      "sourceAssertions": 482,
+      "readoutAssertions": 230,
+      "priorP42ReadoutAssertions": 113,
+      "browserAssertions": 288,
+      "exactIdLookups": 8080,
+      "tagQueries": 152,
+      "locationQueries": 16,
+      "browserReadoutChecks": 96,
+      "fullNativeAccepted": false
+    },
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ]
+  },
+  "p44Evidence": {
+    "sourceReadability": "Supplied M2200 Rev0A image. Fine sizes/types/suffixes remain qualified by retained Rev8/P8 transcriptions where pixels are not independently readable; no invented field specification.",
+    "sourceSHA256": "c2bc6271a4f828eafc29eee48fc7d66ff490644d297a21c6e42270b034c36b5f",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 64,
+      "newComponentIds": 0,
+      "newManualBodies": 3,
+      "newInstrumentBodies": 12,
+      "newBodies": 15,
+      "newLocalRoutes": 5,
+      "physicalDefinitions": 37,
+      "sourceOnly": 27,
+      "functionOnly": 7,
+      "newLiveBindings": 0,
+      "retainedBindingOwners": 4,
+      "retainedScreenAssociations": 4
+    },
+    "testResults": {
+      "sourceAssertions": 433,
+      "readoutAssertions": 220,
+      "priorP43ReadoutAssertions": 230,
+      "browserAssertions": 272,
+      "exactIdLookups": 8088,
+      "tagQueries": 128,
+      "locationQueries": 16,
+      "browserReadoutChecks": 96,
+      "fullNativeAccepted": false
+    },
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ],
+    "runtimeSnapshotReconciliation": {
+      "actualUnmodifiedRuntimeFunction": "cfApplyPidReferenceP8",
+      "before": 8080,
+      "after": 8083,
+      "previouslyMissingSnapshotIds": [
+        "finder_pipe_route_pid8_lcv1241_bypass",
+        "finder_pipe_route_pid8_7025_drain",
+        "finder_pipe_route_pid8_7006_vent"
+      ],
+      "scope": "Existing P8 runtime registrations, NOT new P44 devices or code"
+    }
+  },
+  "p45Evidence": {
+    "sourceReadability": "M2205 Rev9 supplied image. Fine sizes/type codes/dimensions retain their qualified Rev8 register provenance where current pixels do not independently establish them.",
+    "sourceSHA256": "42edbb42080a2a47f9eb1b45ea0cab8f2d0d27c461936f58aee801e1a54c7e22",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 126,
+      "newComponentIds": 0,
+      "newManualBodies": 6,
+      "newInstrumentBodies": 8,
+      "newBodies": 14,
+      "newLocalRoutes": 6,
+      "physicalDefinitions": 44,
+      "sourceOnly": 82,
+      "functionOnly": 21,
+      "newLiveBindings": 0,
+      "retainedBindingOwners": 6,
+      "retainedScreenAssociations": 7
+    },
+    "testResults": {
+      "sourceAssertions": 800,
+      "readoutAssertions": 396,
+      "priorP44ReadoutAssertions": 220,
+      "browserAssertions": 470,
+      "exactIdLookups": 8094,
+      "tagQueries": 252,
+      "locationQueries": 16,
+      "browserReadoutChecks": 168,
+      "fullNativeAccepted": false
+    },
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ],
+    "backendAccepted": false
+  },
+  "p46Evidence": {
+    "sourceReadability": "Current user image supports M2210 Rev10 and service/tag/connection review. Fine sizes/codes retain prior Rev9/12II provenance where not independently readable. No original prior PDF/nameplate or field installation was newly inspected.",
+    "sourceSHA256": "ad26107437e5185c9f0ca3397f165c5dcc997fc2b7aec3fa5257c5ed103e54fa",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 22,
+      "newComponentIds": 0,
+      "newManualBodies": 2,
+      "newInstrumentBodies": 3,
+      "newBodies": 5,
+      "newLocalRoutes": 2,
+      "physicalDefinitions": 7,
+      "sourceOnly": 15,
+      "functionOnly": 2,
+      "newLiveBindings": 0,
+      "retainedBindingOwners": 2,
+      "retainedScreenAssociations": 2
+    }
+  },
+  "p46Verification": {
+    "syntax": [
+      {
+        "file": "clearfork-main.js",
+        "ok": true
+      },
+      {
+        "file": "netlify/functions/ryan.js",
+        "ok": true
+      }
+    ],
+    "sourceAssertions": 180,
+    "currentReadoutAssertions": 106,
+    "priorP45ReadoutAssertions": 396,
+    "totalIsolatedAssertions": 682,
+    "browserAssertions": 144,
+    "exactIdLookups": 8096,
+    "nativeAccepted": false,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ]
+  },
+  "p47Evidence": {
+    "sourceReadability": "Current supplied image supports Rev11, principal services, three PI/header tags and roots, TI1140B/C, vent7307/drain7310 and reviewed ancillary numbers. Tiny oil-temperature suffixes and some fan/control symbols remain unresolved. Prior Rev9 PSV-focused transcription retained as history, not new field evidence.",
+    "sourceSHA256": "4b86e57b4d04dde08be44dcb32d5045258b95e4e53357ca4ccb795ed4b5b809c",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 30,
+      "newComponentIds": 23,
+      "newManualBodies": 5,
+      "newInstrumentBodies": 5,
+      "newBodies": 10,
+      "newLocalRoutes": 5,
+      "physicalDefinitions": 17,
+      "sourceOnly": 13,
+      "functionOnly": 2,
+      "newLiveBindings": 0,
+      "retainedBindingOwners": 0,
+      "retainedScreenAssociations": 0
+    }
+  },
+  "p47Verification": {
+    "syntax": [
+      {
+        "file": "clearfork-main.js",
+        "ok": true
+      },
+      {
+        "file": "netlify/functions/ryan.js",
+        "ok": true
+      }
+    ],
+    "sourceAssertions": 219,
+    "noBorrowAssertions": 72,
+    "priorP46ReadoutAssertions": 106,
+    "totalIsolatedAssertions": 397,
+    "browserAssertions": 110,
+    "exactIdLookups": 8124,
+    "nativeAccepted": false,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ]
+  },
+  "p48Evidence": {
+    "sourceReadability": "Major tags, roots HV1531-1534/1536 and sensor services readable in supplied image. Fine annotations/companion notes and field applicability remain unverified; prior source qualifications retained.",
+    "sourceSHA256": "326377bc29c58e15dab4878c91d0040f450dcb1510c0a80d0d6208bbcd7bca9f",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 67,
+      "newComponentIds": 4,
+      "newBodies": 5,
+      "reusedBodies": 15,
+      "newLocalConnections": 2,
+      "newLiveBindings": 7,
+      "physicalDefinitions": 21,
+      "referenceOnly": 46
+    }
+  },
+  "p49Evidence": {
+    "sourceReadability": "Major tags, motor vibration sides, current interface, regulator labels, small pneumatic valves, Notes 3/4/5/12/24/25 and principal ratings readable. Fine RTD suffixes, port codes and calibrated settings remain unresolved.",
+    "sourceSHA256": "8e883519dd5830b5efe6d6d7815e85846f7b418e5c6fecee0a3cb2642f1e6916",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 28,
+      "newComponentIds": 4,
+      "newBodies": 4,
+      "reusedBodies": 2,
+      "newLocalConnections": 0,
+      "newLiveBindings": 3,
+      "physicalDefinitions": 15,
+      "referenceOnly": 13
+    }
+  },
+  "p50Evidence": {
+    "sourceReadability": "Main labels, two thermal services, 7407 and 7411, oil-return valves and major ratings readable. Fine TI/TW suffixes, valve material codes and field destinations unresolved; no sibling tag copy.",
+    "sourceSHA256": "213c7315a4c060ba9f8b0731cc2a9eed8cbf8d58644cb3b1dbe21dfbee04cf24",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 22,
+      "newComponentIds": 15,
+      "newBodies": 4,
+      "newManualBodies": 2,
+      "newInstrumentBodies": 2,
+      "newLocalConnections": 2,
+      "newLiveBindings": 0,
+      "physicalDefinitions": 11,
+      "sourceOnly": 11,
+      "retainedBindingOwners": 0,
+      "retainedScreenAssociations": 0
+    }
+  },
+  "p50Verification": {
+    "syntax": [
+      {
+        "file": "clearfork-main.js",
+        "ok": true
+      },
+      {
+        "file": "netlify/functions/ryan.js",
+        "ok": true
+      }
+    ],
+    "sourceAssertions": 164,
+    "noBorrowAssertions": 43,
+    "priorP49ReadoutAssertions": 153,
+    "totalIsolatedAssertions": 360,
+    "browserAssertions": 94,
+    "exactIdLookups": 8149,
+    "nativeAccepted": false,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ]
+  },
+  "p51Evidence": {
+    "sourceReadability": "Major tags, roots/bleeds HV1531-1534/1537/1538 and sensor services readable in supplied image. Fine annotations/companion notes and field applicability remain unverified; prior source qualifications retained.",
+    "sourceSHA256": "954f742bf0ee6c1b3ff19f4930c48f6f4267d35382fc95f704e1418f0b12840d",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 69,
+      "newComponentIds": 6,
+      "newBodies": 6,
+      "reusedBodies": 15,
+      "newLocalConnections": 3,
+      "newLiveBindings": 7,
+      "physicalDefinitions": 22,
+      "referenceOnly": 47
+    }
+  },
+  "p51Verification": {
+    "syntax": [
+      {
+        "file": "clearfork-main.js",
+        "ok": true
+      },
+      {
+        "file": "netlify/functions/ryan.js",
+        "ok": true
+      }
+    ],
+    "sourceAssertions": 338,
+    "readoutAssertions": 193,
+    "cumulativeAssertions": 169,
+    "totalIsolatedAssertions": 700,
+    "browserAssertions": 214,
+    "exactIdLookups": 8155,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ],
+    "nativeAccepted": false,
+    "fullBackendAccepted": false
+  },
+  "batch10Scope": {
+    "drawings": [
+      "M2221C",
+      "M2225",
+      "M2226B",
+      "M2226C",
+      "M2240",
+      "M2250",
+      "M2260",
+      "M2410",
+      "M2415 (cropped current title block)",
+      "C-4100 vendor legend (cropped current title block)"
+    ],
+    "position": 10,
+    "pushAfter": 10,
+    "currentCounts": {
+      "newComponentIds": 0,
+      "newReferenceRecords": 1,
+      "newBodies": 0,
+      "newRoutes": 0,
+      "newLiveBindings": 0,
+      "canonicalRecordsBefore": 8261,
+      "legendTopics": 154
+    },
+    "notStandaloneSite": true
+  },
+  "p52Evidence": {
+    "sourceReadability": "Major tags, motor vibration sides, current interface, regulator labels, small pneumatic valves, Notes 3/4/5/12/24/25 and principal ratings readable. Fine RTD suffixes, port codes and calibrated settings remain unresolved.",
+    "sourceSHA256": "77dab794d09e2e94b5912963bb0e5d0c410f8de673aaea8009aa76011888e140",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 28,
+      "newComponentIds": 4,
+      "newBodies": 4,
+      "reusedBodies": 2,
+      "newLocalConnections": 0,
+      "newLiveBindings": 3,
+      "physicalDefinitions": 15,
+      "referenceOnly": 13
+    }
+  },
+  "p53Evidence": {
+    "sourceReadability": "Major package and cooler services, 7507/7511 and dip-leg LG/LSHH A/B labels are readable. Selected small valve numbers are transcribed; unreadable lower details have descriptive identities. TI/TW suffixes, material codes and field endpoints remain unresolved.",
+    "sourceSHA256": "003652faf7c4d253e1e99dd91e543ff9eaf91b8c168b0cbbaa0c0546e4cf7942",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 53,
+      "newComponentIds": 42,
+      "newBodies": 0,
+      "newManualBodies": 0,
+      "newInstrumentBodies": 0,
+      "newLocalConnections": 0,
+      "newLiveBindings": 0,
+      "physicalDefinitions": 11,
+      "sourceOnly": 42,
+      "retainedBindingOwners": 0,
+      "retainedScreenAssociations": 0,
+      "reusedP9Bodies": 4,
+      "recoveredExistingRuntimeRecords": 6
+    }
+  },
+  "p53Verification": {
+    "syntax": [
+      {
+        "file": "clearfork-main.js",
+        "ok": true
+      },
+      {
+        "file": "netlify/functions/ryan.js",
+        "ok": true
+      }
+    ],
+    "sourceAssertions": 369,
+    "noBorrowAssertions": 116,
+    "priorP52ReadoutAssertions": 153,
+    "totalIsolatedAssertions": 638,
+    "browserAssertions": 170,
+    "exactIdLookups": 8207,
+    "nativeAccepted": false,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ],
+    "existingP9SnapshotReconciliation": {
+      "scope": "Reconcile exact already-existing P9 runtime reference registration into the verification snapshot; not a new P53 runtime feature or new device",
+      "recordsBefore": 8159,
+      "recordsAfter": 8165,
+      "existingRuntimeRecordsRecovered": [
+        "cf3d_m2225_7507",
+        "cf3d_m2225_7511",
+        "pid9_ti_tw1142c",
+        "pid9_ti_tw1142d",
+        "finder_pipe_route_pid9_7507_vent",
+        "finder_pipe_route_pid9_7511_drain"
+      ],
+      "p9NoSourceReconstruction": true
+    }
+  },
+  "p54Evidence": {
+    "sourceReadability": "Major tags, roots/bleeds HV1531-1538 and sensor services readable in supplied image. Fine annotations/companion notes and field applicability remain unverified; prior source qualifications retained.",
+    "sourceSHA256": "286e33695bfb518e0f6b8ce0e581ca66f9563efd0d6d5e049a9b079ab6e68cff",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 70,
+      "newComponentIds": 7,
+      "newBodies": 8,
+      "reusedBodies": 15,
+      "newLocalConnections": 4,
+      "newLiveBindings": 7,
+      "physicalDefinitions": 24,
+      "referenceOnly": 46
+    }
+  },
+  "p54Verification": {
+    "syntax": [
+      {
+        "file": "clearfork-main.js",
+        "ok": true
+      },
+      {
+        "file": "netlify/functions/ryan.js",
+        "ok": true
+      }
+    ],
+    "sourceAssertions": 347,
+    "readoutAssertions": 193,
+    "combinedUnitRegressionAssertions": 259,
+    "totalIsolatedAssertions": 799,
+    "browserAssertions": 216,
+    "exactIdLookups": 8214,
+    "nativeAccepted": false,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ]
+  },
+  "p55Evidence": {
+    "sourceReadability": "Major tags, motor vibration sides, current interface, regulator labels, small pneumatic valves, Notes 3/4/5/12/24/25 and principal ratings readable. Fine RTD suffixes, port codes and calibrated settings remain unresolved.",
+    "sourceSHA256": "d62f4e2fc3c828f3641febc0b90bfa4214f33cd03cb4fb46a373bcc1026dbbab",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 28,
+      "newComponentIds": 4,
+      "newBodies": 4,
+      "reusedBodies": 2,
+      "newLocalConnections": 0,
+      "newLiveBindings": 3,
+      "physicalDefinitions": 15,
+      "referenceOnly": 13
+    }
+  },
+  "p56Evidence": {
+    "sourceReadability": "Current supplied M2240 Rev9; detailed sizes/type codes retain earlier M2240 Rev8 provenance where current image cannot independently establish them.",
+    "sourceSHA256": "0e7fd0d5ce4d222845c96181df29036202e525e6e0de06c15fd025710e0ae044",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 59,
+      "newComponentIds": 0,
+      "newManualBodies": 9,
+      "newInstrumentBodies": 6,
+      "newBodies": 15,
+      "newLocalRoutes": 9,
+      "physicalDefinitions": 19,
+      "sourceOnly": 40,
+      "functionOnly": 11,
+      "newLiveBindings": 0,
+      "retainedBindingOwners": 3,
+      "retainedScreenAssociations": 3
+    }
+  },
+  "p57Evidence": {
+    "sourceReadability": "Current Rev2 visible tags, Note1, capacity, wall/material and pressure/temperature header retained. Compact diameter/dimension text, complete relief-unit convention, accessory internals and spare top-connection details remain unverified.",
+    "sourceSHA256": "2533f1bc9573907c3b71602ac340d17f28d72c15ddcea05c0ba893da5735d711",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 12,
+      "newComponentIds": 4,
+      "newBodies": 5,
+      "newManualBodies": 0,
+      "newInstrumentBodies": 5,
+      "newLocalRoutes": 0,
+      "physicalDefinitions": 12,
+      "sourceOnly": 0,
+      "functionOnly": 0,
+      "newLiveBindings": 0,
+      "retainedBindingOwners": 0,
+      "retainedScreenAssociations": 0,
+      "reusedAccessoryOwner": 1,
+      "legacyOnly": 4
+    }
+  },
+  "p58Evidence": {
+    "sourceReadability": "Current Rev3 image identifies component numbers and local topology. Earlier Rev2 fine-spec register is retained with its provenance where tiny markings are unresolved. Model locations are schematic, not field-surveyed.",
+    "sourceSHA256": "04546a11b7d92e25ce80da567d993f8fc8c91e6baea9edc6200fb825d1fceba9",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 56,
+      "retainedRecords": 46,
+      "newComponentIds": 10,
+      "newValveBodies": 5,
+      "newInstrumentBodies": 0,
+      "newPhysicalBodies": 5,
+      "newRoutes": 2,
+      "physicalDefinitions": 41,
+      "sourceOnly": 15,
+      "functionOnly": 2,
+      "newLiveAssociations": 1,
+      "retainedLiveAssociations": 2,
+      "newProcessChannels": 0
+    }
+  },
+  "p59Evidence": {
+    "sourceSHA256": "d60dc73fd53e496fd4bd9721b59077b588bbb557d88c4f2a215513b2b7b1c082",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 37,
+      "retainedRecords": 31,
+      "newComponentIds": 6,
+      "newValveBodies": 0,
+      "newInstrumentBodies": 1,
+      "newPhysicalBodies": 1,
+      "newRoutes": 2,
+      "physicalDefinitions": 11,
+      "sourceOnly": 26,
+      "functionOnly": 8,
+      "newLiveAssociations": 0,
+      "retainedLiveAssociations": 0,
+      "newProcessChannels": 0
+    }
+  },
+  "p60Evidence": {
+    "sourceSHA256": "e6213126a11c2f7625e3ad6f374ed04c0f5700926dc515712f3d3be2752cd9a5",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 33,
+      "retainedRecords": 31,
+      "newComponentIds": 2,
+      "newValveBodies": 2,
+      "newInstrumentBodies": 2,
+      "newPhysicalBodies": 4,
+      "newRoutes": 1,
+      "physicalDefinitions": 9,
+      "sourceOnly": 24,
+      "functionOnly": 6,
+      "sharedModelRecords": 1,
+      "newLiveAssociations": 0,
+      "retainedLiveAssociations": 0,
+      "newProcessChannels": 0,
+      "distinctModelOwners": 8
+    }
+  },
+  "p60Verification": {
+    "sourceAssertions": 240,
+    "noBorrowAssertions": 77,
+    "priorReadoutAssertions": 183,
+    "totalIsolatedAssertions": 500,
+    "exactIdLookups": 8261,
+    "browserAssertions": 136,
+    "nativeAccepted": false,
+    "backendAccepted": false,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ],
+    "currentRevisionStatus": "UNVERIFIED_CROPPED"
+  },
+  "p61Evidence": {
+    "sourceSHA256": "68331f1c428a9e67a6cbbde897681e42b693f8a893bbfd02d13066d679512a49",
+    "nativeAccepted": false,
+    "counts": {
+      "newComponentIds": 0,
+      "newReferenceRecords": 1,
+      "newBodies": 0,
+      "newRoutes": 0,
+      "newLiveBindings": 0,
+      "canonicalRecordsBefore": 8261,
+      "legendTopics": 154
+    }
+  },
+  "p61Verification": {
+    "sourceAndPreservationAssertions": 13989,
+    "exactIdLookups": 8262,
+    "priorUtilitiesReadoutAssertions": 183,
+    "combinedCompressorReadoutAssertions": 301,
+    "browserAssertions": 370,
+    "legendTopicQueries": 308,
+    "nativeAccepted": false,
+    "backendAccepted": false,
+    "missingCompanions": [
+      "clearfork-content.js",
+      "clearfork-graphics.json",
+      "clearfork-historian.js",
+      "clearfork-official-test.js",
+      "clearfork-peer.js",
+      "clearfork-recovery.js",
+      "clearfork-reference.js",
+      "clearfork-storage.js",
+      "data-01-cf_text_pool_12kg.js",
+      "data-02-cf_color_plan_12jf.js",
+      "data-03-cf_drain_audit_12jl.js",
+      "data-04-cf_drain_audit_12jn.js",
+      "data-05-cf_drain_audit_12jr.js",
+      "data-06-cf_source_12jv.js",
+      "data-07-cf_source_12jw.js",
+      "data-08-cf_source_12jx.js",
+      "data-09-cf_model_12jy.js",
+      "data-10-cf_model_12jz.js",
+      "data-11-cf_trace_data_12iz.js",
+      "data-12-cf_phase_plan_12jh.js",
+      "data-13-cf_plate_audit_12kb.js",
+      "data-14-cf_source_12ko.js",
+      "data-15-cf_source_12kp.js",
+      "netlify/edge-functions/clearfork-access.js",
+      "netlify/lib/ryan-evidence.cjs",
+      "netlify/lib/ryan-shared.cjs"
+    ]
+  },
+  "batch10Cumulative": {
+    "newLocalBodyDefinitions": 46,
+    "newLocalConnectionDefinitions": 18,
+    "newDisplayAssociationsToExistingSignals": 14,
+    "newProcessChannels": 0,
+    "legendTopicsP61": 154,
+    "canonicalRecords": 8262,
+    "definitionCountsNotNativeSceneCounts": true,
+    "drawings": [
+      "M2221C",
+      "M2225",
+      "M2226B",
+      "M2226C",
+      "M2240",
+      "M2250",
+      "M2260",
+      "M2410",
+      "M2415 (cropped current title block)",
+      "C-4100 vendor legend (cropped current title block)"
+    ],
+    "status": "COMPILED_PRIVATE_OVERLAY_NOT_DEPLOYED"
+  },
+  "p62Evidence": {
+    "sourceSHA256": "e2463f1c2aaac9fa4e1f4dd15aafcec87b2b39f7f811e91ac5e1a7acfec07360",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 91,
+      "newComponentIds": 4,
+      "newBodies": 9,
+      "newRoutes": 0,
+      "newProcessChannels": 0,
+      "newLiveBindings": 0,
+      "modelLinkedRecords": 36,
+      "distinctModelOwners": 27,
+      "sourceOnly": 55
+    },
+    "sourceAssertions": 404,
+    "noBorrowAssertions": 247,
+    "retainedReadoutRegressionAssertions": 183,
+    "isolatedAssertionsTotal": 834,
+    "canonicalExactIdLookups": 8266,
+    "browserAssertions": 256,
+    "exactTagBrowserQueries": 182,
+    "locationBrowserQueries": 14,
+    "noBorrowBrowserChecks": 40,
+    "fullBackendLoad": "BLOCKED_MISSING_ORIGINAL_HELPER",
+    "missingOriginalCompanionCount": 26
+  },
+  "p63Evidence": {
+    "sourceSHA256": "783d26df122d526bdf0d5f230ee5470bc74ef35fe93d71c3b7b835db62800610",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 97,
+      "newComponentIds": 0,
+      "newBodies": 9,
+      "newRoutes": 0,
+      "newProcessChannels": 0,
+      "newLiveBindings": 0,
+      "modelLinkedRecords": 29,
+      "distinctModelOwners": 19,
+      "sourceOnly": 68
+    },
+    "sourceAssertions": 439,
+    "noBorrowAssertions": 216,
+    "retainedReadoutRegressionAssertions": 183,
+    "isolatedAssertionsTotal": 838,
+    "canonicalExactIdLookups": 8266,
+    "browserAssertions": 268,
+    "exactTagBrowserQueries": 194,
+    "locationBrowserQueries": 14,
+    "noBorrowBrowserChecks": 40,
+    "fullBackendLoad": "BLOCKED_MISSING_ORIGINAL_HELPER",
+    "missingOriginalCompanionCount": 26
+  },
+  "deliveryP63": {
+    "reason": "User requested actual push paths after working-checkpoint nesting issue",
+    "layout": "Four replacement files at ZIP root; netlify/functions/ryan.js kept under proper relative path",
+    "type": "MERGE_OVERLAY_NOT_COMPLETE_SITE",
+    "deployed": false,
+    "normalCadence": 10
   }
 }
