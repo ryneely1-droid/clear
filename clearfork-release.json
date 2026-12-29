@@ -1,18 +1,26 @@
 {
   "backend": {
     "build": "RYAN-2026-12-19-12QW",
-    "signature": "CF-RYAN-CF40-12QW-20261219-PID63-C4200R1"
+    "signature": "CF-RYAN-CF40-12QW-20261219-PID71-C4200R1"
   },
-  "baseline": "Exact P62 recovery SHA256 6db47fbae117d234accdb8e0b4bfb6007c0dc5921f7d858d42c5186b1c0245d7; CRC and all65 member hashes verified",
+  "baseline": "Exact P70 recovery SHA256 73eb6ab07dfbb780d90eb3861e883b572f8af141b38f1c50e559103f78b03336; CRC/all64 inventoried hashes verified",
   "batch": {
     "id": "PID-BATCH-11",
-    "position": 2,
+    "position": 10,
     "total": 10,
     "pushDueAfter": 10,
-    "status": "PRIVATE_REPLACEMENT_REQUESTED_NOT_DEPLOYED",
+    "status": "COMPILED_PRIVATE_OVERLAY_NOT_DEPLOYED",
     "drawings": [
       "M2416B",
-      "M2416C"
+      "M2416C",
+      "M2416D",
+      "M2416E",
+      "M2416F",
+      "M2500",
+      "M2505",
+      "M2510",
+      "M2514",
+      "M2515"
     ]
   },
   "batchStagingHistory": [
@@ -684,6 +692,130 @@
         "M2416B",
         "M2416C"
       ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 3,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 4,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D",
+        "M2416E"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 5,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D",
+        "M2416E",
+        "M2416F"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 6,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D",
+        "M2416E",
+        "M2416F",
+        "M2500"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 7,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D",
+        "M2416E",
+        "M2416F",
+        "M2500",
+        "M2505"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 8,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D",
+        "M2416E",
+        "M2416F",
+        "M2500",
+        "M2505",
+        "M2510"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 9,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "STAGED_NOT_FOR_PUSH_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D",
+        "M2416E",
+        "M2416F",
+        "M2500",
+        "M2505",
+        "M2510",
+        "M2514"
+      ]
+    },
+    {
+      "id": "PID-BATCH-11",
+      "position": 10,
+      "total": 10,
+      "pushDueAfter": 10,
+      "status": "COMPILED_PRIVATE_OVERLAY_NOT_DEPLOYED",
+      "drawings": [
+        "M2416B",
+        "M2416C",
+        "M2416D",
+        "M2416E",
+        "M2416F",
+        "M2500",
+        "M2505",
+        "M2510",
+        "M2514",
+        "M2515"
+      ]
     }
   ],
   "browser": {
@@ -819,11 +951,11 @@
       "sha256": "68ba0d40c94babd7689caa9a9fbba2f268173ee24d04d995dbe7cde2a9de4a8c"
     },
     {
-      "bytes": 15244565,
+      "bytes": 16005220,
       "installationPath": "clearfork-main.js",
       "path": "clearfork-main.js",
       "role": "browser-script",
-      "sha256": "581c7d56fa91a9af9fcbf3b16def70ba69022eaab326a8ba06032efd0dc6cc29"
+      "sha256": "ab5758433ae0edc5700dc11bf614bac71b50ad58652e5b39db6ef5e1f728b0ea"
     },
     {
       "bytes": 13333,
@@ -966,11 +1098,11 @@
       "sha256": "bcff95d9709c7cefa9a2a3b3f1624f722cd34a597b7e33aab6f818f6ab9d62e6"
     },
     {
-      "bytes": 350970,
+      "bytes": 352045,
       "installationPath": "index.html",
       "path": "index.html",
       "role": "browser-entry",
-      "sha256": "b396338515e706af7275d97f8e714b1f6a7790a09f4b82f7f17f7317075b345a"
+      "sha256": "3a539dd0110845e74fa8bfed25573194b028fc57b76fb6572172631ebf03b64e"
     },
     {
       "bytes": 24301,
@@ -980,11 +1112,11 @@
       "sha256": "59e31b1de20d6b99354b80bdad39335c3fcd3ea884ff190c309a830048a93cff"
     },
     {
-      "bytes": 15690854,
+      "bytes": 16341283,
       "installationPath": "netlify/functions/ryan.js",
       "path": "netlify/functions/ryan.js",
       "role": "server-function-source",
-      "sha256": "05c8a0cf651545e091de05c675a30adf26fa6d13403a0e22d085e4858bcd25c7"
+      "sha256": "13f0b34c67532a55f2e7be7947bd7c9c607024ea984e0e650a1e53b511b504cc"
     },
     {
       "bytes": 489,
@@ -1060,7 +1192,7 @@
     "storageReset": false
   },
   "nextDeploymentAfter": "Merge overlay into complete project; native/private-preview acceptance before production",
-  "nextRoadmapItem": "PID batch11 request3of10",
+  "nextRoadmapItem": "PID batch12 request1of10",
   "openAcceptance": [
     "Netlify bundler/dependency closure in actual project environment",
     "Atomic authorized live deployment and existing-tab version compatibility",
@@ -1310,7 +1442,7 @@
     "No field lineup, calibration, live feedback, I/O address, automatic tag crosswalk, alarm threshold or failure proof is established.",
     "Native startup, picking/Fly-To, whole-scene and complete backend acceptance remain open: 26 original companion files absent."
   ],
-  "patch": "12QW-PID63-M1-C4200R1",
+  "patch": "12QW-PID71-M1-C4200R1",
   "pidBatchHistory": [
     {
       "drawings": [
@@ -2753,6 +2885,168 @@
       },
       "processLogicChanged": false,
       "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID64-M1-C4200R1",
+      "number": "020185-AE-DW-M2416D",
+      "drawingRevision": "2",
+      "sourceSHA256": "4c4e4d437686885a5b12ffb06d4931a8bd130a672b2b890c9641339fac135874",
+      "counts": {
+        "inventory": 67,
+        "newComponentIds": 13,
+        "newBodies": 6,
+        "newRoutes": 0,
+        "newProcessChannels": 0,
+        "newLiveBindings": 6,
+        "modelLinkedRecords": 10,
+        "distinctModelOwners": 10,
+        "sourceOnly": 57
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID65-M1-C4200R1",
+      "number": "020185-AE-DW-M2416E",
+      "drawingRevision": "2",
+      "sourceSHA256": "c78e0a4f9a7d8f5ea25a047ccbfbc0160521c2b1dca4a3585f3e9e6eabf91a22",
+      "counts": {
+        "inventory": 77,
+        "newComponentIds": 32,
+        "newBodies": 2,
+        "newRoutes": 0,
+        "newProcessChannels": 0,
+        "newLiveBindings": 1,
+        "modelLinkedRecords": 16,
+        "distinctModelOwners": 16,
+        "sourceOnly": 61
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID66-M1-C4200R1",
+      "number": "020185-AE-DW-M2416F",
+      "drawingRevision": "2",
+      "sourceSHA256": "cdaf7bd685cff748161e06790f2eb3e3ee49b09e36133dabf21ed92d3c0ba0e2",
+      "counts": {
+        "inventory": 54,
+        "newComponentIds": 0,
+        "newBodies": 2,
+        "newRoutes": 1,
+        "newProcessChannels": 0,
+        "newLiveBindings": 0,
+        "modelLinkedRecords": 5,
+        "distinctModelOwners": 5,
+        "sourceOnly": 49
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID67-M1-C4200R1",
+      "number": "020185-AE-DW-M2500",
+      "drawingRevision": "0A",
+      "sourceSHA256": "cb07f450f78577ecb1c75c2fc5ae0ae5348c6b70b9f655818f5f93436f5e5cea",
+      "counts": {
+        "inventory": 74,
+        "newComponentIds": 0,
+        "newBodies": 7,
+        "newRoutes": 2,
+        "newLiveBindings": 5,
+        "newProcessChannels": 0,
+        "modelLinkedRecords": 36,
+        "distinctModelOwners": 36,
+        "sourceOnly": 38
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID68-M1-C4200R1",
+      "number": "020185-AE-DW-M2505",
+      "drawingRevision": "2",
+      "sourceSHA256": "98716a954e331e55b73743cae35b386c3ad789603667ddf47fc9204346174247",
+      "counts": {
+        "inventory": 50,
+        "newComponentIds": 23,
+        "newBodies": 12,
+        "newRoutes": 8,
+        "newLiveBindings": 1,
+        "retainedLiveBindings": 2,
+        "newProcessChannels": 0,
+        "modelLinkedRecords": 23,
+        "distinctModelOwners": 23,
+        "sourceOnly": 27
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0
+    },
+    {
+      "revision": "12QW-PID69-M1-C4200R1",
+      "number": "020185-AE-DW-M2510",
+      "drawingRevision": "2",
+      "sourceSHA256": "b01ce55a857ac262c44705124989e7e94be4177a8e91289070668ffa62ff24b3",
+      "counts": {
+        "inventory": 51,
+        "newComponentIds": 0,
+        "newBodies": 1,
+        "newRoutes": 2,
+        "resizedExistingHeaders": 2,
+        "newLiveBindings": 0,
+        "retainedLiveBindings": 0,
+        "newProcessChannels": 0,
+        "modelLinkedRecords": 36,
+        "distinctModelOwners": 36,
+        "sourceOnly": 15
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0,
+      "headerRadiiCorrected": 2
+    },
+    {
+      "revision": "12QW-PID70-M1-C4200R1",
+      "number": "020185-AE-DW-M2514",
+      "drawingRevision": "3",
+      "sourceSHA256": "a2df51fb007e61d4ec50553db3d67a925c1e4f9b95c0996b7de48b7231206e81",
+      "counts": {
+        "inventory": 64,
+        "newComponentIds": 0,
+        "newBodies": 7,
+        "newRoutes": 6,
+        "resizedExistingHeaders": 0,
+        "newLiveBindings": 0,
+        "retainedLiveBindings": 6,
+        "newProcessChannels": 0,
+        "modelLinkedRecords": 41,
+        "distinctModelOwners": 41,
+        "sourceOnly": 23
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0,
+      "headerRadiiCorrected": 0
+    },
+    {
+      "revision": "12QW-PID71-M1-C4200R1",
+      "number": "020185-AE-DW-M2515",
+      "drawingRevision": "3",
+      "sourceSHA256": "507b76e6443556e127b5e91a9df0a24ba5563ea1d90475ba2fcd26baa32a7c9c",
+      "counts": {
+        "inventory": 66,
+        "newComponentIds": 0,
+        "newBodies": 14,
+        "newRoutes": 14,
+        "newLiveBindings": 0,
+        "retainedLiveBindings": 12,
+        "newProcessChannels": 0,
+        "mainRouteChanges": 0,
+        "modelLinkedRecords": 52,
+        "distinctModelOwners": 52,
+        "sourceOnly": 14
+      },
+      "processLogicChanged": false,
+      "mainRouteCenterlinesChanged": 0,
+      "headerRadiiCorrected": 0
     }
   ],
   "preparedOnly": true,
@@ -2774,7 +3068,7 @@
   "release": "12QW",
   "schema": "clearfork-release-manifest",
   "schemaVersion": 1,
-  "status": "BATCH11_2OF10_PRIVATE_REPLACEMENT_REQUESTED_NOT_DEPLOYED",
+  "status": "BATCH11_10OF10_COMPILED_PRIVATE_OVERLAY",
   "supplementalSourceReviews": [
     {
       "geometryChanged": false,
@@ -2791,7 +3085,7 @@
       "sourceFile": "image(20261226-032331).webp"
     }
   ],
-  "task": "C-4100 only. Nine temperature assemblies reuse existing canonical IDs. Exact P62 and earlier code retained outside marked additions/signature. Corrected delivery is a four-file root-layout replacement overlay requested now; normal ten-request cadence continues. No new process channels, hydraulic routes, controls, state or storage changes.",
+  "task": "Reuse the existing tower, kettle reboiler, independent process and hot-oil circuits, controls, relief and thermal instruments. Add the two existing local level gauges with their twelve unnumbered isolations and vent/drain valves; no main process route, control algorithm, or new analog channel.",
   "p22Restoration": {
     "basis": "P22 review notes and original supplied M2040 screenshot, reapplied to actual uploaded P21 bytes",
     "byteIdenticalToLostStagedP22": false,
@@ -5001,5 +5295,252 @@
     "type": "MERGE_OVERLAY_NOT_COMPLETE_SITE",
     "deployed": false,
     "normalCadence": 10
+  },
+  "p64Evidence": {
+    "sourceSHA256": "4c4e4d437686885a5b12ffb06d4931a8bd130a672b2b890c9641339fac135874",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 67,
+      "newComponentIds": 13,
+      "newBodies": 6,
+      "newRoutes": 0,
+      "newProcessChannels": 0,
+      "newLiveBindings": 6,
+      "modelLinkedRecords": 10,
+      "distinctModelOwners": 10,
+      "sourceOnly": 57
+    }
+  },
+  "deliveryP64": {
+    "type": "RECOVERY_CHECKPOINT_NOT_PUSH_PACKAGE",
+    "deployed": false,
+    "normalCadence": 10,
+    "nextPush": "Batch11 request10of10; four replacement paths at ZIP root"
+  },
+  "p64Verification": {
+    "syntax": "PASS",
+    "isolatedAssertions": 1525,
+    "browserAssertions": 390,
+    "exactIDLookups": 8279,
+    "nativeAccepted": false,
+    "backendAccepted": false
+  },
+  "p65Evidence": {
+    "sourceSHA256": "c78e0a4f9a7d8f5ea25a047ccbfbc0160521c2b1dca4a3585f3e9e6eabf91a22",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 77,
+      "newComponentIds": 32,
+      "newBodies": 2,
+      "newRoutes": 0,
+      "newProcessChannels": 0,
+      "newLiveBindings": 1,
+      "modelLinkedRecords": 16,
+      "distinctModelOwners": 16,
+      "sourceOnly": 61
+    }
+  },
+  "deliveryP65": {
+    "type": "RECOVERY_CHECKPOINT_NOT_PUSH_PACKAGE",
+    "deployed": false,
+    "normalCadence": 10,
+    "nextPush": "Batch11 request10of10; four replacement paths at ZIP root"
+  },
+  "p65Verification": {
+    "syntax": "PASS",
+    "isolatedAssertions": 1531,
+    "browserAssertions": 228,
+    "exactIDLookups": 8311,
+    "nativeAccepted": false,
+    "backendAccepted": false
+  },
+  "p66Evidence": {
+    "sourceSHA256": "cdaf7bd685cff748161e06790f2eb3e3ee49b09e36133dabf21ed92d3c0ba0e2",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 54,
+      "newComponentIds": 0,
+      "newBodies": 2,
+      "newRoutes": 1,
+      "newProcessChannels": 0,
+      "newLiveBindings": 0,
+      "modelLinkedRecords": 5,
+      "distinctModelOwners": 5,
+      "sourceOnly": 49
+    }
+  },
+  "deliveryP66": {
+    "type": "RECOVERY_CHECKPOINT_NOT_PUSH_PACKAGE",
+    "deployed": false,
+    "normalCadence": 10,
+    "nextPush": "Batch11 request10of10; four replacement paths at ZIP root"
+  },
+  "p67Evidence": {
+    "sourceSHA256": "cb07f450f78577ecb1c75c2fc5ae0ae5348c6b70b9f655818f5f93436f5e5cea",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 74,
+      "newComponentIds": 0,
+      "newBodies": 7,
+      "newRoutes": 2,
+      "newLiveBindings": 5,
+      "newProcessChannels": 0,
+      "modelLinkedRecords": 36,
+      "distinctModelOwners": 36,
+      "sourceOnly": 38
+    }
+  },
+  "deliveryP67": {
+    "type": "RECOVERY_CHECKPOINT_NOT_PUSH_PACKAGE",
+    "deployed": false,
+    "normalCadence": 10,
+    "nextPush": "Batch11 request10of10; four replacement paths at ZIP root"
+  },
+  "p67Verification": {
+    "syntax": {
+      "clearfork-main.js": "PASS",
+      "netlify/functions/ryan.js": "PASS"
+    },
+    "isolatedAssertions": 734,
+    "browserAssertions": 344,
+    "allExactIDLookups": 8321,
+    "fullNativeAccepted": false,
+    "fullBackendAccepted": false,
+    "missingCompanions": 26
+  },
+  "p68Evidence": {
+    "sourceSHA256": "98716a954e331e55b73743cae35b386c3ad789603667ddf47fc9204346174247",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 50,
+      "newComponentIds": 23,
+      "newBodies": 12,
+      "newRoutes": 8,
+      "newLiveBindings": 1,
+      "retainedLiveBindings": 2,
+      "newProcessChannels": 0,
+      "modelLinkedRecords": 23,
+      "distinctModelOwners": 23,
+      "sourceOnly": 27
+    }
+  },
+  "deliveryP68": {
+    "type": "RECOVERY_CHECKPOINT_NOT_PUSH_PACKAGE",
+    "deployed": false,
+    "normalCadence": 10,
+    "nextPush": "Batch11 request10of10; four replacement paths at ZIP root"
+  },
+  "p68Verification": {
+    "syntax": {
+      "clearfork-main.js": "PASS",
+      "netlify/functions/ryan.js": "PASS"
+    },
+    "isolatedAssertions": 654,
+    "browserAssertions": 234,
+    "allExactIDLookups": 8352,
+    "fullNativeAccepted": false,
+    "fullBackendAccepted": false,
+    "missingCompanions": 26
+  },
+  "p69Evidence": {
+    "sourceSHA256": "b01ce55a857ac262c44705124989e7e94be4177a8e91289070668ffa62ff24b3",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 51,
+      "newComponentIds": 0,
+      "newBodies": 1,
+      "newRoutes": 2,
+      "resizedExistingHeaders": 2,
+      "newLiveBindings": 0,
+      "retainedLiveBindings": 0,
+      "newProcessChannels": 0,
+      "modelLinkedRecords": 36,
+      "distinctModelOwners": 36,
+      "sourceOnly": 15
+    }
+  },
+  "deliveryP69": {
+    "type": "RECOVERY_CHECKPOINT_NOT_PUSH_PACKAGE",
+    "deployed": false,
+    "normalCadence": 10,
+    "nextPush": "Batch11 request10of10; four replacement paths at ZIP root"
+  },
+  "p70Evidence": {
+    "sourceSHA256": "a2df51fb007e61d4ec50553db3d67a925c1e4f9b95c0996b7de48b7231206e81",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 64,
+      "newComponentIds": 0,
+      "newBodies": 7,
+      "newRoutes": 6,
+      "resizedExistingHeaders": 0,
+      "newLiveBindings": 0,
+      "retainedLiveBindings": 6,
+      "newProcessChannels": 0,
+      "modelLinkedRecords": 41,
+      "distinctModelOwners": 41,
+      "sourceOnly": 23
+    }
+  },
+  "deliveryP70": {
+    "type": "RECOVERY_CHECKPOINT_NOT_PUSH_PACKAGE",
+    "deployed": false,
+    "normalCadence": 10,
+    "nextPush": "Batch11 request10of10; four replacement paths at ZIP root"
+  },
+  "p71Evidence": {
+    "sourceSHA256": "507b76e6443556e127b5e91a9df0a24ba5563ea1d90475ba2fcd26baa32a7c9c",
+    "nativeAccepted": false,
+    "counts": {
+      "inventory": 66,
+      "newComponentIds": 0,
+      "newBodies": 14,
+      "newRoutes": 14,
+      "newLiveBindings": 0,
+      "retainedLiveBindings": 12,
+      "newProcessChannels": 0,
+      "mainRouteChanges": 0,
+      "modelLinkedRecords": 52,
+      "distinctModelOwners": 52,
+      "sourceOnly": 14
+    }
+  },
+  "deliveryP71": {
+    "type": "ROOT_LAYOUT_FOUR_FILE_PRIVATE_REPLACEMENT_OVERLAY",
+    "deployed": false,
+    "rootPaths": [
+      "index.html",
+      "clearfork-main.js",
+      "clearfork-release.json",
+      "netlify/functions/ryan.js"
+    ],
+    "completeStandaloneSite": false,
+    "nativeAcceptance": "OPEN",
+    "fullBackendAcceptance": "OPEN",
+    "nextBatch": "Batch12 request1of10",
+    "cadence": 10
+  },
+  "deployed": false,
+  "p71Verification": {
+    "completeJavaScriptSyntax": "PASS",
+    "isolatedAssertions": 748,
+    "browserAssertions": 388,
+    "canonicalLookupCount": 8374,
+    "fullNativeAccepted": false,
+    "fullBackendAccepted": false,
+    "sourceSHA256": "507b76e6443556e127b5e91a9df0a24ba5563ea1d90475ba2fcd26baa32a7c9c",
+    "currentSourceCounts": {
+      "inventory": 66,
+      "newComponentIds": 0,
+      "newBodies": 14,
+      "newRoutes": 14,
+      "newLiveBindings": 0,
+      "retainedLiveBindings": 12,
+      "newProcessChannels": 0,
+      "mainRouteChanges": 0,
+      "modelLinkedRecords": 52,
+      "distinctModelOwners": 52,
+      "sourceOnly": 14
+    }
   }
 }
